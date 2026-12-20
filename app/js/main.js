@@ -1,0 +1,289 @@
+// Domanto mokyklėlė – ekranai ir navigacija.
+import * as audio from './audio.js';
+import * as store from './store.js';
+import { WORLDS, STICKERS, requiredPhraseIds, rnd } from './data.js';
+import { el, button, tap, wait, animate, overlay, confetti } from './ui.js';
+import { avatar, mascot, loadPhotos } from './art.js';
+import { runGame } from './engine.js';
+import { openParent, loadRecordings } from './parent.js';
+import * as numbers from './games/numbers.js';
+import * as letters from './games/letters.js';
+import * as tracing from './games/tracing.js';
+import * as reading from './games/reading.js';
+import * as shapes from './games/shapes.js';
+import * as memory from './games/memory.js';
+import * as logic from './games/logic.js';
+
+export const VERSION = '1.0.1';
+
+const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic };
+for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
+
+const GAME_INFO = {
+  count: ['Suskaičiuok', '🍎'], more: ['Kas turi daugiau?', '⚖️'], balloons: ['Balionai', '🎈'], add: ['Sudėk ir atimk', '➕'],
+  abc: ['Abėcėlė', '🔤'], findletter: ['Rask raidę', '🔍'], first: ['Pirmoji raidė', '🐱'],
+  trname: ['Mano vardas', '@domantas'], trfamily: ['Šeimos vardai', '@mama'], trletters: ['Raidės', '✏️'], trdigits: ['Skaičiai', '🔢'],
+  who: ['Kas čia?', '@tetis'], syl: ['Skiemenys', '👂'], word: ['Žodis ir paveikslėlis', '🖼️'], build: ['Sudėliok žodį', '🧩'],
+  shape: ['Rask figūrą', '🔺'], color: ['Spalvos', '🎨'], puzzle: ['Figūrų dėlionė', '🏠'],
+  memory: ['Šeimos kortelės', '🃏'], pattern: ['Kas bus toliau?', '🔁'], odd: ['Kas netinka?', '🤔'], shadow: ['Šešėliai', '👤'],
+};
+
+const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'album', 'count:pick', 'more:q', 'less:q', 'add:q', 'sub:q', 'bal:q', 'bal:back',
+  'abc:q', 'findlow:q', 'first:q', 'tr:q', 'tr:start', 'tr:name', 'tr:family', 'tr:letters', 'tr:digits', 'who:q', 'syl:q', 'word:q',
+  'build:q', 'puz:q', 'mem:q', 'pat:q', 'odd:q', 'shadow:q',
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'ok:' + i), ...[1, 2, 3, 4].map(i => 'okd:' + i), ...[1, 2, 3, 4].map(i => 'no:' + i), ...[1, 2, 3].map(i => 'end:' + i)];
+
+const screen = document.getElementById('screen');
+let route = 'start';
+let greeted = false;
+let nav = 0;                 // navigacijos numeris: naujas ekranas ar palietimas atšaukia ankstesnius laukiančius veiksmus
+
+// ---------- navigacija ----------
+// Android "atgal" neturi uždaryti žaidimo: laikome vieną "sargybos" įrašą istorijoje
+// ir "atgal" paverčiame grįžimu vienu ekranu atgal.
+function ensureGuard() { if (!history.state || !history.state.guard) history.pushState({ guard: 1 }, ''); }
+window.addEventListener('popstate', () => { ensureGuard(); goBack(); });
+function goBack() {
+  if (route === 'game') screen._abort?.();
+  else if (route === 'world' || route === 'album' || route === 'parent') showHub();
+}
+
+// Pasako frazę ir tik tada atlieka veiksmą – jei per tą laiką nepaliesta nieko kito
+async function sayThen(id, fn) {
+  const my = ++nav;
+  await audio.say(id);
+  if (my === nav) fn();
+}
+function later(fn, ms) {
+  const my = nav;
+  setTimeout(() => { if (my === nav) fn(); }, ms);
+}
+
+function setScreen(cls) {
+  nav++;
+  audio.stop();
+  screen._cleanup?.();
+  screen._cleanup = null;
+  screen._abort = null;
+  screen.innerHTML = '';
+  screen.className = 'screen ' + cls;
+}
+
+function iconNode(icon, cls = '') {
+  if (icon.startsWith('@')) return avatar(icon.slice(1), 'icon-av ' + cls);
+  return el('span', 'icon ' + cls, icon);
+}
+
+// ---------- pradžia ----------
+function showStart() {
+  setScreen('start');
+  route = 'start';
+  const m = mascot('big bounce');
+  const title = el('h1', 'title', 'Domanto<br>mokyklėlė');
+  const fam = el('div', 'start-family');
+  ['tetis', 'mama', 'domantas', 'azuolas'].forEach((id, i) => {
+    const a = avatar(id, 'start-av');
+    a.style.animationDelay = i * 0.15 + 's';
+    fam.appendChild(a);
+  });
+  // 'click', ne pointerdown: liečiant tik jis laikomas naudotojo veiksmu (visas ekranas, garsas)
+  const play = button('play', '▶');
+  play.addEventListener('click', () => {
+    audio.unlockAudio();
+    if (!matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+    keepAwake();
+    navigator.storage?.persist?.().catch(() => {});   // kad naršyklė neišvalytų nuotraukų ir pažangos
+    showHub();
+  });
+  screen.append(m, title, fam, play);
+}
+
+// ---------- pagrindinis ekranas ----------
+function showHub() {
+  setScreen('hub');
+  route = 'hub';
+  ensureGuard();
+  const head = el('div', 'hub-head');
+  const me = el('div', 'me');
+  me.append(avatar('domantas', 'me-av'), el('span', 'me-name', 'DOMANTAS'));
+  const stars = el('div', 'pill stars', `⭐ <b>${store.totalStars()}</b>`);
+  const album = button('pill album-btn', `📒 <b>${store.getState().stickers.length}</b>`, () => showAlbum());
+  head.append(me, stars, album);
+
+  const grid = el('div', 'world-grid');
+  WORLDS.forEach((w, i) => {
+    const t = button('world-tile', '', () => {
+      audio.sfx.tap();
+      if (w.games.length === 1) sayThen('wd:' + w.id, () => openGame(w.games[0]));
+      else showWorld(w.id);
+    });
+    t.style.setProperty('--c', w.color);
+    t.style.animationDelay = i * 0.05 + 's';
+    const wStars = w.games.reduce((a, g) => a + (store.getState().stars[g] || 0), 0);
+    t.append(el('span', 'wt-icon', w.icon), el('span', 'wt-title', w.title), el('span', 'wt-stars', wStars ? '⭐ ' + wStars : ''));
+    grid.appendChild(t);
+  });
+
+  const guide = el('div', 'hub-guide');
+  const m = mascot('mid');
+  const bubble = el('div', 'bubble');
+  guide.append(m, bubble);
+  audio.setCaptionElement(bubble);
+  const offSpeak = audio.onSpeaking(on => m.classList.toggle('talking', on));
+  screen._cleanup = offSpeak;
+  tap(m, () => audio.say(greeted ? 'hub' : 'hi'));
+
+  const lock = parentLock();
+  screen.append(head, grid, guide, lock);
+
+  if (store.timeIsUp()) { showRest(); return; }
+  if (!greeted) {
+    greeted = true;
+    const s = store.getState(); s.visits++; store.save();
+    later(() => audio.say(s.visits > 1 ? 'hi2' : 'hi'), 350);
+  } else later(() => audio.say('hub'), 300);
+}
+
+// Tėvų užraktas: laikyti 2 s, tada daugybos klausimas
+function parentLock(onUnlock = () => parentGate()) {
+  const b = el('button', 'lock', '🔒<i></i>');
+  let t = null;
+  const start = e => { e.preventDefault(); b.classList.add('holding'); t = setTimeout(() => { b.classList.remove('holding'); onUnlock(); }, 2000); };
+  const cancel = () => { clearTimeout(t); b.classList.remove('holding'); };
+  b.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, cancel));
+  return b;
+}
+
+function parentGate(onOk = () => { setScreen('parent'); route = 'parent'; openParent(showHub); }) {
+  audio.stop();
+  const a = 3 + rnd(7), bb = 3 + rnd(7);
+  const { card, close } = overlay('gate');
+  card.append(el('div', 'gate-title', 'Tėvams'), el('div', 'gate-q', `${a} × ${bb} = ?`));
+  const disp = el('div', 'gate-disp', '');
+  const pad = el('div', 'gate-pad');
+  let val = '';
+  const upd = () => (disp.textContent = val || ' ');
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].forEach(k => {
+    pad.appendChild(button('key', String(k), () => {
+      if (k === '⌫') val = val.slice(0, -1);
+      else if (k === '✔') { close(); if (Number(val) === a * bb) onOk(); return; }
+      else if (val.length < 3) val += k;
+      upd();
+    }));
+  });
+  const x = button('round close-x', '✕', close);
+  card.append(disp, pad, x);
+  upd();
+}
+
+// ---------- pasaulis ----------
+function showWorld(id) {
+  const w = WORLDS.find(x => x.id === id);
+  setScreen('world theme-' + id);
+  route = 'world';
+  ensureGuard();
+  const top = el('div', 'world-top');
+  top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', `${w.icon} ${w.title}`));
+  const grid = el('div', 'game-grid n' + w.games.length);
+  w.games.forEach((g, i) => {
+    const [title, icon] = GAME_INFO[g];
+    const lvl = store.level(g), stars = store.getState().stars[g] || 0;
+    const t = button('game-tile', '', () => {
+      audio.sfx.tap();
+      animate(t, 'pop', 300);
+      sayThen('g:' + g, () => openGame(g));
+    });
+    t.style.setProperty('--c', w.color);
+    t.style.animationDelay = i * 0.06 + 's';
+    const dots = el('span', 'lvl', [1, 2, 3].map(l => `<i class="${l <= lvl ? 'on' : ''}"></i>`).join(''));
+    t.append(iconNode(icon, 'gt-icon'), el('span', 'gt-title', title), el('span', 'gt-foot', (stars ? '⭐ ' + stars : '') ), dots);
+    grid.appendChild(t);
+  });
+  screen.append(top, grid);
+  audio.say('wd:' + id);
+}
+
+// ---------- žaidimas ----------
+async function openGame(id) {
+  const game = GAMES[id];
+  if (!game) return;
+  const worldId = game.world;
+  ensureGuard();
+  let r;
+  do {
+    if (store.timeIsUp()) { showRest(); return; }
+    setScreen('game');
+    route = 'game';
+    r = await runGame(screen, game);
+  } while (r === 'again');
+  if (WORLDS.find(w => w.id === worldId).games.length === 1) showHub();
+  else showWorld(worldId);
+}
+
+// ---------- lipdukų albumas ----------
+function showAlbum() {
+  setScreen('album');
+  route = 'album';
+  ensureGuard();
+  const owned = new Set(store.getState().stickers);
+  const top = el('div', 'world-top');
+  top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', `📒 Lipdukai ${owned.size} / ${STICKERS.length}`));
+  const grid = el('div', 'album-grid');
+  STICKERS.forEach((s, i) => {
+    const has = owned.has(i);
+    const c = el('button', 'sticker' + (has ? ' has' : ''), has ? s : '?');
+    c.style.animationDelay = i * 0.02 + 's';
+    if (has) tap(c, () => { audio.sfx.sparkle(); animate(c, 'wiggle', 600); });
+    grid.appendChild(c);
+  });
+  screen.append(top, grid);
+  audio.say('album');
+  if (owned.size === STICKERS.length) confetti();
+}
+
+// ---------- poilsio ekranas ----------
+function showRest() {
+  setScreen('rest');
+  route = 'rest';
+  const m = mascot('big sleepy');
+  // tėvai gali pratęsti 15 min. per užraktą
+  const lock = parentLock(() => parentGate(() => { store.extendToday(15); showHub(); }));
+  screen.append(m, el('h1', 'title', 'Laikas pailsėti!'), el('div', 'zzz', '😴'), lock);
+  later(() => audio.say('rest'), 400);
+}
+
+// ---------- ekrano budrumas, žaidimo laikas ----------
+let wakeLock = null;
+async function keepAwake() {
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { if (route !== 'start') keepAwake(); }
+  else audio.stop();
+});
+setInterval(() => {
+  if (document.visibilityState === 'visible' && route === 'game') store.addPlayTime(15);
+}, 15000);
+
+// Apsauga nuo atsitiktinio priartinimo / kontekstinio meniu
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// ---------- paleidimas ----------
+async function boot() {
+  document.body.classList.toggle('no-captions', !store.getState().settings.captions);
+  await Promise.all([audio.initAudio(), loadPhotos()]);
+  loadRecordings();
+  // frazių patikra (kūrimo metu)
+  const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
+  if (missing.length) console.warn('Trūksta frazių:', missing);
+  window.__dm = { GAMES, missing, VERSION, store, audio, open: openGame, hub: showHub };
+  showStart();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+boot();
