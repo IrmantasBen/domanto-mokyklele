@@ -5,13 +5,16 @@ let ctx = null;
 let phrases = {};
 let index = null;
 let pack = null;
+let extraReady = Promise.resolve();   // viktorinos ir juokelių balsai kraunami fone
 const decoded = new Map();
+const MAX_DECODED = 150;              // iškoduotas garsas užima daug atminties – laikom tik paskutines frazes
 let current = null;          // groja dabar: { src, resolve }
 let seq = 0;                 // sekos numeris – naujas say() nutraukia seną
 let recordings = [];         // tėvų įrašyti pagyrimai (AudioBuffer)
 let ltVoice = null;
 let captionEl = null;
 let speakingListeners = new Set();
+let phraseListeners = new Set();
 
 export function audioCtx() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -38,11 +41,32 @@ export async function initAudio() {
   }
 }
 
+// Antras balsų paketas (didesnis): netrukdo žaidimui pasileisti
+export function loadExtra() {
+  extraReady = (async () => {
+    try { phrases = { ...await fetch('data/phrases-extra.json').then(r => r.json()), ...phrases }; } catch {}
+    try {
+      const [idx, buf] = await Promise.all([
+        fetch('audio/extra.json').then(r => { if (!r.ok) throw 0; return r.json(); }),
+        fetch('audio/extra.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }),
+      ]);
+      const add = {};
+      for (const id in idx) add[id] = [...idx[id], buf];
+      index = { ...add, ...(index || {}) };
+    } catch {}
+  })();
+  return extraReady;
+}
+
 export function hasVoicePack() { return !!index; }
+export function hasVoice(id) { return !!(index && index[id]); }
 export function phraseText(id) { return phrases[id] || ''; }
 export function setCaptionElement(el) { captionEl = el; }
 export function onSpeaking(fn) { speakingListeners.add(fn); return () => speakingListeners.delete(fn); }
-function emitSpeaking(on) { speakingListeners.forEach(f => f(on)); }
+function emitSpeaking(on) { speakingListeners.forEach(f => f(on)); if (!on) emitPhrase(null); }
+// Praneša, kuri frazė pradedama sakyti (null – baigta)
+export function onPhrase(fn) { phraseListeners.add(fn); return () => phraseListeners.delete(fn); }
+function emitPhrase(id) { phraseListeners.forEach(f => f(id)); }
 
 export function unlockAudio() {
   const c = audioCtx();
@@ -63,11 +87,12 @@ function trim(buf) {
 }
 
 async function getBuffer(id) {
-  if (decoded.has(id)) return decoded.get(id);
+  if (decoded.has(id)) { const hit = decoded.get(id); decoded.delete(id); decoded.set(id, hit); return hit; }
   if (!index || !index[id]) return null;
-  const [off, len] = index[id];
-  const p = audioCtx().decodeAudioData(pack.slice(off, off + len)).then(trim).catch(() => null);
+  const [off, len, src = pack] = index[id];
+  const p = audioCtx().decodeAudioData(src.slice(off, off + len)).then(trim).catch(() => null);
   decoded.set(id, p);
+  if (decoded.size > MAX_DECODED) decoded.delete(decoded.keys().next().value);
   return p;
 }
 
@@ -135,9 +160,11 @@ export async function say(...ids) {
   for (const id of list) {
     if (token !== seq) return;
     if (id instanceof AudioBuffer) { showCaption(''); await playBuffer(id, token); continue; }
+    if (!hasVoice(id)) { await extraReady; if (token !== seq) return; }
     const text = phrases[id];
     if (!text) console.warn('Nėra frazės:', id);
     showCaption(text || '');
+    emitPhrase(id);
     const buf = await getBuffer(id);
     if (token !== seq) return;
     if (buf) await playBuffer(buf, token);
@@ -175,6 +202,7 @@ export const sfx = {
   tap() { tone(660, 0, 0.08, 'triangle', 0.12); },
   pop() { tone(500, 0, 0.12, 'sine', 0.22, 1200); },
   good() { tone(784, 0, 0.12, 'triangle'); tone(1047, 0.1, 0.2, 'triangle'); },
+  laugh() { [0, 1, 2, 3, 4].forEach(i => tone(560 - i * 32, i * 0.14, 0.1, 'triangle', 0.16, 400 - i * 24)); },
   bad() { tone(220, 0, 0.18, 'sawtooth', 0.06, 160); },
   flip() { tone(900, 0, 0.06, 'triangle', 0.1, 600); },
   count(n = 0) { tone(440 * Math.pow(2, Math.min(n, 20) / 12), 0, 0.15, 'triangle', 0.14); },

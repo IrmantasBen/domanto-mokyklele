@@ -539,6 +539,73 @@ body.no-captions .bubble { display: none; }
   .maze { --cell: min(calc(94vw / var(--cols)), calc(70vh / var(--rows))); }
 }
 
+
+/* ---------- viktorina ---------- */
+.theme-quiz { background: linear-gradient(160deg, #FF9A85, #FFE7E0); }
+.quiz-mode .bubble { display: none; }
+.quiz-mode .stage { padding-bottom: 11vmin; }
+.quiz-q {
+  background: #fff; border-radius: 4vmin; padding: 2.4vmin 4.4vmin; max-width: 134vmin; min-height: 17vmin; box-shadow: var(--shadow); display: flex; align-items: center;
+  font-size: 5.6vmin; font-weight: 900; line-height: 1.18; text-align: center; color: var(--ink); animation: popIn .35s both;
+}
+.quiz-q span { flex: 1; }
+.quiz-q.fact { background: #DBF8E4; color: #14724A; box-shadow: 0 0 0 .8vmin #22B573; }
+.quiz-q.fact::before { content: '💡'; font-size: 7vmin; margin-right: 2vmin; }
+.quiz-q.fact::after { content: '➜'; color: #22B573; margin-left: 2.4vmin; }
+.quiz-answers { gap: 3vmin; flex-wrap: nowrap; align-items: stretch; --ps: 19vmin; }
+.quiz-answers .choice { width: 40vmin; min-height: 40vmin; padding: 2vmin 1.6vmin; }
+.quiz-answers.n4 { gap: 2.4vmin; --ps: 16vmin; }
+.quiz-answers.n4 .choice { width: 34vmin; }
+.quiz-a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vmin; }
+.quiz-a span { font-size: 4.4vmin; font-weight: 900; line-height: 1.12; text-align: center; color: var(--ink); }
+.choice.speaking { transform: translateY(-1.4vmin) scale(1.04); box-shadow: 0 0 0 1vmin #FFC531, 0 1.8vmin 0 rgba(0, 0, 0, .13); }
+
+/* ---------- juokeliai ---------- */
+.theme-jokes { background: linear-gradient(160deg, #C4E584, #F6FBDD); }
+.joke-count { font-size: 4vmin; font-weight: 900; color: #5C8A14; background: rgba(255, 255, 255, .7); border-radius: 999px; padding: .6vmin 3vmin; }
+.joke-row { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 2.4vmin; }
+.joke-card {
+  background: #fff; border-radius: 5vmin; box-shadow: var(--shadow); width: min(118vmin, 74vw); min-height: 56vmin; padding: 2.4vmin 4vmin; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.8vmin; text-align: center;
+}
+.joke-pics { display: flex; gap: 4vmin; --ps: 17vmin; }
+.joke-a, .joke-b { margin: 0; font-weight: 800; line-height: 1.22; }
+.joke-a { font-size: 4.5vmin; color: var(--ink); }
+.joke-b { font-size: 5.6vmin; font-weight: 900; color: #E8503A; visibility: hidden; transform: scale(.6); }
+.joke-b.show { visibility: visible; transform: none; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.joke-in { animation: popIn .35s both; }
+.btn.joke-nav { flex: none; background: #fff; color: #7DB928; }
+.btn.joke-main {
+  flex: none; align-self: center; height: 17vmin; min-width: 30vmin; border-radius: 999px; margin: .6vmin 0 2vmin; background: #FFC531; color: #7A4B00; font-size: 10vmin; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; gap: 1.6vmin; box-shadow: 0 1.2vmin 0 #D99A00;
+}
+.btn.joke-main b { font-size: 9vmin; }
+.btn.joke-main.ready { animation: pulse 1.1s ease-in-out infinite; }
+.laugh { position: absolute; top: -12vmin; font-style: normal; font-size: 9vmin; line-height: 1; animation: laughFall 2.4s ease-in both; }
+.joke-card.giggle { animation: giggle .22s ease-in-out 3; }
+@keyframes giggle { 25% { transform: rotate(-1.6deg); } 75% { transform: rotate(1.6deg); } }
+@keyframes laughFall { to { transform: translateY(118vh) rotate(300deg); } }
+
+/* 9 skiltys pagrindiniame lange, 8 temos viktorinoje */
+.world-grid { grid-template-columns: repeat(5, 1fr); gap: 2.2vmin; }
+.wt-title { font-size: 3.3vmin; }
+.game-grid.n8 { grid-template-columns: repeat(4, 1fr); gap: 2.6vmin 3vmin; }
+.n8 .gt-icon { font-size: 10vmin; }
+.n8 .game-tile { gap: .7vmin; padding: 1.4vmin; }
+.n8 .gt-foot { min-height: 0; }
+.icon-svg.gt-icon { --ps: 12.5vmin; font-size: 10vmin; height: 12.5vmin; }
+.icon-svg.lv-title-icon { --ps: 10vmin; }
+
+@media (orientation: portrait) {
+  .world-grid { grid-template-columns: repeat(3, 1fr); }
+  .game-grid.n8 { grid-template-columns: repeat(2, 1fr); }
+  .quiz-q { max-width: 94vw; }
+  .quiz-answers, .quiz-answers.n4 { flex-wrap: wrap; --ps: 17vmin; }
+  .quiz-answers .choice, .quiz-answers.n4 .choice { width: 43vmin; min-height: 36vmin; }
+  .joke-row { flex-wrap: wrap; align-content: center; }
+  .joke-card { width: 94vw; order: -1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

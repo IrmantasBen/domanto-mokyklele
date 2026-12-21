@@ -3,7 +3,8 @@
 # Naudojimas:
 #   .\tts.ps1 -Voices                                         # parodo prieinamus lt-LT balsus
 #   .\tts.ps1 -Text "Labas, Domantai!" -Out test.mp3          # viena frazė
-#   .\tts.ps1 -Build                                          # visos frazės iš app\data\phrases.json -> app\audio\pack.bin + index.json
+#   .\tts.ps1 -Build                                          # visos frazės: phrases.json -> app\audio\pack.bin + index.json,
+#                                                             # viktorina ir juokeliai (phrases-extra.json) -> extra.bin + extra.json
 #   .\tts.ps1 -Usage                                          # kiek simbolių šį mėnesį jau išsiųsta
 #
 # NEMOKAMAS LIMITAS: Google Chirp 3 HD balsams nemokamai duoda 1 000 000 simbolių per mėnesį.
@@ -93,9 +94,16 @@ if ($Text) {
 if ($Build) {
     $cacheDir = Join-Path $PSScriptRoot 'cache'
     New-Item -ItemType Directory -Force $cacheDir | Out-Null
-    $json = [IO.File]::ReadAllText((Join-Path $Root 'app\data\phrases.json'), [Text.Encoding]::UTF8)
-    $items = (ConvertFrom-Json $json).PSObject.Properties | ForEach-Object {
-        [pscustomobject]@{ Id = $_.Name; Text = $_.Value }
+    & (Join-Path $PSScriptRoot 'make-quiz.ps1')
+    $sets = @(
+        @{ Src = 'phrases.json'; Pack = 'pack.bin'; Index = 'index.json' },
+        @{ Src = 'phrases-extra.json'; Pack = 'extra.bin'; Index = 'extra.json' }
+    )
+    $items = foreach ($set in $sets) {
+        $json = [IO.File]::ReadAllText((Join-Path $Root "app\data\$($set.Src)"), [Text.Encoding]::UTF8)
+        (ConvertFrom-Json $json).PSObject.Properties | ForEach-Object {
+            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src }
+        }
     }
 
     # Labai trumpoms frazėms („E.“, „ma“) paslauga kartais grąžina tuščią įrašą (<= 1344 B; tikri >= 1728 B) – tokias kartojam.
@@ -107,7 +115,9 @@ if ($Build) {
         if ((Test-Path $file) -and (Get-Item $file).Length -lt $MinBytes) { Remove-Item $file }
         if (-not (Test-Path $file)) { $todo += $it }
     }
+    $todo = @($todo | Sort-Object File -Unique)     # vienodas tekstas siunčiamas tik kartą
     $new = $todo.Count
+    if ($new) { Write-Host ("Nauja: {0} frazių, {1} simb." -f $new, ($todo | ForEach-Object { $_.Text.Length } | Measure-Object -Sum).Sum) }
 
     Add-Type -AssemblyName System.Net.Http
     $http = New-Object Net.Http.HttpClient
@@ -133,6 +143,7 @@ if ($Build) {
                 }
                 if ($bytes -and $bytes.Length -ge $MinBytes) { [IO.File]::WriteAllBytes($batch[$k].File, $bytes) } else { $again += $batch[$k] }
             }
+            if (@($tasks | Where-Object { $_.Status -eq 'RanToCompletion' -and [int]$_.Result.StatusCode -eq 429 }).Count) { Start-Sleep -Seconds 15 }   # per greitai – palaukiam
         }
         Write-Host ("{0} bandymas: liko {1} {2}" -f $try, $again.Count, $lastError)
         if ($lastError) { Start-Sleep -Seconds 5 }
@@ -142,16 +153,20 @@ if ($Build) {
 
     $outDir = Join-Path $Root 'app\audio'
     New-Item -ItemType Directory -Force $outDir | Out-Null
-    $pack = New-Object IO.MemoryStream
-    $index = [ordered]@{}
-    foreach ($it in $items) {
-        $b = [IO.File]::ReadAllBytes($it.File)
-        $index[$it.Id] = @([int]$pack.Position, $b.Length)
-        $pack.Write($b, 0, $b.Length)
+    foreach ($set in $sets) {
+        $pack = New-Object IO.MemoryStream
+        $index = [ordered]@{}
+        $mine = @($items | Where-Object Src -eq $set.Src)
+        foreach ($it in $mine) {
+            $b = [IO.File]::ReadAllBytes($it.File)
+            $index[$it.Id] = @([int]$pack.Position, $b.Length)
+            $pack.Write($b, 0, $b.Length)
+        }
+        [IO.File]::WriteAllBytes((Join-Path $outDir $set.Pack), $pack.ToArray())
+        $json = $index | ConvertTo-Json -Compress
+        [IO.File]::WriteAllText((Join-Path $outDir $set.Index), $json, (New-Object Text.UTF8Encoding $false))
+        Write-Host ("Done: {0} - {1} phrases, {2:N1} MB" -f $set.Pack, $mine.Count, ($pack.Length / 1MB))
     }
-    [IO.File]::WriteAllBytes((Join-Path $outDir 'pack.bin'), $pack.ToArray())
-    $json = $index | ConvertTo-Json -Compress
-    [IO.File]::WriteAllText((Join-Path $outDir 'index.json'), $json, (New-Object Text.UTF8Encoding $false))
-    Write-Host ("Done: {0} phrases ({1} new), {2:N1} MB" -f $items.Count, $new, ($pack.Length / 1MB))
+    Write-Host "New phrases: $new"
     Show-Usage
 }

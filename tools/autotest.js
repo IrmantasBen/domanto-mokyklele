@@ -82,6 +82,26 @@
     return false;
   }
 
+  // Juokeliai: pereina visus, patikrina tekstus, atomazgą, balsus ir grįžimą. Grąžina klaidų sąrašą.
+  window.__jokestest = async () => {
+    const bad = [], seen = new Set(); await __dm.extra;
+    const total = (await (await fetch('data/jokes.json')).json()).length;
+    await __dm.jokes(); await sl(200);
+    for (let i = 0; i < total; i++) {
+      const t = $('.joke-a').textContent; seen.add(t);
+      if (!t || !$('.joke-pics').children.length) bad.push('tuščias ' + i);
+      if ($('.joke-b').classList.contains('show')) bad.push('atomazga matoma per anksti ' + i);
+      press($('.joke-main')); await sl(300);
+      if (!$('.joke-b').classList.contains('show')) bad.push('atomazga nepasirodė ' + i);
+      press($('.joke-main')); await sl(300);
+    }
+    if (seen.size !== total) bad.push(`parodyta ${seen.size} iš ${total}`);
+    for (let i = 0; i < total; i++) for (const k of 'ab') if (!__dm.audio.hasVoice(`jk:${i}:${k}`)) bad.push(`nėra balso jk:${i}:${k}`);
+    press($('.btn.home')); await sl(200);
+    if (!$('.world-grid')) bad.push('negrįžo į pagrindinį langą');
+    return { total, seen: seen.size, bad };
+  };
+
   window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3]) => {
     const src = [...document.scripts].find(s => /autotest/.test(s.src)).src;
     document.querySelectorAll('.at-frame').forEach(f => f.remove());

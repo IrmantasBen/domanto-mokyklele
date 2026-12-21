@@ -13,6 +13,8 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🔺 Figūros ir spalvos | Rask figūrą, Spalvos, Nuo mažo iki didelio, Figūrų dėlionė |
 | 🧠 Atmintis | Šeimos kortelės, Kas dingo?, Pakartok melodiją |
 | 🧩 Galvosūkiai | Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
+| 🏆 Viktorina | 8 temos: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas (po 18 klausimų) |
+| 😂 Juokeliai | 15 vaikiškų anekdotų |
 
 - Vedlys yra gilė **Giliukas**. Visas užduotis jis pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 3 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
@@ -59,6 +61,8 @@ cd tools
 .\tts.ps1 -Voices                 # lietuviški balsai
 .\tts.ps1 -Build                  # sugeneruoja tik naujas/pakeistas frazes
 ```
+
+**Viktorinos klausimai ir juokeliai.** Klausimai surašyti faile `tools/quiz.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 

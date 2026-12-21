@@ -161,6 +161,10 @@ export const STICKERS = ['🦁', '🐯', '🐻', '🐼', '🦊', '🐸', '🐵',
   '🐢', '🐬', '🦉', '🐧', '🦒', '🦓', '🐘', '🦔', '🐳', '🚀', '🚒', '🚜', '🚂', '🚁', '⛵', '🏎️', '⚽',
   '🎈', '🌈', '⭐', '🍦', '🍩', '🎂', '🎁', '🏆', '👑'];
 
+// Viktorinos temos (klausimai – tools/quiz.txt)
+export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas'];
+const QUIZ_LEVELS = ['lengvi klausimai', 'sunkesni klausimai', 'tikriems žinovams'];
+
 // Pasauliai ir jų žaidimai (žaidimų moduliai – js/games/*)
 export const WORLDS = [
   { id: 'numbers', title: 'Skaičiai',  icon: '🔢', color: '#FF8A3D', games: ['count', 'basket', 'more', 'balloons', 'missing', 'add'] },
@@ -170,6 +174,8 @@ export const WORLDS = [
   { id: 'shapes',  title: 'Figūros ir spalvos', icon: '🔺', color: '#FF5C8A', games: ['shape', 'color', 'order', 'puzzle'] },
   { id: 'memory',  title: 'Atmintis',  icon: '🧠', color: '#F5B700', games: ['memory', 'gone', 'simon'] },
   { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['maze', 'sort', 'pattern', 'odd', 'shadow'] },
+  { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8503A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
+  { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },     // atskiras langas – js/jokes.js
 ];
 
 // Žaidimas -> [pavadinimas, ikona, ką reiškia 1, 2 ir 3 lygis]
@@ -205,6 +211,14 @@ export const GAME_INFO = {
   pattern: ['Kas bus toliau?', '🔁', ['paprasta seka', 'ilgesnė seka', 'sudėtinga seka']],
   odd: ['Kas netinka?', '🤔', ['3 daiktai', '4 daiktai', 'panašūs daiktai']],
   shadow: ['Šešėliai', '👤', ['3 šešėliai', '4 šešėliai', 'panašūs']],
+  qz_lietuva: ['Lietuva', 'flag:LT', QUIZ_LEVELS],
+  qz_vilnius: ['Vilnius', 'tower', QUIZ_LEVELS],
+  qz_pasaulis: ['Apie viską', '💡', QUIZ_LEVELS],
+  qz_gyvunai: ['Gyvūnai', '🦁', QUIZ_LEVELS],
+  qz_gamta: ['Gamta', '🌳', QUIZ_LEVELS],
+  qz_kosmosas: ['Kosmosas', '🚀', QUIZ_LEVELS],
+  qz_kunas: ['Kūnas ir sveikata', '💪', QUIZ_LEVELS],
+  qz_saugumas: ['Saugumas', '🚦', QUIZ_LEVELS],
 };
 
 // ---- pagalbinės ----

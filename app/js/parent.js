@@ -156,6 +156,7 @@ function progressTab(body) {
   }));
   const table = el('div', 'p-table');
   for (const w of WORLDS) {
+    if (!w.games.length) continue;
     table.appendChild(el('div', 'p-world', `${w.icon} ${w.title}`));
     for (const g of w.games) {
       const row = el('div', 'p-row');

@@ -1,0 +1,176 @@
+# lietuva
+## 1
+Kaip vadinasi mūsų šalis? | flag:LT Lietuva | flag:LV Latvija | flag:PL Lenkija | = Mūsų šalis yra Lietuva!
+Kuri vėliava yra Lietuvos? | flag:LT Geltona, žalia, raudona | flag:EE Mėlyna, juoda, balta | flag:PL Balta ir raudona | = Lietuvos vėliava yra geltona, žalia ir raudona.
+Koks miestas yra Lietuvos sostinė? | tower Vilnius | ⚓ Klaipėda | 🏀 Kaunas | = Vilnius yra Lietuvos sostinė.
+Koks sportas Lietuvoje mėgstamiausias? | 🏀 Krepšinis | 🎾 Tenisas | 🏒 Ledo ritulys | = Lietuviai labai mėgsta krepšinį!
+Kokį paukštį Lietuvoje dažnai matome lizde ant stulpo? | stork Gandrą | 🐧 Pingviną | 🦜 Papūgą | = Baltasis gandras yra Lietuvos nacionalinis paukštis.
+Kokia kalba kalba lietuviai? | flag:LT Lietuvių kalba | flag:DE Vokiečių kalba | flag:PL Lenkų kalba | = Mes kalbame gražia lietuvių kalba.
+## 2
+Kokia jūra yra prie Lietuvos? | 🌊 Baltijos jūra | 🐬 Viduržemio jūra | ⚓ Juodoji jūra | = Palangoje ir Nidoje galima maudytis Baltijos jūroje.
+Iš ko gaminami cepelinai? | 🥔 Iš bulvių | 🍎 Iš obuolių | 🥕 Iš morkų | = Cepelinai gaminami iš tarkuotų bulvių.
+Kokios spalvos yra lietuviški šaltibarščiai? | color:#FF7EB9 Rožiniai | color:#22B24C Žali | color:#2F6BFF Mėlyni | = Rožinę spalvą šaltibarščiams suteikia burokėliai.
+Kokį lietuvišką lobį galima rasti pajūrio smėlyje? | amber Gintarą | 🥥 Kokosą | 🔑 Auksinį raktą | = Gintaras – tai sustingę labai senų medžių sakai.
+Ką valgome per Užgavėnes? | 🥞 Blynus | 🍉 Arbūzus | 🍦 Ledus | = Per Užgavėnes valgome blynus ir vejame žiemą iš kiemo!
+Kuri šalis yra Lietuvos kaimynė? | flag:LV Latvija | 🍣 Japonija | 🦁 Kenija | = Latvija yra mūsų kaimynė šiaurėje.
+## 3
+Kokia upė Lietuvoje ilgiausia? | 🏞️ Nemunas | 🛶 Neris | 💧 Vilnelė | 🎣 Venta | = Nemunas yra ilgiausia Lietuvos upė.
+Kas buvo pirmasis Lietuvos karalius? | 👑 Mindaugas | ⚔️ Vytautas | 🐺 Gediminas | 🛡️ Kęstutis | = Karaliaus Mindaugo dieną švenčiame liepos šeštąją.
+Kur stovi pilis ežero saloje? | 🏰 Trakuose | 🌊 Palangoje | ⚓ Klaipėdoje | 🏀 Kaune | = Trakų pilis stovi Galvės ežero saloje.
+Kada švenčiame Lietuvos valstybės atkūrimo dieną? | ❄️ Vasario šešioliktąją | ☀️ Liepos pirmąją | 🎒 Rugsėjo pirmąją | 🎃 Spalio dešimtąją | = Vasario šešioliktąją Lietuva tarsi švenčia gimtadienį!
+Kuris miestas yra prie jūros ir turi didelį uostą? | 🚢 Klaipėda | tower Vilnius | 🏀 Kaunas | ☀️ Šiauliai | = Klaipėda yra Lietuvos uostamiestis.
+Kas pavaizduota Lietuvos herbe? | 🏇 Raitelis ant žirgo | 🦅 Erelis | 🐻 Meška | 🦁 Liūtas | = Lietuvos herbas vadinasi Vytis.
+# vilnius
+## 1
+Kas stovi ant Gedimino kalno? | tower Pilies bokštas | 🎡 Karuselė | 🚀 Raketa | = Ant Gedimino pilies bokšto plevėsuoja Lietuvos vėliava.
+Kokį žvėrį susapnavo kunigaikštis Gediminas? | 🐺 Geležinį vilką | 🐘 Dramblį | 🐧 Pingviną | = Legenda pasakoja, kad geležinis vilkas staugė kaip šimtas vilkų.
+Kuo Vilniuje važinėja žmonės? | 🚎 Troleibusu | 🐫 Kupranugariu | 🐉 Drakonu | = Vilniuje važinėja autobusai ir troleibusai.
+Kas gražiais vakarais skraido virš Vilniaus? | airballoon Oro balionai | 🐉 Drakonai | 🛸 Ateivių laivai | = Iš oro baliono matyti visas Vilniaus senamiestis.
+Kur Vilniuje auga labai daug gėlių ir augalų? | 🌷 Botanikos sode | 🚉 Traukinių stotyje | 🏦 Banke | = Botanikos sode auga tūkstančiai įvairių augalų.
+Kiek kryžių stovi ant Trijų Kryžių kalno? | num:3 Trys | num:1 Vienas | num:10 Dešimt | = Trys balti kryžiai matyti iš toli.
+## 2
+Kokia upė teka per Vilnių? | 🌉 Neris | 🏞️ Nemunas | 🎣 Venta | = Per Vilnių teka Neris ir mažoji Vilnelė.
+Kas, kaip pasakoja legenda, įkūrė Vilnių? | ⚔️ Kunigaikštis Gediminas | 🧙 Burtininkas | 👸 Snieguolė | = Gediminas pastatė pilį ten, kur susapnavo geležinį vilką.
+Koks statinys Vilniuje yra aukščiausias? | tvtower Televizijos bokštas | ⛪ Katedra | tower Gedimino bokštas | = Televizijos bokštas yra aukščiausias statinys Lietuvoje.
+Koks bokštas stovi šalia Vilniaus katedros? | 🔔 Varpinė | 🎡 Apžvalgos ratas | 🏭 Kaminas | = Katedros varpinėje yra laikrodis ir varpai.
+Kokia mugė Vilniuje vyksta kovo mėnesį? | 🥨 Kaziuko mugė | 🎃 Moliūgų mugė | 🎄 Kalėdų mugė | = Kaziuko mugėje perkame verbas ir riestainius.
+Kas Užupyje stovi ant aukštos kolonos? | 👼 Angelas | 🐉 Drakonas | 🦁 Liūtas | = Užupio angelas pučia trimitą.
+## 3
+Nuo kokios upės vardo kilo Vilniaus vardas? | 💧 Nuo Vilnios | 🏞️ Nuo Nemuno | 🎣 Nuo Ventos | 🛶 Nuo Šventosios | = Upelė Vilnia dar vadinama Vilnele.
+Kiek maždaug metų yra Vilniui? | num:700 Septyni šimtai | num:100 Šimtas | num:50 Penkiasdešimt | num:10 Dešimt | = Septynių šimtų metų gimtadienį Vilnius atšventė du tūkstančiai dvidešimt trečiaisiais.
+Kas dirba prezidentūroje? | 👔 Prezidentas | 🤡 Klounas | 🧙 Burtininkas | 🏴‍☠️ Piratas | = Prezidentūra stovi Vilniaus senamiestyje.
+Kaip vadinasi seniausias Lietuvos universitetas? | 🎓 Vilniaus universitetas | ⚓ Klaipėdos universitetas | 🏀 Kauno universitetas | 🧙 Burtų mokykla | = Vilniaus universitetui jau daugiau nei keturi šimtai metų.
+Kokia sriuba Vilniuje turi net savo šventę? | soup Šaltibarščiai | 🍅 Pomidorų sriuba | 🍄 Grybų sriuba | 🥕 Morkų sriuba | = Per šaltibarščių šventę Vilnius pasipuošia rožine spalva.
+Kuo ypatingas Vilniaus senamiestis? | 🌍 Jis yra pasaulio paveldas | 🧊 Jis pastatytas iš ledo | 🍫 Jis pagamintas iš šokolado | ☁️ Jis plaukioja debesyse | = Vilniaus senamiestį kaip lobį saugo visas pasaulis.
+# pasaulis
+## 1
+Kiek dienų turi savaitė? | num:7 Septynias | num:5 Penkias | num:10 Dešimt | = Savaitė turi septynias dienas.
+Kas gydo sergančius žmones? | 👩‍⚕️ Gydytoja | 👨‍🚒 Gaisrininkas | 👨‍🍳 Virėjas | = Gydytoja padeda mums pasveikti.
+Kas gesina gaisrus? | 👨‍🚒 Gaisrininkas | 👨‍🌾 Ūkininkas | 🤡 Klounas | = Gaisrininkai atvažiuoja raudonu automobiliu su sirena.
+Kuo matuojame laiką? | ⏰ Laikrodžiu | 📏 Liniuote | ⚖️ Svarstyklėmis | = Laikrodis rodo valandas ir minutes.
+Kas gamina medų? | 🐝 Bitės | 🐜 Skruzdėlės | 🦋 Drugeliai | = Bitės medų gamina iš gėlių nektaro.
+Kuo piešiame paveikslėlius? | 🖍️ Kreidelėmis | 🥄 Šaukštu | 🔑 Raktu | = Kreidelėmis galima nupiešti ką tik nori!
+## 2
+Kiek mėnesių turi metai? | num:12 Dvylika | num:7 Septynis | num:10 Dešimt | = Metai prasideda sausį ir baigiasi gruodį.
+Kokią spalvą gausime sumaišę mėlyną ir geltoną? | color:#22B24C Žalią | color:#F2343B Raudoną | color:#FF7EB9 Rožinę | = Mėlyna ir geltona kartu tampa žalia.
+Iš ko kepama duona? | 🌾 Iš miltų | 🧱 Iš molio | 🍬 Iš saldainių | = Miltai sumalami iš grūdų.
+Kokia diena ateina po penktadienio? | 🎉 Šeštadienis | 🎒 Pirmadienis | 🌙 Ketvirtadienis | = Šeštadienį ir sekmadienį darželis ilsisi.
+Kiek ratų turi triratis? | num:3 Tris | num:2 Du | num:4 Keturis | = Triratis turi tris ratus, todėl taip ir vadinasi.
+Kurioje šalyje stovi Eifelio bokštas? | 🗼 Prancūzijoje | 🐫 Egipte | 🍣 Japonijoje | = Eifelio bokštas stovi Paryžiuje.
+## 3
+Kurioje pasaulio dalyje yra Lietuva? | 🏰 Europoje | 🦁 Afrikoje | 🐼 Azijoje | 🐧 Antarktidoje | = Lietuva yra Europoje.
+Kur stovi senovinės piramidės? | 🐫 Egipte | flag:PL Lenkijoje | flag:LV Latvijoje | flag:EE Estijoje | = Egipto piramidėms jau daugiau nei keturi tūkstančiai metų.
+Kiek valandų turi para? | num:24 Dvidešimt keturias | num:12 Dvylika | num:10 Dešimt | num:60 Šešiasdešimt | = Para yra viena diena ir viena naktis.
+Koks vandenynas yra didžiausias? | 🌊 Ramusis | 🐋 Atlanto | 🐠 Indijos | 🧊 Arkties | = Ramusis vandenynas yra didžiausias pasaulyje.
+Iš kokios šalies kilo pica? | 🍕 Iš Italijos | 🍣 Iš Japonijos | 🌮 Iš Meksikos | flag:DE Iš Vokietijos | = Picą sugalvojo Italijoje.
+Kur visada šalta ir gyvena pingvinai? | 🧊 Antarktidoje | 🏜️ Dykumoje | 🌴 Džiunglėse | 🌋 Ugnikalnyje | = Antarktida yra šalčiausia vieta Žemėje.
+# gyvunai
+## 1
+Kas sako „miau“? | 🐱 Katė | 🐶 Šuo | 🐮 Karvė | = Katė miaukia, o patenkinta murkia.
+Kas duoda pieną? | 🐮 Karvė | 🐔 Višta | 🐟 Žuvis | = Iš karvės pieno gaminamas sūris ir jogurtas.
+Kas turi ilgą straublį? | 🐘 Dramblys | 🐰 Zuikis | 🐻 Meška | = Dramblys straubliu geria ir net prausiasi.
+Kas deda kiaušinius? | 🐔 Višta | 🐶 Šuo | 🐴 Arklys | = Iš kiaušinio gali išsiristi viščiukas.
+Kur gyvena žuvys? | 🌊 Vandenyje | 🌳 Medyje | ☁️ Debesyse | = Žuvys kvėpuoja po vandeniu žiaunomis.
+Ką mėgsta graužti zuikis? | 🥕 Morkas | 🍕 Picą | 🧦 Kojines | = Zuikis mėgsta morkas, žolę ir kopūstus.
+## 2
+Kuris gyvūnas yra aukščiausias? | 🦒 Žirafa | 🐘 Dramblys | 🐴 Arklys | = Žirafa pasiekia aukščiausių medžių lapus.
+Kiek kojų turi voras? | num:8 Aštuonias | num:6 Šešias | num:4 Keturias | = Voras turi aštuonias kojas.
+Kuo virsta vikšras? | 🦋 Drugeliu | 🐦 Paukščiu | 🐍 Gyvate | = Vikšras susisuka į lėliukę ir virsta drugeliu.
+Kas visą žiemą miega? | 🐻 Meška | 🐺 Vilkas | 🦊 Lapė | = Meška žiemą miega savo guolyje.
+Kas nešioja namelį ant nugaros? | 🐌 Sraigė | 🐭 Pelė | 🐸 Varlė | = Išsigandusi sraigė pasislepia savo namelyje.
+Kaip vadinamas arklio jauniklis? | 🐴 Kumeliukas | 🐶 Šuniukas | 🐱 Kačiukas | = Kumeliukas atsistoja jau pirmą savo dieną.
+## 3
+Kuris gyvūnas yra didžiausias pasaulyje? | 🐋 Mėlynasis banginis | 🐘 Dramblys | 🦒 Žirafa | 🦈 Ryklys | = Mėlynasis banginis didesnis net už dinozaurus!
+Kuris gyvūnas bėga greičiausiai? | 🐆 Gepardas | 🐴 Arklys | 🐰 Kiškis | 🐶 Šuo | = Gepardas bėga greitai kaip automobilis.
+Kuris paukštis neskraido? | 🐧 Pingvinas | 🦉 Pelėda | 🦆 Antis | 🦅 Erelis | = Pingvinai neskraido, bet puikiai plaukia.
+Kas medžioja naktį ir gali pasukti galvą atgal? | 🦉 Pelėda | 🐔 Višta | 🦜 Papūga | 🦆 Antis | = Pelėda tamsoje puikiai mato ir girdi.
+Kas nešioja vaikelį kišenėje ant pilvo? | 🦘 Kengūra | 🦓 Zebras | 🐐 Ožka | 🐻 Meška | = Kengūros gyvena tolimoje Australijoje.
+Kiek širdžių turi aštuonkojis? | num:3 Tris | num:1 Vieną | num:8 Aštuonias | num:100 Šimtą | = Aštuonkojis turi net tris širdis!
+# gamta
+## 1
+Kada krinta sniegas? | ⛄ Žiemą | 🏖️ Vasarą | 🍂 Rugpjūtį | = Žiemą galima lipdyti sniego senį.
+Kas šviečia danguje dieną? | ☀️ Saulė | 🌙 Mėnulis | 💡 Lemputė | = Saulė mus šildo ir šviečia.
+Ką pasiimame, kai lyja? | ☂️ Skėtį | 🕶️ Tamsius akinius | ⛸️ Pačiūžas | = Po skėčiu liekame sausi.
+Kokios spalvos yra žolė? | color:#22B24C Žalia | color:#2F6BFF Mėlyna | color:#FF7EB9 Rožinė | = Pavasarį ir vasarą žolė žaliuoja.
+Ko reikia gėlei, kad augtų? | 💧 Vandens | 🍫 Šokolado | 🥤 Limonado | = Gėlėms reikia vandens, saulės ir žemės.
+Kas auga ant obels? | 🍎 Obuoliai | 🍌 Bananai | 🥕 Morkos | = Obuolius skiname rudenį.
+## 2
+Kiek yra metų laikų? | num:4 Keturi | num:2 Du | num:7 Septyni | = Pavasaris, vasara, ruduo ir žiema.
+Kada medžių lapai pagelsta ir nukrinta? | 🍂 Rudenį | 🌷 Pavasarį | ⛄ Žiemą | = Rudenį lapai būna geltoni, raudoni ir rudi.
+Kas pasirodo danguje, kai lyja ir šviečia saulė? | 🌈 Vaivorykštė | 🌙 Mėnulis | ⭐ Žvaigždės | = Vaivorykštė turi daug gražių spalvų.
+Nuo kokio medžio krinta gilės? | 🌳 Nuo ąžuolo | 🌲 Nuo eglės | 🌴 Nuo palmės | = Gilės auga ant ąžuolo. Aš irgi gilė – Giliukas!
+Kuo virsta ledas, kai sušyla? | 💧 Vandeniu | 🧱 Akmeniu | 🍬 Saldainiu | = Ištirpęs ledas virsta vandeniu.
+Kuris medis žaliuoja ir žiemą? | 🌲 Eglė | 🌳 Ąžuolas | 🍎 Obelis | = Eglė turi spyglius, todėl žaliuoja visus metus.
+## 3
+Ką gamina medžiai, kad galėtume kvėpuoti? | 🌬️ Deguonį | 🥛 Pieną | 🍯 Medų | 🧂 Druską | = Medžiai valo orą ir gamina deguonį.
+Iš kur krinta lietus? | ☁️ Iš debesų | 🌙 Iš Mėnulio | 🌋 Iš ugnikalnio | 🚿 Iš dušo | = Debesyse susikaupia daug mažų vandens lašelių.
+Ką per audrą pastebime pirmiausia? | ⚡ Žaibą | 🥁 Griaustinį | 🌈 Vaivorykštę | ⛄ Sniego senį | = Pirmiausia matome žaibą, o tik paskui girdime griaustinį.
+Kas išteka iš ugnikalnio? | 🌋 Karšta lava | 🥛 Šiltas pienas | 🍯 Saldus medus | 🧃 Obuolių sultys | = Lava yra išsilydžiusios uolienos. Ji labai karšta!
+Į kokį konteinerį metame popierių? | color:#2F6BFF Į mėlyną | color:#22B24C Į žalią | color:#FFD21F Į geltoną | color:#F2343B Į raudoną | = Popierius – į mėlyną, plastikas – į geltoną, stiklas – į žalią.
+Kuris mėnuo yra žiemą? | ❄️ Sausis | ☀️ Liepa | 🌷 Gegužė | 🎒 Rugsėjis | = Žiemos mėnesiai yra gruodis, sausis ir vasaris.
+# kosmosas
+## 1
+Kuo skrendama į kosmosą? | 🚀 Raketa | 🚲 Dviračiu | ⛵ Laivu | = Raketa pakyla su didele ugnimi ir triukšmu.
+Kas šviečia danguje naktį? | 🌙 Mėnulis | ☀️ Saulė | 🌈 Vaivorykštė | = Naktį matome Mėnulį ir žvaigždes.
+Kaip vadinasi planeta, kurioje gyvename? | 🌍 Žemė | mars Marsas | 🪐 Saturnas | = Mūsų planeta yra Žemė.
+Kas skrenda į kosmosą? | 👨‍🚀 Astronautas | 👨‍🍳 Virėjas | 👨‍🌾 Ūkininkas | = Astronautai kosmose gyvena kosminėje stotyje.
+Kokios formos yra Žemė? | 🌍 Kaip kamuolys | 🎲 Kaip kubas | 🍕 Kaip picos gabalėlis | = Žemė yra apvali kaip kamuolys.
+Kas yra labai labai karšta? | ☀️ Saulė | 🌙 Mėnulis | 🍦 Ledai | = Saulė tokia karšta, kad šildo net mus.
+## 2
+Kas yra Saulė? | ⭐ Žvaigždė | 🌍 Planeta | 🎈 Balionas | = Saulė yra arčiausiai mūsų esanti žvaigždė.
+Kuri planeta turi gražius žiedus? | 🪐 Saturnas | 🌍 Žemė | mars Marsas | = Saturno žiedai sudaryti iš ledo ir akmenukų.
+Kokios spalvos yra Marsas? | color:#F2343B Raudonas | color:#22B24C Žalias | color:#8E44D9 Violetinis | = Marsas vadinamas raudonąja planeta.
+Kas sukasi aplink Žemę? | 🌙 Mėnulis | ☀️ Saulė | 🪐 Saturnas | = Mėnulis apskrieja Žemę maždaug per mėnesį.
+Kodėl astronautai kosminėje stotyje sklando? | 👨‍🚀 Nes nejaučia svorio | 🐟 Nes jie žuvys | 🦅 Nes turi sparnus | = Ten sklando viskas: ir šaukštai, ir dantų šepetėliai.
+Kuo apsirengia astronautas, išeidamas į atvirą kosmosą? | 👨‍🚀 Skafandru | 👗 Suknele | 🩳 Maudymosi šortais | = Skafandre yra oro ir jis saugo nuo šalčio.
+## 3
+Kiek planetų skrieja aplink Saulę? | num:8 Aštuonios | num:3 Trys | num:5 Penkios | num:20 Dvidešimt | = Aplink Saulę skrieja aštuonios planetos.
+Kuri planeta yra didžiausia? | jupiter Jupiteris | 🌍 Žemė | mars Marsas | mercury Merkurijus | = Jupiteryje tilptų daugiau nei tūkstantis Žemių!
+Kuri planeta yra arčiausiai Saulės? | mercury Merkurijus | 🌍 Žemė | 🪐 Saturnas | jupiter Jupiteris | = Merkurijus yra mažiausia planeta ir arčiausiai Saulės.
+Kas pirmasis vaikščiojo Mėnulyje? | 👨‍🚀 Nilas Armstrongas | 👑 Karalius Mindaugas | 🎅 Kalėdų Senelis | 🐺 Geležinis vilkas | = Astronautas Nilas Armstrongas pirmasis žengė Mėnulyje.
+Per kiek laiko Žemė apskrieja aplink Saulę? | 📅 Per metus | ⏰ Per valandą | 🌙 Per naktį | 🎂 Per šimtą metų | = Kai švenčiame gimtadienį, Žemė būna apskriejusi visą ratą.
+Kaip vadinasi mūsų galaktika? | 🌌 Paukščių Takas | 🍫 Šokolado Takas | 🐻 Meškos Takas | 🌈 Vaivorykštės Takas | = Paukščių Take yra milijardai žvaigždžių.
+# kunas
+## 1
+Kuo mes matome? | 👀 Akimis | 👂 Ausimis | 👃 Nosimi | = Akimis matome, o ausimis girdime.
+Kiek pirštų turi viena ranka? | num:5 Penkis | num:3 Tris | num:10 Dešimt | = Abi rankos kartu turi dešimt pirštų.
+Ką darome prieš valgį? | 🧼 Plauname rankas | 🛏️ Einame miegoti | ⚽ Spardome kamuolį | = Švariomis rankomis valgyti sveikiau.
+Kuo valome dantis? | toothbrush Dantų šepetėliu | 🧹 Šluota | 🎨 Dažais | = Švarūs dantys būna sveiki ir balti.
+Kuo užuodžiame gėlės kvapą? | 👃 Nosimi | 👂 Ausimis | 🦶 Kojomis | = Nosimi užuodžiame ir kvėpuojame.
+Kuris užkandis sveikiausias? | 🍎 Obuolys | 🍭 Ledinukas | 🍟 Bulvytės | = Vaisiuose ir daržovėse yra daug vitaminų.
+## 2
+Kas plaka mūsų krūtinėje? | ❤️ Širdis | ⏰ Laikrodis | 🥁 Būgnas | = Kai bėgame, širdis plaka greičiau.
+Kiek kartų per dieną valome dantis? | num:2 Du kartus | num:10 Dešimt kartų | 🙈 Nė karto | = Dantis valome ryte ir vakare.
+Kuo mes galvojame? | 🧠 Smegenimis | 🦶 Kojomis | ✋ Rankomis | = Smegenys yra mūsų galvoje.
+Ką daryti, kai norisi čiaudėti? | 🤧 Prisidengti burną | 🎤 Garsiai dainuoti | 🏃 Bėgti ratu | = Geriausia čiaudėti į nosinę arba alkūnę.
+Kas padeda kūnui pailsėti ir augti? | 😴 Miegas | 📺 Televizorius | 🍬 Saldainiai | = Miegodami mes ilsimės ir augame.
+Ką geriausia gerti ištroškus? | 💧 Vandenį | 🥤 Limonadą | ☕ Kavą | = Vanduo yra sveikiausias gėrimas.
+## 3
+Kas padeda mums kvėpuoti? | 🌬️ Plaučiai | 🦴 Kaulai | 🦷 Dantys | 👂 Ausys | = Įkvėpus plaučiai išsipučia kaip balionai.
+Kas padeda kūnui laikytis tiesiai? | 🦴 Kaulai | 👕 Marškinėliai | 👃 Nosis | 🧦 Kojinės | = Suaugusio žmogaus kūne yra daugiau nei du šimtai kaulų.
+Kiek pieninių dantukų užauga vaikui? | num:20 Dvidešimt | num:5 Penki | num:10 Dešimt | num:50 Penkiasdešimt | = Pieniniai dantukai iškrinta, o jų vietoje išauga nauji.
+Kiek pagrindinių pojūčių turi žmogus? | num:5 Penkis | num:2 Du | num:3 Tris | num:10 Dešimt | = Matome, girdime, užuodžiame, ragaujame ir liečiame.
+Kur keliauja maistas, kai jį nuryjame? | 🍽️ Į skrandį | 🧠 Į galvą | 🦶 Į kojas | ✋ Į rankas | = Skrandyje maistas virškinamas ir suteikia jėgų.
+Kodėl plauname rankas su muilu? | 🧼 Kad nuplautume mikrobus | 🎨 Kad rankos būtų mėlynos | 📏 Kad pirštai būtų ilgesni | 🎁 Kad gautume dovanų | = Mikrobai tokie maži, kad jų net nematome.
+# saugumas
+## 1
+Kokia šviesoforo spalva leidžia eiti? | color:#22B24C Žalia | color:#F2343B Raudona | color:#FFD21F Geltona | = Raudona – stok, žalia – eik!
+Ką užsidedame važiuodami dviračiu? | ⛑️ Šalmą | 🎩 Skrybėlę | 👑 Karūną | = Šalmas saugo galvą, jei nukristume.
+Kur saugu pereiti gatvę? | 🚸 Per perėją | 🌳 Tarp krūmų | 🚗 Tarp mašinų | = Per perėją einame už rankos su suaugusiuoju.
+Su kuo negalima žaisti? | 🔥 Su degtukais | 🧸 Su meškiuku | ⚽ Su kamuoliu | = Nuo degtukų gali kilti gaisras.
+Ką užsisegame automobilyje? | 💺 Saugos diržą | 🎀 Kaspiną | 🎒 Kuprinę | = Automobilyje visada užsisegame diržą.
+Kas padės, jei pasiklysi? | 👮 Policininkas | 🤡 Klounas | 🦆 Antis | = Policininkas padės surasti mamą ir tėtį.
+## 2
+Kokiu numeriu skambiname, kai nutinka nelaimė? | num:112 Vienas vienas du | num:123 Vienas du trys | num:555 Penki penki penki | = Pagalbos numeris yra vienas vienas du.
+Ką darome prieš eidami per gatvę? | 👀 Apsidairome į abi puses | 🏃 Kuo greičiau bėgame | 📱 Žiūrime į telefoną | = Pažiūrime į kairę, į dešinę ir vėl į kairę.
+Ką daryti, jei nepažįstamasis kviečia eiti kartu? | 🙅 Neiti ir pasakyti tėvams | 🍬 Paimti saldainį ir eiti | 🚗 Sėsti į jo mašiną | = Su nepažįstamais žmonėmis niekur neiname.
+Ką prisisegame, kad mus matytų tamsoje? | reflector Atšvaitą | 🍁 Lapą | 🎀 Kaspiną | = Atšvaitas sužiba, kai jį apšviečia automobilis.
+Su kuo einame maudytis prie ežero? | 👨‍👩‍👦 Su suaugusiaisiais | 🙈 Vieni | 🦆 Su antimis | = Prie vandens vaikai būna tik su suaugusiaisiais.
+Ką daryti, jei randi vaistų? | 🙅 Neliesti ir pasakyti tėvams | 👅 Paragauti | 🎁 Padovanoti draugui | = Vaistus duoda tik tėvai arba gydytojas.
+## 3
+Ką daryti, jei namuose pasirodo dūmai? | 🚪 Išeiti ir kviesti pagalbą | 🛏️ Slėptis po lova | 📺 Žiūrėti televizorių | 🧸 Žaisti toliau | = Per gaisrą negalima slėptis. Reikia kuo greičiau išeiti!
+Kodėl pavasarį pavojinga lipti ant ledo? | 💧 Nes jis plonas ir gali įlūžti | 🐟 Nes supyks žuvys | 🌷 Nes sužydės gėlės | 🍦 Nes jis saldus | = Ant ledo be suaugusiųjų niekada nelipame.
+Ką daryti, jei nusideginai pirštą? | 🚰 Laikyti po vėsiu vandeniu | 🔥 Šildyti prie ugnies | 🧤 Užsimauti pirštinę | 🍯 Patepti medumi | = Pirštą ilgai laikome po vėsiu vandeniu ir pasakome suaugusiems.
+Kur automobilyje sėdi vaikai? | 💺 Savo kėdutėje | 🚗 Prie vairo | 🧳 Bagažinėje | 🏠 Ant stogo | = Vaikiška kėdutė saugo važiuojant.
+Kaip elgtis sutikus nepažįstamą šunį? | 🙅 Neliesti be leidimo | 🏃 Bėgti ir rėkti | 🐾 Traukti už uodegos | 👃 Kutenti jam nosį | = Pirmiausia paklausiame šeimininko, ar galima paglostyti.
+Ką svarbu mokėti pasakyti, jei pasiklystum? | 🏠 Savo vardą ir adresą | 🎵 Visas daineles | 🦖 Dinozaurų vardus | 🍕 Picos receptą | = Išmok savo vardą, pavardę ir tėvų telefono numerį.

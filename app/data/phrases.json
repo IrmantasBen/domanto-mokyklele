@@ -435,5 +435,15 @@
   "maze:senelis": "Padėk Domantui rasti kelią pas senelį Daną!",
   "maze:mociute": "Padėk Domantui rasti kelią pas močiutę Sandrą!",
   "maze:azuolas": "Padėk Domantui rasti kelią pas Ąžuolą!",
-  "maze:hint": "Vesk pirštu nuo Domanto."
+  "maze:hint": "Vesk pirštu nuo Domanto.",
+  "wd:quiz": "Viktorina! Pasirink temą.",
+  "wd:jokes": "Juokeliai",
+  "g:qz_lietuva": "Viktorina apie Lietuvą",
+  "g:qz_vilnius": "Viktorina apie Vilnių",
+  "g:qz_pasaulis": "Viktorina apie viską",
+  "g:qz_gyvunai": "Viktorina apie gyvūnus",
+  "g:qz_gamta": "Viktorina apie gamtą",
+  "g:qz_kosmosas": "Viktorina apie kosmosą",
+  "g:qz_kunas": "Viktorina apie kūną ir sveikatą",
+  "g:qz_saugumas": "Viktorina apie saugumą"
 }
