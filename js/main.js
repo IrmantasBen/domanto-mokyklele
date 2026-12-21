@@ -2,9 +2,10 @@
 import * as audio from './audio.js';
 import * as store from './store.js';
 import * as music from './music.js';
-import { WORLDS, STICKERS, GAME_INFO, FAMILY_IDS, requiredPhraseIds, rnd } from './data.js';
+import { WORLDS, STICKERS, GAME_INFO, requiredPhraseIds, rnd } from './data.js';
 import { el, button, tap, wait, animate, overlay, confetti } from './ui.js';
-import { avatar, mascot, loadPhotos } from './art.js';
+import { avatar, mascot, pic, loadPhotos } from './art.js';
+import { specialPic } from './pics.js';
 import { runGame } from './engine.js';
 import { openParent, loadRecordings } from './parent.js';
 import * as numbers from './games/numbers.js';
@@ -18,10 +19,12 @@ import * as basketGames from './games/basket.js';
 import * as bubbleGames from './games/bubbles.js';
 import * as recall from './games/recall.js';
 import * as mazeGames from './games/maze.js';
+import { games as quizGames, loadQuiz } from './games/quiz.js';
+import { loadJokes, buildJokes } from './jokes.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
-const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames };
+const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
 
 
@@ -32,6 +35,7 @@ const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'album', 'count:pick', 'more
   'bsk:mociute', 'bsk:senelis', 'bsk:mikas', 'bsk:benas', 'bsk:plus', 'bsk:more', 'bsk:less', 'bsk:done', 'mis:q', 'bub:q',
   'clap:q', 'clap:1', 'clap:2', 'clap:3', 'clap:4', 'clap:5', 'ord:q', 'ord:back', 'gone:look', 'gone:q', 'sim:q', 'sim:again', 'sort:q',
   'maze:mikas', 'maze:benas', 'maze:senelis', 'maze:mociute', 'maze:azuolas', 'maze:hint',
+  'cat:fruit', 'cat:animals', 'cat:vehicles', 'cat:clothes', 'cat:veggies', 'cat:sea', 'cat:birds',
   ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'ok:' + i), ...[1, 2, 3, 4].map(i => 'okd:' + i), ...[1, 2, 3, 4].map(i => 'no:' + i), ...[1, 2, 3].map(i => 'end:' + i)];
 
 const screen = document.getElementById('screen');
@@ -48,7 +52,7 @@ window.addEventListener('popstate', () => { ensureGuard(); goBack(); });
 function goBack() {
   if (route === 'game') screen._abort?.();
   else if (route === 'levels') showWorld(GAMES[routeId].world);
-  else if (route === 'world' || route === 'album' || route === 'parent') showHub();
+  else if (['world', 'album', 'parent', 'jokes'].includes(route)) showHub();
 }
 
 // Pasako frazę ir tik tada atlieka veiksmą – jei per tą laiką nepaliesta nieko kito
@@ -76,6 +80,7 @@ function setScreen(cls) {
 
 function iconNode(icon, cls = '') {
   if (icon.startsWith('@')) return avatar(icon.slice(1), 'icon-av ' + cls);
+  if (specialPic(icon)) return pic(icon, 'icon-svg ' + cls);
   return el('span', 'icon ' + cls, icon);
 }
 
@@ -121,7 +126,8 @@ function showHub() {
   WORLDS.forEach((w, i) => {
     const t = button('world-tile', '', () => {
       audio.sfx.tap();
-      if (w.games.length === 1) sayThen('wd:' + w.id, () => openGame(w.games[0]));
+      if (w.id === 'jokes') showJokes();
+      else if (w.games.length === 1) sayThen('wd:' + w.id, () => openGame(w.games[0]));
       else showWorld(w.id);
     });
     t.style.setProperty('--c', w.color);
@@ -255,6 +261,18 @@ async function openGame(id) {
   showLevels(id);
 }
 
+// ---------- juokeliai ----------
+async function showJokes() {
+  const my = ++nav;
+  const list = await loadJokes();
+  if (my !== nav) return;
+  if (store.timeIsUp()) { showRest(); return; }
+  setScreen('jokes theme-jokes');
+  route = 'jokes';
+  ensureGuard();
+  buildJokes(screen, list, { onBack: goBack, canGoOn: () => { if (store.timeIsUp()) { showRest(); return false; } return true; } });
+}
+
 // ---------- lipdukų albumas ----------
 function showAlbum() {
   setScreen('album');
@@ -299,7 +317,7 @@ document.addEventListener('visibilitychange', () => {
   } else { audio.stop(); music.stop(); }
 });
 setInterval(() => {
-  if (document.visibilityState === 'visible' && route === 'game') store.addPlayTime(15);
+  if (document.visibilityState === 'visible' && (route === 'game' || route === 'jokes')) store.addPlayTime(15);
 }, 15000);
 
 // Apsauga nuo atsitiktinio priartinimo / kontekstinio meniu
@@ -313,10 +331,12 @@ async function boot() {
   music.prepare();
   await Promise.all([audio.initAudio(), loadPhotos()]);
   loadRecordings();
+  const extra = audio.loadExtra();
+  loadQuiz().catch(() => {}); loadJokes().catch(() => {});
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);
-  window.__dm = { GAMES, missing, VERSION, store, audio, music, open: openGame, hub: showHub, levels: showLevels };
+  window.__dm = { GAMES, missing, VERSION, store, audio, music, open: openGame, hub: showHub, levels: showLevels, jokes: showJokes, extra };
   showStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

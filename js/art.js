@@ -1,6 +1,7 @@
 // Piešiniai: šeimos portretai (arba nuotraukos), gilė Giliukas, figūros.
 import { mediaGet } from './store.js';
 import { FAMILY_IDS } from './data.js';
+import { specialPic } from './pics.js';
 
 const photos = {};
 export async function loadPhotos() {
@@ -127,12 +128,13 @@ export function mascot(cls = '') {
   return d;
 }
 
-// Paveikslėlis: emoji, '@asmuo' arba 'acorn'
+// Paveikslėlis: emoji, '@asmuo', 'acorn' arba piešinys iš pics.js ('flag:LT', 'tower', 'num:7'…)
 export function pic(p, cls = '') {
   if (p && p.startsWith('@')) return avatar(p.slice(1), 'pic ' + cls);
   const d = document.createElement('div');
   d.className = 'pic ' + cls;
-  if (p === 'acorn') d.innerHTML = ACORN; else { d.textContent = p; d.classList.add('emoji'); }
+  const drawn = p === 'acorn' ? ACORN : specialPic(p);
+  if (drawn) d.innerHTML = drawn; else { d.textContent = p; d.classList.add('emoji'); }
   return d;
 }
 
