@@ -1,7 +1,8 @@
 // Tėvų zona: šeimos nuotraukos, įrašyti pagyrimai, pažanga, nustatymai.
 import * as audio from './audio.js';
 import * as store from './store.js';
-import { FAMILY, WORLDS } from './data.js';
+import * as music from './music.js';
+import { FAMILY, WORLDS, GAME_INFO, PERSON_TITLES as NAMES } from './data.js';
 import { el, button as baseButton } from './ui.js';
 import { avatar, setPhoto } from './art.js';
 
@@ -13,14 +14,6 @@ function button(cls, content, fn) {
   return b;
 }
 
-const NAMES = { tetis: 'Tėtis Irmantas', mama: 'Mama Simona', domantas: 'Domantas', azuolas: 'Ąžuolas' };
-const GAME_NAMES = {
-  count: 'Suskaičiuok', more: 'Kas turi daugiau?', balloons: 'Balionai', add: 'Sudėk ir atimk', abc: 'Abėcėlė',
-  findletter: 'Rask raidę', first: 'Pirmoji raidė', trname: 'Mano vardas', trfamily: 'Šeimos vardai', trletters: 'Raidės',
-  trdigits: 'Skaičiai', who: 'Kas čia?', syl: 'Skiemenys', word: 'Žodis ir paveikslėlis', build: 'Sudėliok žodį',
-  shape: 'Rask figūrą', color: 'Spalvos', puzzle: 'Figūrų dėlionė', memory: 'Šeimos kortelės', pattern: 'Kas bus toliau?',
-  odd: 'Kas netinka?', shadow: 'Šešėliai',
-};
 
 // Tėvų įrašai -> AudioBuffer sąrašas pagyrimams
 export async function loadRecordings() {
@@ -157,17 +150,20 @@ function recTab(body) {
 // ---- pažanga ----
 function progressTab(body) {
   const s = store.getState();
-  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} · Lipdukų: ${s.stickers.length}. Lygis keičiasi automatiškai (2 geri raundai – aukštyn, sunkus raundas – žemyn), bet galite nustatyti ir patys.`));
+  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} · Lipdukų: ${s.stickers.length}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
+  body.appendChild(button('p-btn', '🔓 Atrakinti visus lygius', () => {
+    WORLDS.forEach(w => w.games.forEach(g => store.setLevel(g, 3))); body.innerHTML = ''; progressTab(body);
+  }));
   const table = el('div', 'p-table');
   for (const w of WORLDS) {
     table.appendChild(el('div', 'p-world', `${w.icon} ${w.title}`));
     for (const g of w.games) {
       const row = el('div', 'p-row');
-      const lvl = el('b', 'p-lvl', String(store.level(g)));
-      row.append(el('span', 'p-gname', GAME_NAMES[g]), el('span', 'p-stat', `${s.rounds[g] || 0} raund. · ⭐ ${s.stars[g] || 0}`),
-        button('p-btn small', '−', () => { store.setLevel(g, store.level(g) - 1); lvl.textContent = store.level(g); }),
+      const lvl = el('b', 'p-lvl', String(store.unlocked(g)));
+      row.append(el('span', 'p-gname', GAME_INFO[g][0]), el('span', 'p-stat', `${s.rounds[g] || 0} raund. · ⭐ ${s.stars[g] || 0}`),
+        button('p-btn small', '−', () => { store.setLevel(g, store.unlocked(g) - 1); lvl.textContent = store.unlocked(g); }),
         lvl,
-        button('p-btn small', '+', () => { store.setLevel(g, store.level(g) + 1); lvl.textContent = store.level(g); }));
+        button('p-btn small', '+', () => { store.setLevel(g, store.unlocked(g) + 1); lvl.textContent = store.unlocked(g); }));
       table.appendChild(row);
     }
   }
@@ -192,6 +188,11 @@ function settingsTab(body) {
   chk.addEventListener('change', () => { s.settings.captions = chk.checked; store.save(); document.body.classList.toggle('no-captions', !chk.checked); });
   cap.append(el('span', '', 'Rodyti Giliuko žodžius užrašu'), chk);
 
+  const mus = el('label', 'p-set');
+  const mchk = el('input'); mchk.type = 'checkbox'; mchk.checked = s.settings.music;
+  mchk.addEventListener('change', () => { s.settings.music = mchk.checked; store.save(); music.setEnabled(mchk.checked); });
+  mus.append(el('span', '', 'Fono muzika meniu languose'), mchk);
+
   const voice = audio.hasVoicePack() ? '✅ Lietuviškas balsas įdiegtas' : '⚠️ Balso failai nerasti – rodomi tik užrašai (arba planšetės balsas, jei yra lietuviškas)';
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {
     if (confirm('Ištrinti visas žvaigždutes, lipdukus ir lygius? Nuotraukos ir įrašai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
@@ -210,6 +211,6 @@ function settingsTab(body) {
     } catch {}
     location.reload();
   });
-  body.append(limit, el('p', 'p-note', `Šiandien žaista: ${played} min.`), cap, el('p', 'p-note', voice), upd, reset,
+  body.append(limit, el('p', 'p-note', `Šiandien žaista: ${played} min.`), mus, cap, el('p', 'p-note', voice), upd, reset,
     el('p', 'p-note small', `Versija ${window.__dm?.VERSION || ''} · Visi duomenys saugomi tik šioje planšetėje.`));
 }

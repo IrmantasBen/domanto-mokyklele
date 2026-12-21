@@ -4,8 +4,8 @@ import { el, tap, wait, burst, animate } from '../ui.js';
 import { avatar, pic } from '../art.js';
 import * as audio from '../audio.js';
 
-const ANIMALS = ['🐶', '🐱', '🐭', '🦊', '🐸', '🐰', '🐻', '🐮', '🐷', '🦁', '🐘', '🐧'];
-const wordFor = e => WORDS.find(w => w.pic === e);
+export const ANIMALS = ['🐶', '🐱', '🐭', '🦊', '🐸', '🐰', '🐻', '🐮', '🐷', '🦁', '🐘', '🐧'];
+export const wordFor = e => WORDS.find(w => w.pic === e);
 const PAIRS = [3, 4, 6];
 
 export const memory = {

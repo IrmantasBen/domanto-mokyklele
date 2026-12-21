@@ -1,9 +1,10 @@
 // Piešiniai: šeimos portretai (arba nuotraukos), gilė Giliukas, figūros.
 import { mediaGet } from './store.js';
+import { FAMILY_IDS } from './data.js';
 
 const photos = {};
 export async function loadPhotos() {
-  for (const id of ['tetis', 'mama', 'domantas', 'azuolas']) {
+  for (const id of FAMILY_IDS) {
     try { const p = await mediaGet('photo:' + id); if (p) photos[id] = p; else delete photos[id]; } catch {}
   }
 }
@@ -34,6 +35,30 @@ const PEOPLE = {
     hairBack: '',
     hair: '<g fill="#8B5A2B"><circle cx="62" cy="76" r="15"/><circle cx="80" cy="60" r="16"/><circle cx="100" cy="54" r="17"/><circle cx="120" cy="60" r="16"/><circle cx="138" cy="76" r="15"/><circle cx="70" cy="66" r="12"/><circle cx="130" cy="66" r="12"/></g>',
     extra: '<path d="M100 164 q-10 6-8 16 q-6 2-4 8 q8 0 12-6 q4 6 12 6 q2-6-4-8 q2-10-8-16z" fill="#2E9E48"/>',
+  },
+  senelis: {
+    bg: '#E3E8F4', shirt: '#7A5C3E', head: [100, 98, 46, 50],
+    hairBack: '<g fill="#D9DDE4"><circle cx="54" cy="92" r="15"/><circle cx="146" cy="92" r="15"/><circle cx="52" cy="108" r="10"/><circle cx="148" cy="108" r="10"/></g>',
+    hair: '<path d="M60 74 Q70 50 100 49 Q130 50 140 74 Q122 58 100 58 Q78 58 60 74Z" fill="#D9DDE4"/><g fill="#C3C8D2"><rect x="70" y="82" width="24" height="6" rx="3"/><rect x="106" y="82" width="24" height="6" rx="3"/></g>',
+    extra: '<g fill="none" stroke="#4A5268" stroke-width="3.5"><circle cx="82" cy="101" r="15"/><circle cx="118" cy="101" r="15"/><path d="M97 100 q3-3 6 0"/></g><path d="M100 118 Q84 112 74 124 Q88 130 100 122 Q112 130 126 124 Q116 112 100 118Z" fill="#D9DDE4"/>',
+  },
+  mociute: {
+    bg: '#EADDF7', shirt: '#8E6BD1', head: [100, 102, 45, 48],
+    hairBack: '<circle cx="100" cy="36" r="21" fill="#CFC8D6"/><path d="M48 108 Q40 46 100 44 Q160 46 152 108 Q146 128 138 128 L62 128 Q54 128 48 108Z" fill="#DDD7E3"/>',
+    hair: '<path d="M54 96 Q56 52 100 52 Q144 52 146 96 Q134 68 100 68 Q66 68 54 96Z" fill="#DDD7E3"/>',
+    extra: '<g fill="none" stroke="#C2447E" stroke-width="3.5"><circle cx="82" cy="104" r="15"/><circle cx="118" cy="104" r="15"/><path d="M97 103 q3-3 6 0"/></g><g fill="#fff"><circle cx="78" cy="160" r="5"/><circle cx="89" cy="165" r="5"/><circle cx="100" cy="167" r="5"/><circle cx="111" cy="165" r="5"/><circle cx="122" cy="160" r="5"/></g>',
+  },
+  mikas: {
+    bg: '#D8F3F6', shirt: '#F2343B', head: [100, 103, 49, 49],
+    hairBack: '',
+    hair: '<path d="M50 100 Q42 44 100 44 Q158 44 150 100 Q148 82 140 74 Q104 84 72 70 Q56 80 50 100Z" fill="#2F2A2A"/>',
+    extra: '<g transform="translate(78 164)"><path d="M2 14 h40 v-7 l-8-1 l-5-7 h-15 l-5 7 l-7 2z" fill="#FFD21F"/><circle cx="12" cy="15" r="4.5" fill="#333344"/><circle cx="33" cy="15" r="4.5" fill="#333344"/></g>',
+  },
+  benas: {
+    bg: '#FFF3C4', shirt: '#2F6BFF', head: [100, 103, 49, 49],
+    hairBack: '',
+    hair: '<path d="M50 98 Q42 60 66 50 Q74 34 98 42 Q122 32 134 50 Q160 60 150 98 Q144 76 126 74 Q112 78 100 70 Q86 80 72 74 Q56 80 50 98Z" fill="#D9622B"/>',
+    extra: '<g fill="#D98A5B"><circle cx="66" cy="117" r="2"/><circle cx="73" cy="121" r="2"/><circle cx="67" cy="125" r="2"/><circle cx="134" cy="117" r="2"/><circle cx="127" cy="121" r="2"/><circle cx="133" cy="125" r="2"/></g><g stroke="#fff" stroke-width="6"><path d="M46 172 Q100 160 154 172"/><path d="M38 188 Q100 176 162 188"/></g>',
   },
 };
 

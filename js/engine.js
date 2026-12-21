@@ -5,7 +5,7 @@ import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.j
 import { mascot } from './art.js';
 import { STICKERS } from './data.js';
 
-// Paleidžia žaidimą ekrane `screen`. Grąžina 'again' | 'back' | 'abort'.
+// Paleidžia žaidimą ekrane `screen`. Grąžina 'again' | 'next' | 'back' | 'abort'.
 export async function runGame(screen, game) {
   screen.innerHTML = '';
   screen.className = 'screen game-screen theme-' + game.world;
@@ -112,7 +112,7 @@ export async function runGame(screen, game) {
 }
 
 // Apdovanojimas raundo pabaigoje
-async function reward({ stars, sticker, isNew }) {
+async function reward({ stars, sticker, isNew, newLevel, nextLevel }) {
   audio.sfx.tada();
   confetti();
   const { card, close } = overlay('reward');
@@ -128,9 +128,17 @@ async function reward({ stars, sticker, isNew }) {
   const again = button('big again', '↻');
   const next = button('big next', '✔');
   row.append(again, next);
-  card.append(starsRow, st, label, row);
-  audio.say(audio.endId());
+  card.append(starsRow, st, label);
+  if (newLevel) card.append(el('div', 'reward-unlock', `🔓 Atrakintas ${newLevel} lygis!`));
+  card.append(row);
+  let up = null;
+  if (nextLevel) {
+    up = button('big nextlvl' + (newLevel ? ' fresh' : ''), `<span>${nextLevel}</span><small>➜</small>`);
+    row.append(up);
+  }
+  audio.say(audio.endId(), newLevel ? 'lvl:new' + newLevel : null);
   return new Promise(resolve => {
+    if (up) tap(up, () => { audio.stop(); close(); resolve('next'); });
     tap(again, () => { audio.stop(); close(); resolve('again'); });
     tap(next, () => { audio.stop(); close(); resolve('back'); });
   });

@@ -6,6 +6,15 @@ export const FAMILY = {
   mama:     { id: 'mama',     name: 'MAMA',     full: 'SIMONA',   say: 'fam:mama' },
   domantas: { id: 'domantas', name: 'DOMANTAS', full: 'DOMANTAS', say: 'fam:domantas' },
   azuolas:  { id: 'azuolas',  name: 'ĄŽUOLAS',  full: 'ĄŽUOLAS',  say: 'fam:azuolas' },
+  senelis:  { id: 'senelis',  name: 'SENELIS',  full: 'DANAS',    say: 'fam:senelis' },
+  mociute:  { id: 'mociute',  name: 'MOČIUTĖ',  full: 'SANDRA',   say: 'fam:mociute' },
+  mikas:    { id: 'mikas',    name: 'MIKAS',    full: 'MIKAS',    say: 'fam:mikas' },
+  benas:    { id: 'benas',    name: 'BENAS',    full: 'BENAS',    say: 'fam:benas' },
+};
+// Pilni vardai tėvų zonai
+export const PERSON_TITLES = {
+  tetis: 'Tėtis Irmantas', mama: 'Mama Simona', domantas: 'Domantas', azuolas: 'Ąžuolas',
+  senelis: 'Senelis Danas', mociute: 'Močiutė Sandra', mikas: 'Mikas (darželis)', benas: 'Benas (darželis)',
 };
 export const FAMILY_IDS = Object.keys(FAMILY);
 
@@ -13,7 +22,7 @@ export const FAMILY_IDS = Object.keys(FAMILY);
 export const LETTERS = [
   { ch: 'A', lo: 'a', word: 'ARBŪZAS', pic: '🍉' },
   { ch: 'Ą', lo: 'ą', word: 'ĄŽUOLAS', pic: '@azuolas' },
-  { ch: 'B', lo: 'b', word: 'BITĖ', pic: '🐝' },
+  { ch: 'B', lo: 'b', word: 'BENAS', pic: '@benas' },
   { ch: 'C', lo: 'c', word: 'CITRINA', pic: '🍋' },
   { ch: 'Č', lo: 'č', word: 'ČIULPINUKAS', pic: '🍭' },
   { ch: 'D', lo: 'd', word: 'DOMANTAS', pic: '@domantas' },
@@ -56,6 +65,9 @@ export const SIMILAR = {
 export const WORDS = [
   ['MAMA', '@mama'], ['TĖTIS', '@tetis'], ['DOMANTAS', '@domantas'], ['ĄŽUOLAS', '@azuolas'],
   ['SIMONA', '@mama'], ['IRMANTAS', '@tetis'],
+  ['SENELIS', '@senelis'], ['MOČIUTĖ', '@mociute'], ['DANAS', '@senelis'], ['SANDRA', '@mociute'], ['MIKAS', '@mikas'], ['BENAS', '@benas'],
+  ['TELEFONAS', '📱'], ['KROKODILAS', '🐊'], ['ANANASAS', '🍍'], ['AUTOBUSAS', '🚌'], ['POMIDORAS', '🍅'], ['DINOZAURAS', '🦖'],
+  ['ŽIRAFA', '🦒'], ['BEŽDŽIONĖ', '🐵'], ['VĖŽLYS', '🐢'], ['LEDAI', '🍦'], ['MORKA', '🥕'],
   ['ŠUO', '🐶'], ['KATĖ', '🐱'], ['PELĖ', '🐭'], ['LAPĖ', '🦊'], ['BITĖ', '🐝'], ['OŽYS', '🐐'],
   ['ANTIS', '🦆'], ['ŽUVIS', '🐟'], ['VARLĖ', '🐸'], ['ZUIKIS', '🐰'], ['MEŠKA', '🐻'], ['VILKAS', '🐺'],
   ['KARVĖ', '🐮'], ['KIAULĖ', '🐷'], ['ARKLYS', '🐴'], ['VIŠTA', '🐔'], ['GAIDYS', '🐓'], ['LIŪTAS', '🦁'],
@@ -69,6 +81,16 @@ export const WORDS = [
   ['ROBOTAS', '🤖'], ['AKIS', '👁️'], ['NOSIS', '👃'], ['RANKA', '✋'], ['KOJA', '🦶'], ['ĮRANKIAI', '🛠️'],
 ].map(([w, pic]) => ({ w, pic, len: [...w].length, family: pic.startsWith('@') }));
 export const WORD = Object.fromEntries(WORDS.map(x => [x.w, x]));
+
+// Žodžiai, suskaidyti skiemenimis („Kiek skiemenų?“)
+export const CLAP_WORDS = ['ŠUO',
+  'MA-MA', 'TĖ-TIS', 'DA-NAS', 'SAN-DRA', 'MI-KAS', 'BE-NAS', 'KA-TĖ', 'LA-PĖ', 'PE-LĖ', 'BI-TĖ', 'NA-MAS', 'ME-DIS', 'BA-TAS',
+  'LO-VA', 'KO-JA', 'RAN-KA', 'GĖ-LĖ', 'VAR-LĖ', 'MEŠ-KA', 'SAU-LĖ', 'UO-GA', 'LE-DAI', 'MOR-KA', 'VĖŽ-LYS',
+  'DO-MAN-TAS', 'SI-MO-NA', 'IR-MAN-TAS', 'SE-NE-LIS', 'MO-ČIU-TĖ', 'BA-NA-NAS', 'RA-KE-TA', 'MA-ŠI-NA', 'KE-PU-RĖ', 'MĖ-NU-LIS',
+  'RO-BO-TAS', 'KA-MUO-LYS', 'O-BUO-LYS', 'ŽI-RA-FA', 'DVI-RA-TIS',
+  'TE-LE-FO-NAS', 'KRO-KO-DI-LAS', 'A-NA-NA-SAS', 'AU-TO-BU-SAS', 'PO-MI-DO-RAS', 'DI-NO-ZAU-RAS', 'ČIUL-PI-NU-KAS',
+  'HI-PO-PO-TA-MAS',
+].map(s => ({ parts: s.split('-'), n: s.split('-').length, w: s.replace(/-/g, '') }));
 
 export const SYLLABLES = ['MA', 'MO', 'MU', 'ME', 'MI', 'LA', 'LO', 'LU', 'SA', 'SO', 'SU', 'TA', 'TO', 'TU',
   'RA', 'RO', 'NA', 'NO', 'KA', 'KO', 'PA', 'PO', 'BA', 'DA', 'DU', 'VA', 'ŠA', 'ŽU'];
@@ -118,6 +140,10 @@ export const COUNT_STORIES = [
   { id: 'sheep',  obj: '🐑', who: null },
   { id: 'cookie', obj: '🍪', who: 'mama' },
   { id: 'ball',   obj: '⚽', who: 'azuolas' },
+  { id: 'mushroom', obj: '🍄', who: 'mociute' },
+  { id: 'carrot', obj: '🥕', who: 'senelis' },
+  { id: 'bear',   obj: '🧸', who: 'mikas' },
+  { id: 'bug',    obj: '🐞', who: 'benas' },
 ];
 
 export const CATEGORIES = {
@@ -137,14 +163,49 @@ export const STICKERS = ['🦁', '🐯', '🐻', '🐼', '🦊', '🐸', '🐵',
 
 // Pasauliai ir jų žaidimai (žaidimų moduliai – js/games/*)
 export const WORLDS = [
-  { id: 'numbers', title: 'Skaičiai',  icon: '🔢', color: '#FF8A3D', games: ['count', 'more', 'balloons', 'add'] },
-  { id: 'letters', title: 'Raidės',    icon: '🔤', color: '#3D8BFF', games: ['abc', 'findletter', 'first'] },
+  { id: 'numbers', title: 'Skaičiai',  icon: '🔢', color: '#FF8A3D', games: ['count', 'basket', 'more', 'balloons', 'missing', 'add'] },
+  { id: 'letters', title: 'Raidės',    icon: '🔤', color: '#3D8BFF', games: ['abc', 'findletter', 'bubbles', 'first'] },
   { id: 'writing', title: 'Rašymas',   icon: '✏️', color: '#9B6BFF', games: ['trname', 'trfamily', 'trletters', 'trdigits'] },
-  { id: 'reading', title: 'Skaitymas', icon: '📖', color: '#22B573', games: ['who', 'syl', 'word', 'build'] },
-  { id: 'shapes',  title: 'Figūros ir spalvos', icon: '🔺', color: '#FF5C8A', games: ['shape', 'color', 'puzzle'] },
-  { id: 'memory',  title: 'Atmintis',  icon: '🧠', color: '#F5B700', games: ['memory'] },
-  { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['pattern', 'odd', 'shadow'] },
+  { id: 'reading', title: 'Skaitymas', icon: '📖', color: '#22B573', games: ['who', 'syl', 'clap', 'word', 'build'] },
+  { id: 'shapes',  title: 'Figūros ir spalvos', icon: '🔺', color: '#FF5C8A', games: ['shape', 'color', 'order', 'puzzle'] },
+  { id: 'memory',  title: 'Atmintis',  icon: '🧠', color: '#F5B700', games: ['memory', 'gone', 'simon'] },
+  { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['maze', 'sort', 'pattern', 'odd', 'shadow'] },
 ];
+
+// Žaidimas -> [pavadinimas, ikona, ką reiškia 1, 2 ir 3 lygis]
+export const GAME_INFO = {
+  count: ['Suskaičiuok', '🍎', ['iki 5', 'iki 10', 'iki 15']],
+  basket: ['Krepšelis', '🧺', ['iki 5', 'iki 10', 'su sudėtimi']],
+  more: ['Kas turi daugiau?', '⚖️', ['ryškus skirtumas', 'daugiau ar mažiau', 'skiriasi vienu']],
+  balloons: ['Balionai', '🎈', ['1–5', '1–8', '1–10 ir atgal']],
+  missing: ['Praleistas skaičius', '🚂', ['iki 7', 'iki 15', 'atgal ir kas antras']],
+  add: ['Sudėk ir atimk', '➕', ['suma iki 5', 'suma iki 10', 'ir atimtis']],
+  abc: ['Abėcėlė', '🔤', ['susipažink', 'surask raidę', 'raidžių eilė']],
+  findletter: ['Rask raidę', '🔍', ['3 raidės', 'panašios raidės', 'ir mažosios']],
+  bubbles: ['Raidžių burbulai', '🎯', ['6 burbulai', '9 burbulai', 'ir mažosios']],
+  first: ['Pirmoji raidė', '🐱', ['su užuomina', 'visos raidės', 'panašios raidės']],
+  trname: ['Mano vardas', '@domantas', ['su rodyklėmis', 'su taškeliais', 'savarankiškai']],
+  trfamily: ['Artimųjų vardai', '@mama', ['trumpi vardai', 'ilgesni vardai', 'ilgi vardai']],
+  trletters: ['Raidės', '✏️', ['tiesios raidės', 'apvalios raidės', 'visa abėcėlė']],
+  trdigits: ['Skaičiai', '🔢', ['1–5', '0–9', 'savarankiškai']],
+  who: ['Kas čia?', '@senelis', ['3 žodžiai', '4 žodžiai', 'vardai']],
+  syl: ['Skiemenys', '👂', ['3 skiemenys', '4 skiemenys', 'panašūs']],
+  clap: ['Kiek skiemenų?', '👏', ['suskaidyta', 'visas žodis', 'tik paveikslėlis']],
+  word: ['Žodis ir paveikslėlis', '🖼️', ['trumpi žodžiai', 'ilgesni', 'panašūs žodžiai']],
+  build: ['Sudėliok žodį', '🧩', ['su užuomina', 'be užuominos', 'su papildomomis']],
+  shape: ['Rask figūrą', '🔺', ['5 figūros', '8 figūros', 'panašios, pasuktos']],
+  color: ['Spalvos', '🎨', ['4 spalvos', '7 spalvos', '10 spalvų']],
+  order: ['Nuo mažo iki didelio', '📏', ['3 daiktai', '4 daiktai', '5 daiktai ir atgal']],
+  puzzle: ['Figūrų dėlionė', '🏠', ['spalvota užuomina', 'be spalvų', 'daug detalių']],
+  memory: ['Šeimos kortelės', '🃏', ['3 poros', '4 poros', '6 poros']],
+  gone: ['Kas dingo?', '🎩', ['3 daiktai', '4 daiktai', '6 daiktai']],
+  simon: ['Pakartok melodiją', '🎵', ['2–3 garsai', '3–4 garsai', '4–6 garsai']],
+  maze: ['Labirintas', '🌀', ['mažas', 'vidutinis', 'didelis']],
+  sort: ['Rūšiuok', '📦', ['2 dėžės', 'panašūs daiktai', '3 dėžės']],
+  pattern: ['Kas bus toliau?', '🔁', ['paprasta seka', 'ilgesnė seka', 'sudėtinga seka']],
+  odd: ['Kas netinka?', '🤔', ['3 daiktai', '4 daiktai', 'panašūs daiktai']],
+  shadow: ['Šešėliai', '👤', ['3 šešėliai', '4 šešėliai', 'panašūs']],
+};
 
 // ---- pagalbinės ----
 export const rnd = n => Math.floor(Math.random() * n);
