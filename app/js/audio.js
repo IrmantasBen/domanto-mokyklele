@@ -171,6 +171,7 @@ function tone(freq, start, dur, type = 'sine', vol = 0.18, slideTo = null) {
   o.start(t); o.stop(t + dur + 0.05);
 }
 export const sfx = {
+  note(freq, dur = 0.38) { tone(freq, 0, dur, 'triangle', 0.24); tone(freq * 2, 0, dur * 0.6, 'sine', 0.07); },
   tap() { tone(660, 0, 0.08, 'triangle', 0.12); },
   pop() { tone(500, 0, 0.12, 'sine', 0.22, 1200); },
   good() { tone(784, 0, 0.12, 'triangle'); tone(1047, 0.1, 0.2, 'triangle'); },

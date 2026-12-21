@@ -4,10 +4,10 @@ import { el, tap, animate, wait } from '../ui.js';
 import { avatar, pic, balloonSVG } from '../art.js';
 import * as audio from '../audio.js';
 
-const between = (a, b) => a + rnd(b - a + 1);
+export const between = (a, b) => a + rnd(b - a + 1);
 
 // Skaičių pasirinkimai šalia teisingo atsakymo
-function numberChoices(n, k, lo = 0, hi = 20) {
+export function numberChoices(n, k, lo = 0, hi = 20) {
   const set = new Set([n]);
   const near = shuffle([n - 1, n + 1, n - 2, n + 2, n + 3, n - 3]).filter(x => x >= lo && x <= hi);
   for (const x of near) { if (set.size >= k) break; set.add(x); }
@@ -148,21 +148,23 @@ export const add = {
         const max = api.level === 1 ? 5 : 10;
         const a = between(1, max - 1), b = between(1, max - a);
         answer = a + b;
-        const g1 = el('div', 'eq-group'); g1.append(avatar('mama', 'mini'), objectGroup('🍎', a, 'tight'));
-        const g2 = el('div', 'eq-group'); g2.append(avatar('tetis', 'mini'), objectGroup('🍎', b, 'tight'));
+        const [p1, p2, ask] = pick([['mama', 'tetis', 'add:q'], ['senelis', 'mociute', 'add:q2'], ['mikas', 'benas', 'add:q3']]);
+        const g1 = el('div', 'eq-group'); g1.append(avatar(p1, 'mini'), objectGroup('🍎', a, 'tight'));
+        const g2 = el('div', 'eq-group'); g2.append(avatar(p2, 'mini'), objectGroup('🍎', b, 'tight'));
         eq.append(g1, el('div', 'op', '+'), g2, el('div', 'op', '='), el('div', 'op q', '?'));
         api.stage.appendChild(eq);
-        api.prompt('add:q');
+        api.prompt(ask);
       } else {
         const n = between(4, 9), k = between(1, n - 2);
         answer = n - k;
         const g = el('div', 'eq-group wide');
         const objs = objectGroup('🍬', n, 'tight');
-        g.append(avatar('domantas', 'mini'), objs);
+        const [eater, ask] = pick([['domantas', 'sub:q'], ['benas', 'sub:q2'], ['mikas', 'sub:q3']]);
+        g.append(avatar(eater, 'mini'), objs);
         eq.append(g, el('div', 'op', '='), el('div', 'op q', '?'));
         api.stage.appendChild(eq);
         const items = [...objs.children];
-        api.prompt('sub:q');
+        api.prompt(ask);
         await wait(900);
         for (let i = 0; i < k; i++) { items[n - 1 - i].classList.add('eaten'); audio.sfx.flip(); await wait(250); }
       }

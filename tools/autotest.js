@@ -1,6 +1,7 @@
 // Automatinis žaidėjas: sužaidžia pilnus visų žaidimų raundus visuose lygiuose.
 // Naudojimas: atidaryti http://localhost:8765/, naršyklės konsolėje įvykdyti šio failo turinį,
 // tada  await __autotest()  arba  await __autotest(['shape'], [1]).  Rezultatai – window.__results.
+// Greičiau: await __parallel(4) – tas pats keturiuose rėmeliuose vienu metu (rezultatai – window.__par).
 // Keičia pažangą (žvaigždutes, lygius) toje naršyklėje, todėl planšetėje nenaudoti.
 (() => {
   const SPEED = 12;                       // pagreitina žaidimo laikmačius
@@ -35,6 +36,71 @@
     if (g.classList.contains('placed')) svg.__used.add(slot); else throw new Error('detalė nepasidėjo');
   }
 
+  // Naujųjų žaidimų valdymas; grąžina true, jei ekrane toks žaidimas
+  async function playSpecial() {
+    const bask = $('.basket');
+    if (bask) {
+      const inner = $('.basket-in', bask), n = +bask.dataset.n, ok = $('.basket-ok');
+      if (!tried.has(bask)) { tried.add(bask); press(ok); $$('.pile .pile-item').forEach(press); press(ok); }   // per mažai ir per daug
+      while (inner.children.length > n) { press(inner.lastChild); await sl(25); }
+      while (inner.children.length < n) { press($('.pile .pile-item')); await sl(25); }
+      press(ok); return true;
+    }
+    const grid = $('.abc-grid[data-target]');
+    if (grid) { if (!$('.sel', grid)) press($(`.abc-tile[data-ch="${grid.dataset.target}"]`, grid)); return true; }
+    if ($('.lbub')) { const bad = $('.lbub[data-ok="0"]'); if (bad && !tried.has(bad)) { tried.add(bad); press(bad); } $$('.lbub[data-ok="1"]:not(.gone)').forEach(press); return true; }
+    if ($('.order-row')) {
+      const l = $$('.ord:not(.done)').sort((a, b) => a.dataset.rank - b.dataset.rank);
+      if ($('.order-row').dataset.back === '1') l.reverse();
+      if (l.length > 1 && !tried.has(l[1])) { tried.add(l[1]); press(l[1]); await sl(30); }
+      for (const x of l) { press(x); await sl(5); } return true;
+    }
+    const sim = $('.simon');
+    if (sim) {
+      if (sim.dataset.state === 'input') {
+        const pads = $$('.spad', sim), seq = sim.dataset.seq.split(',').map(Number);
+        if (!tried.has(sim)) { tried.add(sim); press(pads[(seq[0] + 1) % pads.length]); return true; }              // suklysta tyčia
+        for (const i of seq) { press(pads[i]); await sl(35); }
+      }
+      return true;
+    }
+    const it = $('.sort-item');
+    if (it) {
+      if ($('.pic', it)) { const right = $(`.sbox[data-cat="${it.dataset.cat}"]`), wrong = $$('.sbox').find(b => b !== right); if (!tried.has(it)) { tried.add(it); press(wrong); } press(right); }
+      return true;
+    }
+    const mz = $('.maze');
+    if (mz) {
+      if (!tried.has(mz)) {
+        tried.add(mz);
+        const q = mz.getBoundingClientRect(), cs = getComputedStyle(mz), cols = +cs.getPropertyValue('--cols'), rows = +cs.getPropertyValue('--rows');
+        const at = ([r, c]) => [q.left + (c + 0.5) / cols * q.width, q.top + (r + 0.5) / rows * q.height];
+        ev(mz, 'pointerdown', ...at([0, 0])); for (const p of mz._solution) ev(mz, 'pointermove', ...at(p)); ev(mz, 'pointerup', 0, 0);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3]) => {
+    const src = [...document.scripts].find(s => /autotest/.test(s.src)).src;
+    document.querySelectorAll('.at-frame').forEach(f => f.remove());
+    const frames = await Promise.all(Array.from({ length: n }, async (_, k) => {
+      const f = document.createElement('iframe');
+      f.className = 'at-frame';
+      f.style.cssText = `position:fixed;z-index:999;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(.38);left:${(k % 2) * 500}px;top:${Math.floor(k / 2) * 320}px`;
+      f.src = location.pathname; document.body.appendChild(f);
+      await new Promise(r => (f.onload = r)); while (!f.contentWindow.__dm) await sl(50);
+      const w = f.contentWindow, s = w.document.createElement('script'); s.src = src;
+      await new Promise(r => { s.onload = r; w.document.head.appendChild(s); });
+      const st = w.AudioBufferSourceNode.prototype.start;
+      w.AudioBufferSourceNode.prototype.start = function (...a) { this.playbackRate.value = SPEED; return st.apply(this, a); };
+      w.__autotest(ids.filter((_, i) => i % n === k), levels);
+      return w;
+    }));
+    window.__par = () => { const all = frames.flatMap(w => w.__results || []); return { finished: frames.every(w => w.__finished), n: all.length, bad: all.filter(r => !r.ok || r.notes.length) }; };
+  };
+
   window.__autotest = async (ids = Object.keys(__dm.GAMES), levels = [1, 2, 3]) => {
     const mod = await import('/js/games/trace-data.js');
     const results = (window.__results = []); window.__finished = false;
@@ -64,10 +130,11 @@
               if (!tried.has(box) && $$('.dots i.on').length === 0) { const bad = all.find(c => c.dataset.ok === '0'); press(bad); if (!bad.classList.contains('off')) r.notes.push('bloga neišjungta'); }
               tried.add(box);
               if (good[0]) press(good[0]);
+            } else if (await playSpecial()) { /* atlikta */
             } else if ($('.balloon:not(.gone)')) {
               const bs = $$('.balloon:not(.gone)').sort((a, b) => +a.textContent.trim() - +b.textContent.trim());
               press(bs[0]); if (!bs[0].classList.contains('gone')) press(bs[bs.length - 1]);
-            } else if ($('.abc-tile:not(.seen)') && $$('.abc-tile.seen').length < 8) press($$('.abc-tile:not(.seen)')[Math.floor(Math.random() * 20)]);
+            } else if ($('.abc-card') && $('.abc-tile:not(.seen)') && $$('.abc-tile.seen').length < 8) press($$('.abc-tile:not(.seen)')[Math.floor(Math.random() * 20)]);
             else if (canvas && !tried.has(canvas) && $('.chip.cur')) { tried.add(canvas); await traceLetter(canvas, $('.chip.cur').textContent, mod); }
             else if (puz) await puzzleStep(puz);
             else if ($('.tile:not(.used)')) { for (const t of $$('.tile:not(.used)')) { const n = $$('.slot.filled').length; press(t); if ($$('.slot.filled').length > n) break; } }
@@ -81,7 +148,7 @@
         r.notes = [...new Set([...r.notes, ...errs])];
         results.push(r);
         const next = $('.overlay.reward .next');
-        if (next) { press(next); await sl(120); if ($('.game-screen')) r.notes.push('negrįžo į meniu'); }
+        if (next) { press(next); await sl(120); if (!$('.level-row')) r.notes.push('negrįžo į lygių langą'); }
         else { __dm.hub(); await sl(60); }
       }
     } finally {

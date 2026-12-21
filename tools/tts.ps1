@@ -4,11 +4,19 @@
 #   .\tts.ps1 -Voices                                         # parodo prieinamus lt-LT balsus
 #   .\tts.ps1 -Text "Labas, Domantai!" -Out test.mp3          # viena frazė
 #   .\tts.ps1 -Build                                          # visos frazės iš app\data\phrases.json -> app\audio\pack.bin + index.json
+#   .\tts.ps1 -Usage                                          # kiek simbolių šį mėnesį jau išsiųsta
+#
+# NEMOKAMAS LIMITAS: Google Chirp 3 HD balsams nemokamai duoda 1 000 000 simbolių per mėnesį.
+# Šis skriptas pats skaičiuoja kiekvieną išsiųstą simbolį (ir pakartojimus) faile tools\tts-usage.json ir
+# sustoja PRIEŠ siųsdamas, jei būtų viršyta $MonthlyLimit riba (200 000, t. y. penktadalis nemokamo kiekio).
+# Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto ir groja iš planšetės.
 param(
     [string]$Text,
     [string]$Out,
     [switch]$Build,
     [switch]$Voices,
+    [switch]$Usage,
+    [int]$MonthlyLimit = 200000,
     [string]$Voice = 'lt-LT-Chirp3-HD-Leda',
     [double]$Rate = 0.92
 )
@@ -21,6 +29,34 @@ if (-not (Test-Path $keyFile)) { throw "Nerastas API rakto failas: $keyFile" }
 $Key = (Get-Content $keyFile -Raw).Trim()
 $Api = 'https://texttospeech.googleapis.com/v1'
 
+# ---- nemokamo limito saugiklis ----
+$FreeChars = 1000000
+if ($MonthlyLimit -gt $FreeChars * 0.9) { throw "MonthlyLimit negali viršyti 90 % nemokamo kiekio ($FreeChars simbolių)." }
+if ($Voice -notmatch '^lt-LT-(Chirp3-HD|Standard|Wavenet)-') { throw "Balsas $Voice neleidžiamas: žinomą nemokamą kiekį turi tik Chirp3-HD, Standard ir Wavenet." }
+$usageFile = Join-Path $PSScriptRoot 'tts-usage.json'
+
+function Get-Usage {
+    $all = @{}
+    if (Test-Path $usageFile) {
+        # sugadintas failas -> klaida ir sustojimas, o ne skaičiavimas nuo nulio
+        (ConvertFrom-Json ([IO.File]::ReadAllText($usageFile))).PSObject.Properties | ForEach-Object { $all[$_.Name] = [int]$_.Value }
+    }
+    $all
+}
+# Užregistruoja simbolius PRIEŠ siunčiant; jei netelpa į ribą – klaida ir niekas neišsiunčiama
+function Register-Chars([int]$chars) {
+    $all = Get-Usage; $month = (Get-Date).ToString('yyyy-MM')
+    $used = [int]$all[$month]
+    if ($used + $chars -gt $MonthlyLimit) { throw "SUSTABDYTA: šį mėnesį išsiųsta $used simb., dar $chars viršytų ribą $MonthlyLimit. Niekas neišsiųsta." }
+    $all[$month] = $used + $chars
+    [IO.File]::WriteAllText($usageFile, ($all | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+}
+function Show-Usage {
+    $used = [int](Get-Usage)[(Get-Date).ToString('yyyy-MM')]
+    Write-Host ("Šį mėnesį išsiųsta {0} simb. = {1:N2} % nemokamo kiekio ({2}); skripto riba {3}." -f $used, (100 * $used / $FreeChars), $FreeChars, $MonthlyLimit)
+}
+if ($Usage) { Show-Usage; return }
+
 function Get-Body([string]$text) {
     @{
         input       = @{ text = $text }
@@ -31,6 +67,7 @@ function Get-Body([string]$text) {
 
 function Invoke-Tts([string]$text) {
     $body = Get-Body $text
+    Register-Chars $text.Length
     $resp = Invoke-RestMethod -Method Post -Uri "$Api/text:synthesize" -Headers @{ 'X-Goog-Api-Key' = $Key } `
         -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
     [Convert]::FromBase64String($resp.audioContent)
@@ -80,6 +117,7 @@ if ($Build) {
         $again = @(); $lastError = ''
         for ($i = 0; $i -lt $todo.Count; $i += $Parallel) {
             $batch = @($todo[$i..([Math]::Min($i + $Parallel, $todo.Count) - 1)])
+            Register-Chars (($batch | ForEach-Object { $_.Text.Length } | Measure-Object -Sum).Sum)
             $tasks = @($batch | ForEach-Object {
                 $content = New-Object Net.Http.StringContent((Get-Body $_.Text), [Text.Encoding]::UTF8, 'application/json')
                 $http.PostAsync("$Api/text:synthesize", $content)
@@ -115,4 +153,5 @@ if ($Build) {
     $json = $index | ConvertTo-Json -Compress
     [IO.File]::WriteAllText((Join-Path $outDir 'index.json'), $json, (New-Object Text.UTF8Encoding $false))
     Write-Host ("Done: {0} phrases ({1} new), {2:N1} MB" -f $items.Count, $new, ($pack.Length / 1MB))
+    Show-Usage
 }

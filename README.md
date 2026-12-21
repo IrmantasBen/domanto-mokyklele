@@ -6,18 +6,19 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 
 | Pasaulis | Žaidimai |
 |---|---|
-| 🔢 Skaičiai | Suskaičiuok (šeimos istorijos), Kas turi daugiau?, Balionai iš eilės, Sudėk ir atimk |
-| 🔤 Raidės | Abėcėlė (32 lietuviškos raidės su žodžiais), Rask raidę, Pirmoji raidė |
-| ✏️ Rašymas | Vedžiojimas pirštu: Mano vardas (DOMANTAS), Šeimos vardai, Raidės, Skaičiai |
-| 📖 Skaitymas | Kas čia? (šeima), Skiemenys, Žodis ir paveikslėlis, Sudėliok žodį |
-| 🔺 Figūros ir spalvos | Rask figūrą, Spalvos, Figūrų dėlionė |
-| 🧠 Atmintis | Šeimos kortelės |
-| 🧩 Galvosūkiai | Kas bus toliau?, Kas netinka?, Šešėliai |
+| 🔢 Skaičiai | Suskaičiuok, Krepšelis, Kas turi daugiau?, Balionai iš eilės, Praleistas skaičius, Sudėk ir atimk |
+| 🔤 Raidės | Abėcėlė (32 lietuviškos raidės), Rask raidę, Raidžių burbulai, Pirmoji raidė |
+| ✏️ Rašymas | Vedžiojimas pirštu: Mano vardas (DOMANTAS), Artimųjų vardai, Raidės, Skaičiai |
+| 📖 Skaitymas | Kas čia?, Skiemenys, Kiek skiemenų?, Žodis ir paveikslėlis, Sudėliok žodį |
+| 🔺 Figūros ir spalvos | Rask figūrą, Spalvos, Nuo mažo iki didelio, Figūrų dėlionė |
+| 🧠 Atmintis | Šeimos kortelės, Kas dingo?, Pakartok melodiją |
+| 🧩 Galvosūkiai | Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
 
 - Vedlys yra gilė **Giliukas**. Visas užduotis jis pasako balsu, todėl vaikui skaityti nereikia.
-- Kiekvienas žaidimas turi 3 lygius. Lygis keičiasi automatiškai (2 geri raundai – aukštyn, sunkus raundas – žemyn).
+- Kiekvienas žaidimas turi 3 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
+- Meniu languose tyliai groja linksma muzika (sukurta šiam žaidimui). Žaidimų metu ji nutyla.
 - Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką į albumą (iš viso 40 lipdukų).
-- Žaidimuose dalyvauja šeima: tėtis Irmantas, mama Simona, Domantas ir Ąžuolas.
+- Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra ir darželio draugai Mikas ir Benas.
 
 ## Tėvų zona
 
@@ -25,8 +26,8 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** apatiniame dešiniajame kam
 
 - **Nuotraukos.** Piešti šeimos personažai pakeičiami tikromis nuotraukomis. Nuotraukos saugomos tik planšetėje.
 - **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis.
-- **Pažanga.** Žvaigždutės, raundai ir lygiai. Lygį galima nustatyti rankiniu būdu.
-- **Nustatymai.** Dienos žaidimo laiko riba, užrašai prie balso, pažangos ištrynimas.
+- **Pažanga.** Žvaigždutės, raundai ir atrakinti lygiai. Lygius galima atrakinti rankiniu būdu (po vieną arba visus).
+- **Nustatymai.** Dienos žaidimo laiko riba, fono muzika, užrašai prie balso, pažangos ištrynimas.
 
 ## Įdiegimas planšetėje
 
@@ -54,8 +55,11 @@ tools\
 
 ```
 cd tools
+.\tts.ps1 -Usage                  # kiek simbolių šį mėnesį išsiųsta Google
 .\tts.ps1 -Voices                 # lietuviški balsai
 .\tts.ps1 -Build                  # sugeneruoja tik naujas/pakeistas frazes
 ```
+
+**Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 
 **Atnaujinus žaidimą** padidinkite `VERSION` faile `app\sw.js`, kitaip planšetė rodys seną versiją iš talpyklos.

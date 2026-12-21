@@ -1,6 +1,6 @@
 // Rašymo pasaulis: vedžiojimas pirštu – mano vardas, šeimos vardai, raidės, skaičiai.
 import { TRACE, sampleStroke } from './trace-data.js';
-import { sample } from '../data.js';
+import { sample, pick } from '../data.js';
 import { el, wait, burst, animate } from '../ui.js';
 import * as audio from '../audio.js';
 
@@ -71,9 +71,11 @@ function traceOne(api, host, ch, R) {
           g.fillStyle = '#2DBE60'; g.beginPath(); g.arc(X(s.pts[0][0]), Y(s.pts[0][1]), 8 * sc * pulse, 0, 7); g.fill();
         } else {
           // taškinė vedimo linija + kryptį rodančios rodyklės
+          // 1 lygis – taškeliai ir rodyklės, 2 – tik taškeliai, 3 – savarankiškai (pagalba tik suklydus)
+          const help = t < hintUntil;
           g.fillStyle = '#AEB6CC';
-          for (let i = p; i < s.pts.length; i += 3) { g.beginPath(); g.arc(X(s.pts[i][0]), Y(s.pts[i][1]), 1.6 * sc, 0, 7); g.fill(); }
-          for (let i = p + 14; i < s.pts.length - 4; i += 16) arrowHead(s.pts, i, 4.5, '#AEB6CC');
+          if (api.level < 3 || help) for (let i = p; i < s.pts.length; i += 3) { g.beginPath(); g.arc(X(s.pts[i][0]), Y(s.pts[i][1]), 1.6 * sc, 0, 7); g.fill(); }
+          if (api.level === 1 || help) for (let i = p + 14; i < s.pts.length - 4; i += 16) arrowHead(s.pts, i, 4.5, '#AEB6CC');
           if (p > 0) { g.strokeStyle = col; g.lineWidth = 12 * sc; path(s.pts, 0, p); g.stroke(); }
           // pradžios / tęsinio taškas
           const [sx, sy] = s.pts[p];
@@ -97,7 +99,7 @@ function traceOne(api, host, ch, R) {
     requestAnimationFrame(draw);
 
     function hint() {
-      hintUntil = performance.now() + 700;
+      hintUntil = performance.now() + (api.level === 3 ? 2500 : 900);
       const now = Date.now();
       if (now - lastHint > 5000) { lastHint = now; api.say('tr:start'); }
     }
@@ -217,7 +219,12 @@ export async function traceItems(api, items, intro) {
   }
 }
 
-const FAMILY_WORDS = [['MAMA', 'TĖTIS'], ['ĄŽUOLAS', 'MAMA'], ['SIMONA', 'IRMANTAS']];
+const FAMILY_WORDS = [
+  [['MAMA', 'TĖTIS'], ['MIKAS', 'BENAS'], ['DANAS', 'MAMA']],
+  [['ĄŽUOLAS', 'BENAS'], ['SANDRA', 'DANAS'], ['SIMONA', 'MIKAS']],
+  [['SIMONA', 'IRMANTAS'], ['SENELIS', 'SANDRA'], ['MOČIUTĖ', 'SENELIS'], ['ĄŽUOLAS', 'IRMANTAS']],
+];
+let familyPlan = FAMILY_WORDS[0][0];   // parenkama raundo pradžioje (tasksFor)
 
 export const trname = {
   id: 'trname', world: 'writing', tasksFor: () => 8,
@@ -226,8 +233,8 @@ export const trname = {
 
 export const trfamily = {
   id: 'trfamily', world: 'writing',
-  tasksFor: level => FAMILY_WORDS[level - 1].join('').length,
-  play: api => traceWords(api, FAMILY_WORDS[api.level - 1], 'tr:family'),
+  tasksFor(level) { familyPlan = pick(FAMILY_WORDS[level - 1]); return familyPlan.join('').length; },
+  play: api => traceWords(api, familyPlan, 'tr:family'),
 };
 
 export const trletters = {

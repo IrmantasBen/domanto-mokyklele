@@ -7,12 +7,13 @@ const today = () => new Date().toISOString().slice(0, 10);
 const defaults = () => ({
   stars: {},        // žaidimas -> surinktos žvaigždutės
   rounds: {},       // žaidimas -> sužaistų raundų skaičius
-  levels: {},       // žaidimas -> 1..3
-  streak: {},       // žaidimas -> {good, bad}
+  levels: {},       // žaidimas -> paskutinis pasirinktas lygis 1..3
+  unlocked: {},     // žaidimas -> aukščiausias atrakintas lygis 1..3
+  best: {},         // žaidimas -> { lygis: geriausias žvaigždučių skaičius }
   stickers: [],     // surinkti lipdukai (indeksai STICKERS)
   playDay: today(),
   playSec: 0,       // šiandien žaista sekundžių
-  settings: { dailyLimit: 0, captions: true },
+  settings: { dailyLimit: 0, captions: true, music: true },
   visits: 0,
 });
 
@@ -29,26 +30,31 @@ export function save() { try { localStorage.setItem(KEY, JSON.stringify(state));
 export const getState = () => state;
 
 export function level(game) { return state.levels[game] || 1; }
-export function setLevel(game, l) { state.levels[game] = Math.max(1, Math.min(3, l)); save(); }
+export function unlocked(game) { return Math.max(state.unlocked[game] || 1, state.levels[game] || 1); }
+export function best(game, l) { return state.best[game]?.[l] || 0; }
+// Vaiko pasirinktas lygis (tik atrakintas)
+export function chooseLevel(game, l) { state.levels[game] = Math.max(1, Math.min(unlocked(game), l)); save(); }
+// Tėvų nustatytas lygis: atrakina iki jo, aukštesnius užrakina
+export function setLevel(game, l) { l = Math.max(1, Math.min(3, l)); state.levels[game] = l; state.unlocked[game] = l; save(); }
 
-// Raundo pabaiga: žvaigždutės, adaptyvus lygis, lipdukas
+// Raundo pabaiga: žvaigždutės, naujo lygio atrakinimas, lipdukas
 export function finishRound(game, tasks, mistakes) {
   const stars = mistakes <= 1 ? 3 : mistakes <= Math.ceil(tasks / 2) + 1 ? 2 : 1;
   state.stars[game] = (state.stars[game] || 0) + stars;
   state.rounds[game] = (state.rounds[game] || 0) + 1;
-  const st = state.streak[game] || { good: 0, bad: 0 };
-  let levelChange = 0;
-  if (mistakes <= 1) { st.good++; st.bad = 0; } else if (mistakes >= tasks) { st.bad++; st.good = 0; } else { st.good = 0; st.bad = 0; }
-  if (st.good >= 2 && level(game) < 3) { state.levels[game] = level(game) + 1; st.good = 0; levelChange = 1; }
-  if (st.bad >= 1 && level(game) > 1) { state.levels[game] = level(game) - 1; st.bad = 0; levelChange = -1; }
-  state.streak[game] = st;
+  const lvl = level(game);
+  state.best[game] = { ...state.best[game], [lvl]: Math.max(best(game, lvl), stars) };
+  // kitas lygis atsirakina, kai šis įveiktas bent dviem žvaigždutėmis
+  let newLevel = 0;
+  if (stars >= 2 && lvl < 3 && unlocked(game) === lvl) { newLevel = lvl + 1; state.unlocked[game] = newLevel; }
+  const nextLevel = lvl < 3 && unlocked(game) > lvl ? lvl + 1 : 0;
   // naujas lipdukas – pirma nesurinkti, paskui bet kuris
   const missing = STICKERS.map((_, i) => i).filter(i => !state.stickers.includes(i));
   const sticker = missing.length ? missing[Math.floor(Math.random() * missing.length)] : Math.floor(Math.random() * STICKERS.length);
   const isNew = missing.length > 0;
   if (isNew) state.stickers.push(sticker);
   save();
-  return { stars, sticker, isNew, levelChange };
+  return { stars, sticker, isNew, newLevel, nextLevel };
 }
 
 export function totalStars() { return Object.values(state.stars).reduce((a, b) => a + b, 0); }

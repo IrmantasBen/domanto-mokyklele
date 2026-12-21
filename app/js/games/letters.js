@@ -28,7 +28,11 @@ function letterOptions(target, k, pool, similar) {
 
 export const abc = {
   id: 'abc', world: 'letters', tasks: 8,
-  async play(api) {
+  play: api => [abcExplore, abcFind, abcMissing][api.level - 1](api),
+};
+
+// 1 lygis: susipažink su raidėmis
+async function abcExplore(api) {
     const wrap = el('div', 'abc-wrap');
     const grid = el('div', 'abc-grid');
     const card = el('div', 'abc-card');
@@ -61,8 +65,64 @@ export const abc = {
         grid.appendChild(b);
       }
     });
-  },
-};
+}
+
+// 2 lygis: surask raidę visoje abėcėlėje
+async function abcFind(api) {
+  const wrap = el('div', 'abc-wrap solo'), grid = el('div', 'abc-grid');
+  wrap.appendChild(grid);
+  api.stage.appendChild(wrap);
+  const targets = sample(LETTERS, api.tasks);
+  let cur = 0, busy = false, resolveAll;
+  const ask = () => { grid.dataset.target = targets[cur].ch; busy = false; api.prompt('find:' + targets[cur].ch); };
+  for (const l of LETTERS) {
+    const b = el('button', 'abc-tile', l.ch);
+    b.dataset.ch = l.ch;
+    b.style.setProperty('--c', letterColor(l.ch));
+    tap(b, async () => {
+      if (busy || !api.alive) return;
+      if (l.ch !== targets[cur].ch) { api.wrong(b); return; }
+      busy = true;
+      b.classList.add('sel');
+      await api.correct(b, ['l:' + l.ch]);
+      b.classList.replace('sel', 'seen');
+      api.step();
+      if (++cur < targets.length) ask(); else resolveAll();
+    });
+    grid.appendChild(b);
+  }
+  const all = new Promise(r => (resolveAll = r));
+  ask();
+  await all;
+}
+
+// 3 lygis: abėcėlės eilė – kokia raidė pasislėpė?
+async function abcMissing(api) {
+  let last = -1;
+  for (let t = 0; t < api.tasks; t++) {
+    api.clear();
+    let start, gap;
+    do { start = Math.floor(Math.random() * (LETTERS.length - 4)); gap = 1 + Math.floor(Math.random() * 3); } while (start + gap === last);
+    last = start + gap;
+    const row = LETTERS.slice(start, start + 5), target = row[gap].ch;
+    const line = el('div', 'abc-line');
+    const cells = row.map((l, i) => {
+      const c = el('div', 'abc-tile' + (i === gap ? ' blank' : ''), i === gap ? '?' : l.ch);
+      c.style.setProperty('--c', letterColor(l.ch));
+      line.appendChild(c);
+      return c;
+    });
+    api.stage.appendChild(line);
+    api.prompt('abc:miss');
+    const opts = letterOptions(target, 4, LETTERS.map(l => l.ch).filter(c => !row.find(l => l.ch === c)), false);
+    await api.choose(opts.map(c => {
+      const n = el('span', 'letter', c);
+      n.style.color = letterColor(c);
+      return { node: n, correct: c === target, say: ['l:' + target], onPick: c === target ? () => { cells[gap].textContent = target; cells[gap].classList.remove('blank'); } : null };
+    }), 'letters');
+    api.step();
+  }
+}
 
 export const findletter = {
   id: 'findletter', world: 'letters', tasks: 6,
