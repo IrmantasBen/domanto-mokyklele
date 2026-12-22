@@ -63,10 +63,29 @@ const PEOPLE = {
   },
 };
 
-export function avatarSVG(id) {
+// Veido išraiška: akys ir burna pagal nuotaiką (joy, sad, angry, scared, surprised, tired); be jos – įprasta šypsena
+function faceSVG(cx, cy, mood) {
+  const ex = 18, ey = cy + 2, dark = '#2B2B33', lip = '#8A3B2E';
+  const eyes = (rx, ry) => [-ex, ex].map(d => `<ellipse cx="${cx + d}" cy="${ey}" rx="${rx}" ry="${ry}" fill="${dark}"/><circle cx="${cx + d + 2}" cy="${ey - 3}" r="2.3" fill="#fff"/>`).join('');
+  const brows = (out, inn) => `<path d="M${cx - 29} ${ey + out} L${cx - 9} ${ey + inn} M${cx + 29} ${ey + out} L${cx + 9} ${ey + inn}" stroke="#4A2F1C" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const line = d => `<path d="${d}" stroke="${lip}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  const open = (rx, ry, y = 30) => `<ellipse cx="${cx}" cy="${cy + y}" rx="${rx}" ry="${ry}" fill="${lip}"/>`;
+  switch (mood) {
+    case 'joy': return eyes(6.5, 8) + `<path d="M${cx - 19} ${cy + 21} Q${cx} ${cy + 25} ${cx + 19} ${cy + 21} Q${cx + 14} ${cy + 42} ${cx} ${cy + 42} Q${cx - 14} ${cy + 42} ${cx - 19} ${cy + 21}Z" fill="${lip}"/><path d="M${cx - 15} ${cy + 24} Q${cx} ${cy + 28} ${cx + 15} ${cy + 24} L${cx + 13} ${cy + 29} H${cx - 13}Z" fill="#fff"/>`;
+    case 'sad': return eyes(6.5, 8) + brows(-11, -17) + line(`M${cx - 14} ${cy + 35} Q${cx} ${cy + 22} ${cx + 14} ${cy + 35}`)
+      + `<g fill="#4FB3FF"><path d="M${cx - ex - 3} ${ey + 11} q-6 11 0 14 q7 1 5-6z"/><path d="M${cx + ex + 3} ${ey + 11} q6 11 0 14 q-7 1 -5-6z"/></g>`;
+    case 'angry': return eyes(6.5, 7) + brows(-19, -9) + line(`M${cx - 13} ${cy + 33} Q${cx} ${cy + 25} ${cx + 13} ${cy + 33}`);
+    case 'scared': return eyes(7.5, 10) + brows(-12, -20) + open(12, 7);
+    case 'surprised': return eyes(7.5, 10) + brows(-19, -20) + open(8, 11);
+    case 'tired': return `<path d="M${cx - ex - 8} ${ey} q8 7 16 0 M${cx + ex - 8} ${ey} q8 7 16 0" stroke="${dark}" stroke-width="4" fill="none" stroke-linecap="round"/>` + open(9, 10);
+    default: return eyes(6.5, 8) + line(`M${cx - 16} ${cy + 24} Q${cx} ${cy + 40} ${cx + 16} ${cy + 24}`);
+  }
+}
+
+export function avatarSVG(id, mood = '') {
   const p = PEOPLE[id];
   const [cx, cy, rx, ry] = p.head;
-  const ey = cy + 2, ex = 18;
+
   return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs><clipPath id="cl-${id}"><circle cx="100" cy="100" r="100"/></clipPath></defs>
     <g clip-path="url(#cl-${id})">
@@ -77,23 +96,31 @@ export function avatarSVG(id) {
       <circle cx="${cx - rx}" cy="${cy + 4}" r="9" fill="${SKIN2}"/><circle cx="${cx + rx}" cy="${cy + 4}" r="9" fill="${SKIN2}"/>
       <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${SKIN}"/>
       ${p.hair}
-      <ellipse cx="${cx - ex}" cy="${ey}" rx="6.5" ry="8" fill="#2B2B33"/><ellipse cx="${cx + ex}" cy="${ey}" rx="6.5" ry="8" fill="#2B2B33"/>
-      <circle cx="${cx - ex + 2}" cy="${ey - 3}" r="2.3" fill="#fff"/><circle cx="${cx + ex + 2}" cy="${ey - 3}" r="2.3" fill="#fff"/>
+
       <circle cx="${cx - 30}" cy="${cy + 20}" r="8" fill="#FF8A8A" opacity=".4"/><circle cx="${cx + 30}" cy="${cy + 20}" r="8" fill="#FF8A8A" opacity=".4"/>
       <path d="M${cx - 2} ${cy + 8} q-4 9 3 10" stroke="${SKIN2}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M${cx - 16} ${cy + 24} Q${cx} ${cy + 40} ${cx + 16} ${cy + 24}" stroke="#8A3B2E" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      ${faceSVG(cx, cy, mood)}
       ${p.extra}
     </g></svg>`;
 }
 
+// Portretas kito SVG viduje („Rask skirtumus“): nuotrauka arba piešinys apskritime
+export function portraitSVG(id, x, y, s) {
+  const cx = x + s / 2, cy = y + s / 2, ring = `<circle cx="${cx}" cy="${cy}" r="${s / 2 + 1.6}" fill="#fff"/>`;
+  if (!photos[id]) return ring + avatarSVG(id).replace('<svg ', `<svg x="${x}" y="${y}" width="${s}" height="${s}" `);
+  const clip = `ph-${id}-${Math.round(x)}-${Math.round(y)}`;
+  return `${ring}<clipPath id="${clip}"><circle cx="${cx}" cy="${cy}" r="${s / 2}"/></clipPath><image href="${photos[id]}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>`;
+}
+
 // Šeimos nario portretas: nuotrauka (jei įkelta) arba piešinys
-export function avatar(id, cls = '') {
+export function avatar(id, cls = '', mood = '') {
   const d = document.createElement('div');
-  d.className = 'avatar ' + cls;
+  d.className = 'avatar ' + cls + (mood && photos[id] ? ' ph-mood' : '');
+  if (mood) d.dataset.mood = mood;
   if (photos[id]) {
     const img = new Image(); img.src = photos[id]; img.alt = ''; img.draggable = false;
     d.appendChild(img);
-  } else d.innerHTML = avatarSVG(id);
+  } else d.innerHTML = avatarSVG(id, mood);
   return d;
 }
 
