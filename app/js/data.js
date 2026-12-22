@@ -172,8 +172,9 @@ export const WORLDS = [
   { id: 'writing', title: 'Rašymas',   icon: '✏️', color: '#9B6BFF', games: ['trname', 'trfamily', 'trletters', 'trdigits'] },
   { id: 'reading', title: 'Skaitymas', icon: '📖', color: '#22B573', games: ['who', 'syl', 'clap', 'word', 'build'] },
   { id: 'shapes',  title: 'Figūros ir spalvos', icon: '🔺', color: '#FF5C8A', games: ['shape', 'color', 'order', 'puzzle'] },
-  { id: 'memory',  title: 'Atmintis',  icon: '🧠', color: '#F5B700', games: ['memory', 'gone', 'simon'] },
-  { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['maze', 'sort', 'pattern', 'odd', 'shadow'] },
+  { id: 'memory',  title: 'Atmintis ir dėmesys', icon: '🧠', color: '#F5B700', games: ['memory', 'gone', 'simon', 'diff'] },
+  { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['robot', 'maze', 'sort', 'pattern', 'odd', 'shadow'] },
+  { id: 'daily',   title: 'Kasdienybė', icon: '🏡', color: '#5468D4', games: ['clock', 'shop', 'feel'] },
   { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8503A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
   { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },     // atskiras langas – js/jokes.js
 ];
@@ -211,6 +212,11 @@ export const GAME_INFO = {
   pattern: ['Kas bus toliau?', '🔁', ['paprasta seka', 'ilgesnė seka', 'sudėtinga seka']],
   odd: ['Kas netinka?', '🤔', ['3 daiktai', '4 daiktai', 'panašūs daiktai']],
   shadow: ['Šešėliai', '👤', ['3 šešėliai', '4 šešėliai', 'panašūs']],
+  diff: ['Rask skirtumus', '🔎', ['3 skirtumai', '5 skirtumai', '7 skirtumai']],
+  robot: ['Vesk robotuką', '🤖', ['3 žingsniai', 'su kliūtimis', 'su pakartojimu']],
+  clock: ['Kiek valandų?', '🕐', ['sveikos valandos', 'pusvalandžiai', 'dienos eilė']],
+  shop: ['Parduotuvė', '🛒', ['2 prekės', '3 prekės', 'iš atminties, su grąža']],
+  feel: ['Kaip jaučiasi?', '😊', ['3 jausmai', '6 jausmai', 'kaip pasielgti']],
   qz_lietuva: ['Lietuva', 'flag:LT', QUIZ_LEVELS],
   qz_vilnius: ['Vilnius', 'tower', QUIZ_LEVELS],
   qz_pasaulis: ['Apie viską', '💡', QUIZ_LEVELS],

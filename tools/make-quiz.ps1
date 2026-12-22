@@ -1,4 +1,4 @@
-﻿# Iš tools\quiz.txt ir app\data\jokes.json sukuria app\data\quiz.json ir app\data\phrases-extra.json (tekstai įgarsinimui).
+﻿# Iš tools\quiz.txt, tools\phrases-more.json ir app\data\jokes.json sukuria app\data\quiz.json ir app\data\phrases-extra.json (tekstai įgarsinimui).
 # Google nenaudoja. Paleidžiamas automatiškai kartu su  .\tts.ps1 -Build
 #
 # quiz.txt formatas:
@@ -40,6 +40,12 @@ foreach ($t in $quiz.Keys) { for ($l = 0; $l -lt 3; $l++) { if ($quiz[$t][$l].Co
 
 $jokes = ConvertFrom-Json ([IO.File]::ReadAllText("$Root\app\data\jokes.json"))
 for ($i = 0; $i -lt $jokes.Count; $i++) { $phr["jk:${i}:a"] = $jokes[$i].a; $phr["jk:${i}:b"] = $jokes[$i].b }
+
+# kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai)
+foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\phrases-more.json"))).PSObject.Properties) {
+    if ($phr.Contains($p.Name)) { throw "phrases-more.json: pasikartoja '$($p.Name)'" }
+    $phr[$p.Name] = $p.Value
+}
 
 [IO.File]::WriteAllText("$Root\app\data\quiz.json", ($quiz | ConvertTo-Json -Depth 8 -Compress), $utf8)
 [IO.File]::WriteAllText("$Root\app\data\phrases-extra.json", ($phr | ConvertTo-Json -Compress), $utf8)

@@ -58,6 +58,8 @@ export function loadExtra() {
   return extraReady;
 }
 
+export const ready = () => extraReady;     // kai įkelti ir antro paketo tekstai bei balsai
+
 export function hasVoicePack() { return !!index; }
 export function hasVoice(id) { return !!(index && index[id]); }
 export function phraseText(id) { return phrases[id] || ''; }

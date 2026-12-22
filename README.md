@@ -11,8 +11,9 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | ✏️ Rašymas | Vedžiojimas pirštu: Mano vardas (DOMANTAS), Artimųjų vardai, Raidės, Skaičiai |
 | 📖 Skaitymas | Kas čia?, Skiemenys, Kiek skiemenų?, Žodis ir paveikslėlis, Sudėliok žodį |
 | 🔺 Figūros ir spalvos | Rask figūrą, Spalvos, Nuo mažo iki didelio, Figūrų dėlionė |
-| 🧠 Atmintis | Šeimos kortelės, Kas dingo?, Pakartok melodiją |
-| 🧩 Galvosūkiai | Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
+| 🧠 Atmintis ir dėmesys | Šeimos kortelės, Kas dingo?, Pakartok melodiją, Rask skirtumus |
+| 🏡 Kasdienybė | Kiek valandų? (laikrodis), Parduotuvė, Kaip jaučiasi? |
+| 🧩 Galvosūkiai | Vesk robotuką, Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
 | 🏆 Viktorina | 8 temos: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas (po 18 klausimų) |
 | 😂 Juokeliai | 40 vaikiškų anekdotų |
 
@@ -24,7 +25,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 
 ## Tėvų zona
 
-Pagrindiniame ekrane **2 sekundes palaikykite 🔒** apatiniame dešiniajame kampe ir išspręskite daugybos užduotį.
+Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame kampe ir išspręskite daugybos užduotį.
 
 - **Nuotraukos.** Piešti šeimos personažai pakeičiami tikromis nuotraukomis. Nuotraukos saugomos tik planšetėje.
 - **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis.
@@ -63,6 +64,8 @@ cd tools
 ```
 
 **Viktorinos klausimai ir juokeliai.** Klausimai surašyti faile `tools/quiz.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
+
+Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`.
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 

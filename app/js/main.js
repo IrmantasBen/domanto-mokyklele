@@ -20,11 +20,14 @@ import * as bubbleGames from './games/bubbles.js';
 import * as recall from './games/recall.js';
 import * as mazeGames from './games/maze.js';
 import { games as quizGames, loadQuiz } from './games/quiz.js';
+import * as dailyGames from './games/daily.js';
+import * as robotGames from './games/robot.js';
+import * as diffGames from './games/diff.js';
 import { loadJokes, buildJokes } from './jokes.js';
 
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 
-const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames };
+const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
 
 
@@ -120,7 +123,7 @@ function showHub() {
   me.append(avatar('domantas', 'me-av'), el('span', 'me-name', 'DOMANTAS'));
   const stars = el('div', 'pill stars', `⭐ <b>${store.totalStars()}</b>`);
   const album = button('pill album-btn', `📒 <b>${store.getState().stickers.length}</b>`, () => showAlbum());
-  head.append(me, stars, album);
+  head.append(me, stars, album, parentLock());
 
   const grid = el('div', 'world-grid');
   WORLDS.forEach((w, i) => {
@@ -146,8 +149,7 @@ function showHub() {
   screen._cleanup = offSpeak;
   tap(m, () => audio.say(greeted ? 'hub' : 'hi'));
 
-  const lock = parentLock();
-  screen.append(head, grid, guide, lock);
+  screen.append(head, grid, guide);
 
   if (store.timeIsUp()) { showRest(); return; }
   if (!greeted) {

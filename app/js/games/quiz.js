@@ -11,6 +11,25 @@ export function loadQuiz() {
   return loading;
 }
 
+// Klausimas su balsu skaitomais atsakymais (tuo metu skaitoma kortelė paryškinama).
+// card – klausimo kortelė (jau ekrane), q – klausimo frazės, opts – [{ p: paveikslėlis, t: tekstas, id: frazė, ok }],
+// after – ką pasakyti atsakius teisingai, onRight – ką tada pakeisti kortelėje
+export async function askAloud(api, { card, q, opts, after = [], onRight }) {
+  let solved = false;
+  const off = audio.onPhrase(id => {
+    api.stage.querySelectorAll('.choice').forEach((b, i) => b.classList.toggle('speaking', !solved && !!id && id === opts[i].id));
+  });
+  // palietus kortelę: prieš atsakymą – pakartoja klausimą, po atsakymo – praleidžia paaiškinimą
+  tap(card, () => { if (solved) audio.stop(); else audio.say(...q); });
+  api.prompt(...q, ...opts.map(o => o.id));
+  await api.choose(opts.map(o => {
+    const node = el('div', 'quiz-a');
+    node.append(pic(o.p), el('span', '', o.t));
+    return { node, correct: o.ok, say: after, onPick: o.ok ? () => { solved = true; onRight?.(); } : null };
+  }), 'quiz-answers n' + opts.length);
+  off();
+}
+
 const makeTopic = topic => ({
   id: 'qz_' + topic, world: 'quiz', tasks: 6,
   async play(api) {
@@ -19,28 +38,15 @@ const makeTopic = topic => ({
     for (const q of shuffle(all).slice(0, api.tasks)) {
       if (!api.alive) return;
       api.clear();
-      let solved = false;
       const card = el('div', 'quiz-q');
       const text = el('span', '', q.q);
       card.appendChild(text);
       api.stage.appendChild(card);
-      const opts = shuffle(q.a.map(([p, t], i) => ({ p, t, ok: i === 0 })));
-      // tuo metu, kai skaitomas atsakymas, jo kortelė paryškinama
-      const off = audio.onPhrase(id => {
-        api.stage.querySelectorAll('.choice').forEach((b, i) => b.classList.toggle('speaking', !solved && !!id && id === 'qa:' + opts[i].t));
+      await askAloud(api, {
+        card, q: ['qz:' + q.key], after: ['qf:' + q.key],
+        opts: shuffle(q.a.map(([p, t], i) => ({ p, t, id: 'qa:' + t, ok: i === 0 }))),
+        onRight() { text.textContent = q.f; card.classList.add('fact'); },
       });
-      // palietus kortelę: prieš atsakymą – pakartoja klausimą, po atsakymo – praleidžia paaiškinimą
-      tap(card, () => { if (solved) audio.stop(); else audio.say('qz:' + q.key); });
-      api.prompt('qz:' + q.key, ...opts.map(o => 'qa:' + o.t));
-      await api.choose(opts.map(o => {
-        const node = el('div', 'quiz-a');
-        node.append(pic(o.p), el('span', '', o.t));
-        return {
-          node, correct: o.ok, say: ['qf:' + q.key],
-          onPick: o.ok ? () => { solved = true; text.textContent = q.f; card.classList.add('fact'); } : null,
-        };
-      }), 'quiz-answers n' + opts.length);
-      off();
       api.step();
     }
   },

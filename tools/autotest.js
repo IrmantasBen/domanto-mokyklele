@@ -69,6 +69,52 @@
       if ($('.pic', it)) { const right = $(`.sbox[data-cat="${it.dataset.cat}"]`), wrong = $$('.sbox').find(b => b !== right); if (!tried.has(it)) { tried.add(it); press(wrong); } press(right); }
       return true;
     }
+    const cf = $('.clock-face');
+    if (cf) {
+      const ok = $('.ok-btn'), a = +cf.dataset.target * Math.PI / 6, q = cf.getBoundingClientRect(), R = q.width * 0.16;
+      if (!tried.has(cf)) { tried.add(cf); press(ok); await sl(40); press(ok); if (!$('.ck-ghost.show')) throw new Error('nėra laikrodžio užuominos'); }
+      const [x, y] = [q.left + q.width / 2, q.top + q.height / 2];
+      ev(cf, 'pointerdown', x, y - R); ev(cf, 'pointermove', x + R * Math.sin(a), y - R * Math.cos(a)); ev(cf, 'pointerup');
+      await sl(30); press(ok); return true;
+    }
+    if ($('.day-row')) {
+      const l = $$('.day-card:not(.done)').sort((a, b) => a.dataset.rank - b.dataset.rank);
+      if (l.length > 1 && !tried.has(l[1])) { tried.add(l[1]); press(l[1]); await sl(30); if (l[1].classList.contains('done')) throw new Error('priimta bloga eilė'); }
+      if (l[0]) press(l[0]); return true;
+    }
+    const rack = $('.shelf');
+    if (rack) {
+      if (rack.classList.contains('closed')) return true;
+      if (!tried.has(rack)) { tried.add(rack); press($('.good[data-ok="0"]')); if ($('.good[data-ok="0"].bought')) throw new Error('nupirkta ne iš sąrašo'); if ($('.shop-list.covered')) press($('.shop-list')); }
+      for (const g of $$('.good[data-ok="1"]:not(.bought)')) { press(g); await sl(10); } return true;
+    }
+    const till = $('.till');
+    if (till) {
+      const total = +till.dataset.total, sum = () => $$('.tray .coin-btn').reduce((a, c) => a + +c.dataset.v, 0), src = v => $(`.coin-src[data-v="${v}"]`), ok = $('.ok-btn');
+      if (!tried.has(till)) { tried.add(till); press(ok); await sl(30); while (sum() <= total) press(src(1)); press(ok); await sl(30); }
+      while (sum() > total) press($('.tray .coin-btn'));
+      while (sum() < total) press(total - sum() > 1 && src(2) ? src(2) : src(1));
+      if (parseInt($('.tray-sum').textContent) !== total) throw new Error('bloga suma');
+      press(ok); return true;
+    }
+    const rb = $('.rb-board');
+    if (rb) {
+      if (rb.dataset.state === 'edit' && !$('.rb-token.hero.there')) {
+        const go = $('.rb-go'), sol = rb._solution, key = d => $(`.rb-key[data-d="${d}"]`);
+        while ($('.rb-step.on')) { press($('.rb-del')); await sl(25); }
+        if (!tried.has(rb)) { tried.add(rb); press(go); await sl(30); press(key(sol[0].d)); press(go); return true; }       // tuščia ir per trumpa programa
+        for (const s of sol) { press(key(s.d)); for (let i = 1; i < s.n; i++) press($('.rb-rep')); }
+        press(go);
+      }
+      return true;
+    }
+    const df = $('.df-pair');
+    if (df) {
+      const boxes = $$('.df-pic', df), at = (b, x, y) => { const q = b.getBoundingClientRect(); ev(b, 'pointerdown', q.left + x / 300 * q.width, q.top + y / 220 * q.height); };
+      if (!tried.has(df)) { tried.add(df); press($('.df-help')); if (!$('.df-hint')) throw new Error('nėra užuominos'); const n = df._left.size; at(boxes[0], 299, 219); if (df._left.size !== n) throw new Error('prašovus pažymėta'); }
+      let k = 0; for (const d of [...df._left]) { at(boxes[k++ % 2], d.x + 3, d.y - 3); if (df._left.has(d)) throw new Error('nepažymėta ' + d.k); }
+      return true;
+    }
     const mz = $('.maze');
     if (mz) {
       if (!tried.has(mz)) {
