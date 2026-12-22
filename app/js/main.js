@@ -22,7 +22,7 @@ import * as mazeGames from './games/maze.js';
 import { games as quizGames, loadQuiz } from './games/quiz.js';
 import { loadJokes, buildJokes } from './jokes.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];

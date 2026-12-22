@@ -14,7 +14,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🧠 Atmintis | Šeimos kortelės, Kas dingo?, Pakartok melodiją |
 | 🧩 Galvosūkiai | Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
 | 🏆 Viktorina | 8 temos: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas (po 18 klausimų) |
-| 😂 Juokeliai | 15 vaikiškų anekdotų |
+| 😂 Juokeliai | 40 vaikiškų anekdotų |
 
 - Vedlys yra gilė **Giliukas**. Visas užduotis jis pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 3 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
