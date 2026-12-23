@@ -950,6 +950,15 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
 .mas-card.cur { box-shadow: 0 0 0 1.2vmin #22B573, 0 1.3vmin 0 1.2vmin rgba(0, 0, 0, .12); }
 .btn.mas-ok { align-self: center; margin-bottom: 2vmin; }
 
+/* fono muzikos pasirinkimas */
+.tune-btn { color: var(--ink); } .tune-btn[hidden] { display: none; }
+.tune-icon { font-size: min(15vmin, 11vw); line-height: 1.2; }
+.tune-bars { display: flex; align-items: flex-end; gap: .8vmin; height: 5vmin; }
+.tune-bars i { width: 1.4vmin; height: 1.4vmin; border-radius: .7vmin; background: rgba(38, 48, 74, .25); }
+.cur .tune-bars i { background: #22B573; height: 100%; transform-origin: 50% 100%; animation: eq .7s ease-in-out infinite alternate; }
+.cur .tune-bars i:nth-child(2) { animation-delay: -.45s; } .cur .tune-bars i:nth-child(3) { animation-delay: -.2s; } .cur .tune-bars i:nth-child(4) { animation-delay: -.6s; }
+@keyframes eq { from { transform: scaleY(.28); } to { transform: scaleY(1); } }
+
 /* albumas */
 .btn.album-tab { opacity: .7; font-size: 3.8vmin; }
 .btn.album-tab.on { opacity: 1; box-shadow: 0 0 0 .7vmin #FFC531, var(--shadow); }
@@ -1157,6 +1166,7 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
   .hub-guide { left: auto; right: 9vmin; bottom: 3vmin; }
   .hub-guide .bubble { left: auto; right: 60%; transform-origin: 100% 100%; } .hub-guide .bubble::after { left: auto; right: 1vmin; border-left-width: 1.6vmin; border-right-width: 0; }
   .mas-grid { grid-template-columns: repeat(2, 1fr); align-content: center; gap: 2.4vmin; padding: 0 8vmin; } .btn.mas-card { padding: 2vmin 1vmin 1.6vmin; gap: 1vmin; } .mas-card .mascot { width: 20vmin; } .mas-card b { min-height: 0; font-size: 4vmin; }
+  .hub-head .tune-btn b { display: none; } .tune-icon { font-size: 15vmin; }
   .btn.album-tab { font-size: 3.4vmin; padding: 1vmin 1.8vmin; } .album-grid.gems { grid-template-columns: repeat(4, 1fr); padding: 1vmin 4vmin; }
   .adv-trail.land { display: none; } .adv-trail.port { display: block; }
   .adv-stop, .adv-chest, .adv-hero { left: var(--px); top: var(--py); }

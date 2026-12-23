@@ -35,7 +35,7 @@ import { showDraw } from './draw.js';
 import { showDuel } from './duel.js';
 import { showMove, playMoves } from './move.js';
 
-export const VERSION = '1.5.0';
+export const VERSION = '1.6.0';
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -43,7 +43,7 @@ for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAME
 // Skiltys su savo langu (kitos – žaidimų sąrašas)
 const OWN_SCREEN = { jokes: () => showJokeMenu(), stories: () => showStories(app), draw: () => showDraw(app), duel: () => showDuel(app), move: () => showMove(app) };
 
-const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'time:5', 'time:1', 'break:q', 'mas:pick', 'mas:invite', ...MASCOTS.map(m => 'mas:' + m.id),
+const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'time:5', 'time:1', 'break:q', 'mas:pick', 'mas:invite', 'mus:pick', ...MASCOTS.map(m => 'mas:' + m.id),
   'adv:hi', 'adv:next:1', 'adv:next:2', 'adv:next:3', 'adv:order', 'adv:chest', 'adv:treasure', 'adv:done', 'album', 'count:pick', 'more:q', 'less:q', 'add:q', 'sub:q', 'bal:q', 'bal:back',
   'abc:q', 'findlow:q', 'first:q', 'tr:q', 'tr:start', 'tr:name', 'tr:family', 'tr:letters', 'tr:digits', 'who:q', 'syl:q', 'word:q',
   'build:q', 'puz:q', 'mem:q', 'pat:q', 'odd:q', 'shadow:q',
@@ -65,8 +65,9 @@ let nav = 0;                 // navigacijos numeris: naujas ekranas ar palietima
 // ---------- navigacija ----------
 // Android "atgal" neturi uždaryti žaidimo: laikome vieną "sargybos" įrašą istorijoje
 // ir "atgal" paverčiame grįžimu vienu ekranu atgal.
-function ensureGuard() { if (!history.state || !history.state.guard) history.pushState({ guard: 1 }, ''); }
-window.addEventListener('popstate', () => { ensureGuard(); goBack(); });
+let guarded = false;         // įrašas dedamas ir po perkrovimo: po senuoju gali nieko nebebūti
+function ensureGuard() { if (!guarded) { guarded = true; history.pushState({ guard: 1 }, ''); } }
+window.addEventListener('popstate', () => { guarded = false; ensureGuard(); goBack(); });
 function goBack() {
   const o = document.querySelector('.overlay');
   if (o) { if (!o.classList.contains('reward')) o.remove(); return; }    // „atgal“ pirmiausia uždaro atidarytą langelį
@@ -146,7 +147,9 @@ function showHub() {
   const stars = el('div', 'pill stars', `⭐ <b>${store.totalStars()}</b>`);
   const album = button('pill album-btn', `📒 <b>${store.getState().stickers.length}</b>`, () => showAlbum());
   const time = el('div', 'pill time-pill');
-  head.append(me, time, stars, album, parentLock());
+  const tune = button('pill tune-btn', '🎵 <b>Muzika</b>', () => { audio.sfx.tap(); showTunes(); });
+  tune.hidden = !store.getState().settings.music;                // tėvai gali muziką išjungti
+  head.append(me, time, tune, stars, album, parentLock());
 
   const grid = el('div', 'world-grid');
   WORLDS.forEach((w, i) => {
@@ -215,6 +218,30 @@ function showMascots() {
   screen._cleanup = audio.onSpeaking(on => grid.querySelectorAll('.mascot').forEach(n => n.classList.toggle('talking', on && n.parentNode.classList.contains('cur'))));
   screen.append(top, grid, button('ok-btn mas-ok', '✔', () => { audio.sfx.good(); showHub(); }));
   audio.say('mas:pick');
+}
+
+// ---------- fono muzikos pasirinkimas ----------
+function showTunes() {
+  if (!enter('mascots tunes', 'tunes')) return;
+  const top = el('div', 'world-top');
+  top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', 'Kokia muzika gros?'));
+  const grid = el('div', 'mas-grid'), my = nav;
+  music.TUNES.forEach((x, i) => {
+    const c = button('mas-card' + (x.id === music.tuneId() ? ' cur' : ''), '', () => {
+      store.getState().settings.tune = x.id; store.save();
+      grid.querySelectorAll('.cur').forEach(n => n.classList.remove('cur'));
+      c.classList.add('cur');
+      audio.stop();                                              // vedlys nutyla, kad girdėtųsi melodija
+      music.setTune(x.id);
+    });
+    c.dataset.id = x.id;
+    c.style.setProperty('--c', x.color); c.style.animationDelay = i * 0.06 + 's';
+    c.append(el('span', 'tune-icon', x.icon), el('span', 'tune-bars', '<i></i><i></i><i></i><i></i>'), el('b', '', x.name));
+    grid.appendChild(c);
+  });
+  screen.append(top, grid, button('ok-btn mas-ok', '✔', () => { audio.sfx.good(); showHub(); }));
+  audio.say('mus:pick');
+  music.prepareAll(() => my === nav);
 }
 
 // Tėvų užraktas: laikyti 2 s, tada daugybos klausimas
@@ -493,6 +520,7 @@ const app = { screen, games: GAMES, later, enter, play, icon: iconNode, back: go
 async function boot() {
   document.body.classList.toggle('no-captions', !store.getState().settings.captions);
   music.setEnabled(store.getState().settings.music);
+  music.setTune(store.getState().settings.tune);
   music.prepare();
   await Promise.all([audio.initAudio(), loadPhotos()]);
   loadRecordings();

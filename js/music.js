@@ -1,88 +1,235 @@
-// Linksma fono muzika meniu languose. Melodija sukurta šiam žaidimui ir sugroja pati planšetė
-// (jokių garso failų, autorių teisių ar interneto). Vieną kartą sugeneruojama ir kartojama ratu.
+// Fono muzika meniu languose. Vaikas pasirenka vieną iš kelių melodijų (TUNES).
+// Jas sugroja pati planšetė: jokių garso failų ar interneto. Melodijos sukurtos šiam žaidimui, išskyrus dvi
+// senas, kurių autorių teisės seniai pasibaigusios: „Žvaigždutė“ (prancūzų liaudies) ir „Jingle Bells“ (1857 m.).
+// Kiekviena melodija vieną kartą sugeneruojama ir kartojama ratu.
 import * as audio from './audio.js';
 
-const SR = 24000, BPM = 126, E = 60 / BPM / 2;        // E – aštuntinės trukmė
-const BARS = 16, LOOP = BARS * 8 * E;
+const SR = 24000, TAIL = 3;                            // TAIL – kiek sekundžių dar aidi paskutinės natos
 const VOL = 0.32, DUCK = 0.08;                         // garsas įprastai ir kai kalba vedlys
+const LOUD = 0.105;                                    // vidutinis visų melodijų garsumas (RMS), kad perjungus netaptų garsiau
 
-const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const freq = name => 440 * Math.pow(2, (N[name[0]] + (Number(name[1]) + 1) * 12 - 69) / 12);
+const N = { C: 0, 'C#': 1, D: 2, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, B: 11 };
+const freq = name => 440 * Math.pow(2, (N[name.slice(0, -1)] + (Number(name.slice(-1)) + 1) * 12 - 69) / 12);
+// Akordas: žemas pagrindas, kvinta ir trys viršutinės natos
+const TRIADS = {
+  C: ['C3', 'G3', ['E4', 'G4', 'C5']], F: ['F2', 'C3', ['F4', 'A4', 'C5']], G: ['G2', 'D3', ['D4', 'G4', 'B4']],
+  Am: ['A2', 'E3', ['E4', 'A4', 'C5']], D: ['D3', 'A3', ['F#4', 'A4', 'C5']],
+};
 
-// 16 taktų po 8 aštuntines: '-' – tęsiama arba pauzė
-const MELODY = `
+// Melodijos taktas – 8 aštuntinės: nata, '-' tęsiama, '.' pauzė. Akordas – taktui arba pusei takto (C/G).
+// tr – kiek pustonių pakelti, swing – siūbavimas, calm – rami (šokiui netinka).
+export const TUNES = [
+  { id: 'saule', name: 'Saulėta diena', icon: '☀️', color: '#FFD970', bpm: 126, swing: 0.12, band: sunny,
+    chords: 'C C F C C Am G C F C G C F Am G C',
+    melody: `
 G4 - E4 - G4 - C5 -   | E5 - D5 C5 G4 - - -   | A4 - F4 - A4 - C5 -   | A4 B4 C5 - G4 - - -
 G4 - E4 - G4 - C5 -   | E5 - D5 C5 A4 - C5 -  | D5 - D5 E5 D5 - B4 -  | C5 - - E5 C5 - - -
 A4 C5 F5 - F5 - E5 D5 | E5 - C5 - G4 - - -    | D5 - B4 - G4 - B4 D5  | E5 D5 C5 - - - E5 -
-F5 - F5 E5 D5 - C5 -  | E5 - C5 - A4 - C5 -   | D5 - E5 - D5 - B4 -   | C5 - G4 - C5 - - -`;
-const CHORDS = 'C C F C C Am G C F C G C F Am G C'.split(' ');
-const TRIADS = { C: ['C3', 'G3', ['E4', 'G4', 'C5']], F: ['F2', 'C3', ['F4', 'A4', 'C5']], G: ['G2', 'D3', ['D4', 'G4', 'B4']], Am: ['A2', 'E3', ['E4', 'A4', 'C5']] };
+F5 - F5 E5 D5 - C5 -  | E5 - C5 - A4 - C5 -   | D5 - E5 - D5 - B4 -   | C5 - G4 - C5 - - -` },
+  { id: 'kosmosas', name: 'Kosmoso kelionė', icon: '🚀', color: '#B9B4FF', bpm: 108, band: space,
+    chords: 'Am F C G Am F C G F G C Am F G C G',
+    melody: `
+A4 - C5 - E5 - - -    | C5 - A4 - C5 - - -    | G4 - C5 - E5 - D5 C5  | D5 - - - B4 - - -
+A4 - C5 - E5 - - -    | F5 - E5 - C5 - A4 -   | G4 - C5 - D5 - E5 -   | D5 - - - - - . .
+A5 - F5 - C5 - F5 -   | G5 - D5 - B4 - D5 -   | E5 - C5 - G4 - C5 -   | E5 - - D5 C5 - A4 -
+A4 - C5 - F5 - A5 -   | G5 - - - D5 - - -     | E5 - D5 - C5 - - -    | B4 - C5 - D5 - - .` },
+  { id: 'lenktynes', name: 'Lenktynės', icon: '🏎️', color: '#FFA9A0', bpm: 152, tr: 2, band: race,
+    chords: 'C C F F G G C C Am F C G Am F G C',
+    melody: `
+C5 C5 . E5 - G5 - .   | G5 E5 C5 E5 G5 - - .  | A5 A5 . F5 - C5 - .   | A5 G5 F5 E5 F5 - - .
+G5 G5 . D5 - B4 - .   | B4 C5 D5 E5 F5 - D5 . | E5 E5 . C5 - G4 - .   | C5 - G4 - C5 - - .
+E5 - C5 E5 - C5 A4 -  | F5 - C5 F5 - C5 A4 -  | E5 - C5 E5 - C5 G4 -  | D5 - B4 D5 - B4 G4 -
+A4 B4 C5 D5 E5 - C5 - | F5 E5 D5 C5 A4 - C5 - | B4 C5 D5 E5 F5 G5 D5 - | E5 - D5 - C5 - - .` },
+  { id: 'dziungles', name: 'Džiunglių būgnai', icon: '🦜', color: '#A9E5A0', bpm: 112, tr: -3, band: jungle,
+    chords: 'C C F C C Am G C F C F G C Am G C',
+    melody: `
+C5 . A4 C5 . D5 E5 .  | G4 . A4 C5 . A4 G4 .  | A4 . C5 A4 . C5 D5 .  | E5 . D5 C5 . A4 G4 .
+C5 . A4 C5 . D5 E5 .  | E5 . G5 E5 . D5 C5 .  | D5 . E5 D5 . C5 B4 .  | C5 . . C5 C5 . . .
+A5 . G5 A5 . F5 C5 .  | G5 . E5 G5 . E5 C5 .  | A4 . C5 A4 . C5 F5 .  | D5 . B4 D5 . B4 G4 .
+C5 C5 . E5 E5 . G5 .  | A5 . G5 E5 . D5 C5 .  | D5 . D5 E5 . D5 B4 .  | C5 . G4 . C5 . . .` },
+  { id: 'vakaras', name: 'Ramus vakaras', icon: '🌙', color: '#A9C6F2', bpm: 88, calm: true, band: musicBox,
+    chords: 'C F/C F/C G/C C/F C/G C/F C/G C F/C F/C G/C',
+    melody: `
+C5 - C5 - G5 - G5 -   | A5 - A5 - G5 - - -    | F5 - F5 - E5 - E5 -   | D5 - D5 - C5 - - -
+G5 - G5 - F5 - F5 -   | E5 - E5 - D5 - - -    | G5 - G5 - F5 - F5 -   | E5 - E5 - D5 - - -
+C5 - C5 - G5 - G5 -   | A5 - A5 - G5 - - -    | F5 - F5 - E5 - E5 -   | D5 - D5 - C5 - - -` },
+  { id: 'ziema', name: 'Žiemos varpeliai', icon: '⛄', color: '#CFE9F7', bpm: 184, band: winter,
+    chords: 'C C C C F C D G C C C C F C G C',
+    melody: `
+E5 - E5 - E5 - - -    | E5 - E5 - E5 - - -    | E5 - G5 - C5 - - D5   | E5 - - - - - - -
+F5 - F5 - F5 - - F5   | F5 - E5 - E5 - E5 E5  | E5 - D5 - D5 - E5 -   | D5 - - - G5 - - -
+E5 - E5 - E5 - - -    | E5 - E5 - E5 - - -    | E5 - G5 - C5 - - D5   | E5 - - - - - - -
+F5 - F5 - F5 - - F5   | F5 - E5 - E5 - E5 E5  | G5 - G5 - F5 - D5 -   | C5 - - - - - - -` },
+];
+const byId = id => TUNES.find(t => t.id === id) || TUNES[0];
 
-async function render() {
-  const ctx = new OfflineAudioContext(1, Math.ceil((LOOP + 1.2) * SR), SR);
-  const out = ctx.createGain(); out.connect(ctx.destination);
-  const pluck = (f, t, dur, vol, type = 'triangle') => {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = f;
+// ---------- instrumentai ----------
+function studio(ctx, out) {
+  const env = (node, t, dur, vol) => {
+    const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+    node.connect(g); g.connect(out);
   };
-  // marimba: pagrindinis tonas ir trumpas aukštas obertonas
-  const marimba = (f, t, vol) => { pluck(f, t, 0.5, vol, 'sine'); pluck(f * 4, t, 0.09, vol * 0.35, 'sine'); pluck(f * 2, t, 0.22, vol * 0.16, 'triangle'); };
-  const noise = ctx.createBuffer(1, SR * 0.1, SR), nd = noise.getChannelData(0);
+  const pluck = (f, t, dur, vol, type = 'triangle') => {
+    const o = ctx.createOscillator();
+    o.type = type; o.frequency.value = f;
+    env(o, t, dur, vol); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const noise = ctx.createBuffer(1, SR * 0.3, SR), nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const shaker = (t, vol, dur = 0.05) => {
+  const hiss = (t, vol, dur, type, f0) => {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noise; f.type = 'highpass'; f.frequency.value = 6000;
+    s.buffer = noise; f.type = type; f.frequency.value = f0;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.02);
   };
-  const bars = MELODY.trim().split(/\s*[|\n]\s*/).map(b => b.trim().split(/\s+/));
-  bars.forEach((bar, b) => {
-    const t0 = b * 8 * E;
-    bar.forEach((n, i) => {
-      if (n === '-') return;
-      const t = t0 + i * E + (i % 2 ? E * 0.12 : 0);          // lengvas siūbavimas
-      marimba(freq(n), t, 0.5);
-      if (b >= 8) pluck(freq(n) * 2, t, 0.35, 0.07, 'sine');  // antroje dalyje – varpeliai
-    });
-    const [root, fifth, triad] = TRIADS[CHORDS[b]];
-    pluck(freq(root), t0, 0.42, 0.42); pluck(freq(fifth), t0 + 4 * E, 0.42, 0.36);
-    for (const i of [2, 6]) triad.forEach((n, k) => pluck(freq(n), t0 + i * E + k * 0.012, 0.2, 0.1));
-    if (b % 4 === 3) triad.forEach((n, k) => pluck(freq(n), t0 + 7 * E + k * 0.012, 0.16, 0.08));
-    for (let i = 0; i < 8; i++) shaker(t0 + i * E + (i % 2 ? E * 0.12 : 0), i % 4 === 2 ? 0.13 : 0.05, i % 4 === 2 ? 0.09 : 0.04);
-  });
-  const buf = await ctx.startRendering();
-  // paskutinių natų aidą perkeliam į pradžią – ratas susijungia be trūkio
-  const d = buf.getChannelData(0), L = Math.round(LOOP * SR);
-  for (let i = L; i < d.length; i++) d[i - L] += d[i];
-  let peak = 0; for (let i = 0; i < L; i++) peak = Math.max(peak, Math.abs(d[i]));
-  const loop = new AudioBuffer({ length: L, numberOfChannels: 1, sampleRate: SR }), ld = loop.getChannelData(0);
-  for (let i = 0; i < L; i++) ld[i] = d[i] / peak;
-  return loop;
+  const drop = (t, f0, f1, dur, vol) => {                // būgnas: greitai žemėjantis tonas
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+    env(o, t, dur, vol); o.start(t); o.stop(t + dur + 0.02);
+  };
+  return {
+    pluck,
+    // marimba: pagrindinis tonas ir trumpas aukštas obertonas
+    marimba(f, t, vol) { pluck(f, t, 0.5, vol, 'sine'); pluck(f * 4, t, 0.09, vol * 0.35, 'sine'); pluck(f * 2, t, 0.22, vol * 0.16, 'triangle'); },
+    chime(f, t, vol, dur = 1.3) { pluck(f, t, dur, vol, 'sine'); pluck(f * 3, t, dur * 0.35, vol * 0.22, 'sine'); pluck(f * 5.4, t, 0.12, vol * 0.1, 'sine'); },
+    // sintezatorius: švelnintas „kvadratas“, nata laikoma tiek, kiek parašyta
+    synth(f, t, dur, vol, cut = 2200) {
+      const lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = cut;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.setValueAtTime(vol, t + Math.max(0.02, dur * 0.7)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      for (const d of [-4, 4]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + dur + 0.02); }
+      lp.connect(g); g.connect(out);
+    },
+    shaker: (t, vol, dur = 0.05) => hiss(t, vol, dur, 'highpass', 6000),
+    snare(t, vol) { hiss(t, vol, 0.13, 'bandpass', 1900); drop(t, 220, 150, 0.09, vol * 0.5); },
+    kick: (t, vol) => drop(t, 140, 48, 0.2, vol),
+    tom: (t, f, vol) => drop(t, f * 1.5, f, 0.26, vol),
+    clave: (t, vol) => pluck(2300, t, 0.05, vol, 'sine'),
+    sleigh(t, vol) { hiss(t, vol, 0.11, 'highpass', 7000); pluck(5200, t, 0.1, vol * 0.3, 'sine'); pluck(6900, t, 0.08, vol * 0.22, 'sine'); },
+  };
 }
 
-let ready = null, enabled = true, wanted = false, cur = null, speaking = false;
+// ---------- pritarimas ----------
+// Kiekviena „grupė“ gauna: s – instrumentai, at(i) – i-osios aštuntinės laikas, E – jos trukmė,
+// notes – [i, dažnis, kiek aštuntinių tęsti], ch(i) – [pagrindas, kvinta, [viršus]] dažniais, b – takto numeris.
+function sunny({ s, at, notes, ch, b }) {
+  for (const [i, f] of notes) { s.marimba(f, at(i), 0.5); if (b >= 8) s.pluck(f * 2, at(i), 0.35, 0.07, 'sine'); }   // antroje dalyje – varpeliai
+  const [root, fifth, tri] = ch(0), chord = (i, d, v) => tri.forEach((f, k) => s.pluck(f, at(i) + k * 0.012, d, v));
+  s.pluck(root, at(0), 0.42, 0.42); s.pluck(fifth, at(4), 0.42, 0.36);
+  chord(2, 0.2, 0.1); chord(6, 0.2, 0.1); if (b % 4 === 3) chord(7, 0.16, 0.08);
+  for (let i = 0; i < 8; i++) s.shaker(at(i), i % 4 === 2 ? 0.13 : 0.05, i % 4 === 2 ? 0.09 : 0.04);
+}
+function space({ s, at, E, notes, ch, b }) {
+  for (const [i, f, n] of notes) {
+    s.synth(f, at(i), n * E * 0.95, 0.13, 1800);
+    s.pluck(f, at(i) + 3 * E, 0.3, 0.09, 'sine'); s.pluck(f, at(i) + 6 * E, 0.3, 0.04, 'sine');                       // aidas
+  }
+  const [root, , tri] = ch(0);
+  [0, 1, 2, 1, 0, 1, 2, 1].forEach((k, i) => s.pluck(tri[k] * 2, at(i), 0.24, 0.06));
+  for (const i of [0, 3, 4, 6, 7]) s.pluck(root, at(i), 0.3, i ? 0.22 : 0.34);
+  s.kick(at(0), 0.5); s.kick(at(4), 0.45);
+  if (b >= 4) { s.snare(at(2), 0.12); s.snare(at(6), 0.12); }
+  for (const i of [1, 3, 5, 7]) s.shaker(at(i), 0.06);
+}
+function race({ s, at, E, notes, ch, b }) {
+  for (const [i, f, n] of notes) { s.synth(f, at(i), n * E * 0.85, 0.15, 2800); s.pluck(f, at(i), 0.12, 0.12); }
+  const [root, fifth, tri, minor] = ch(0), top = minor ? root * 2 : root * 2 ** (9 / 12);
+  [root, root, fifth, fifth, top, top, fifth, fifth].forEach((f, i) => s.pluck(f, at(i), 0.2, 0.4));                  // žingsniuojantis bosas
+  for (const i of [2, 6]) tri.forEach(f => s.pluck(f, at(i), 0.12, 0.07));
+  s.kick(at(0), 0.55); s.kick(at(4), 0.55); s.snare(at(2), 0.22); s.snare(at(6), 0.22);
+  if (b % 4 === 3) { s.snare(at(5), 0.14); s.snare(at(7), 0.18); }
+  for (let i = 0; i < 8; i++) s.shaker(at(i), i % 2 ? 0.04 : 0.08, 0.04);
+}
+function jungle({ s, at, notes, ch, b }) {
+  for (const [i, f] of notes) { s.marimba(f, at(i), 0.42); if (b >= 8) s.marimba(f / 2, at(i), 0.16); }
+  const [root, fifth, tri] = ch(0);
+  for (const [i, f] of [[0, root], [3, fifth], [6, root]]) s.marimba(f, at(i), 0.4);
+  for (const i of [2, 5]) tri.forEach(f => s.pluck(f, at(i), 0.12, 0.05));
+  for (const i of [0, 3, 6]) s.tom(at(i), 82, 0.42);
+  s.tom(at(4), 130, 0.26); s.tom(at(5), 165, 0.22); if (b % 4 === 3) { s.tom(at(2), 165, 0.24); s.tom(at(7), 130, 0.3); }
+  for (const i of [2, 4, 7]) s.clave(at(i), 0.07);
+  for (let i = 0; i < 8; i++) s.shaker(at(i), i % 2 ? 0.07 : 0.04);
+}
+function musicBox({ s, at, notes, ch, b }) {
+  for (const [i, f, n] of notes) s.chime(f, at(i), 0.36, 0.9 + n * 0.25);
+  for (const h of [0, 4]) {
+    const [root, fifth, tri] = ch(h);
+    s.pluck(root, at(h), 1.1, 0.24, 'sine');
+    [tri[0], fifth * 2, tri[0]].forEach((f, k) => s.pluck(f, at(h + k + 1), 0.6, 0.09, 'sine'));
+  }
+  if (b % 4 === 3) ch(4)[2].forEach((f, k) => s.chime(f * 4, at(6) + k * 0.16, 0.05, 0.9));                             // žvaigždučių mirktelėjimas
+}
+function winter({ s, at, notes, ch, b }) {
+  for (const [i, f, n] of notes) { s.chime(f, at(i), 0.36, 0.5 + n * 0.12); if (b >= 8) s.chime(f * 2, at(i), 0.09, 0.5); }
+  const [root, fifth, tri] = ch(0);
+  s.pluck(root, at(0), 0.3, 0.4); s.pluck(fifth, at(4), 0.3, 0.34);
+  for (const i of [2, 6]) tri.forEach(f => s.pluck(f, at(i), 0.16, 0.09));
+  for (const i of [0, 2, 4, 6]) s.sleigh(at(i), i % 4 ? 0.1 : 0.16);
+}
 
-export function prepare() { ready = ready || render().catch(() => null); return ready; }
+// ---------- sugeneravimas ----------
+export const barsOf = t => t.melody.trim().split(/\s*[|\n]\s*/).map(b => b.trim().split(/\s+/));
+const PART = 4;                                        // po tiek taktų generuojama vienu metu: gabalais – kelis kartus greičiau
+async function render(tune) {
+  const E = 30 / tune.bpm, bars = barsOf(tune), L = Math.round(bars.length * 8 * E * SR), d = new Float32Array(L), jobs = [];
+  for (let b = 0; b < bars.length; b += PART) jobs.push(renderPart(tune, bars, b, E));
+  // gabalai sudedami į vieną; paskutinių natų aidas perkeliamas į pradžią – ratas susijungia be trūkio
+  (await Promise.all(jobs)).forEach((p, k) => { const from = Math.round(k * PART * 8 * E * SR); for (let i = 0; i < p.length; i++) d[(from + i) % L] += p[i]; });
+  let sum = 0, peak = 0; for (let i = 0; i < L; i++) { sum += d[i] * d[i]; peak = Math.max(peak, Math.abs(d[i])); }
+  const k = Math.min(LOUD * (tune.calm ? 0.8 : 1) / Math.sqrt(sum / L), 1.6 / peak);
+  const loop = new AudioBuffer({ length: L, numberOfChannels: 1, sampleRate: SR }), ld = loop.getChannelData(0);
+  for (let i = 0; i < L; i++) ld[i] = d[i] * k;
+  return loop;
+}
+async function renderPart(tune, bars, first, E) {
+  const part = bars.slice(first, first + PART), up = 2 ** ((tune.tr || 0) / 12), chords = tune.chords.split(' ');
+  const ctx = new OfflineAudioContext(1, Math.round((part.length * 8 * E + TAIL) * SR), SR), out = ctx.createGain(); out.connect(ctx.destination);
+  const s = studio(ctx, out);
+  part.forEach((bar, k) => {
+    const b = first + k, at = i => (k * 8 + i) * E + (i % 2 ? E * (tune.swing || 0) : 0), notes = [];
+    bar.forEach((n, i) => { if (n === '-') { if (notes.length) notes[notes.length - 1][2]++; } else if (n !== '.') notes.push([i, freq(n) * up, 1]); });
+    const half = chords[b].split('/');
+    const ch = i => { const name = half[i >= 4 ? half.length - 1 : 0], [r, f, t] = TRIADS[name]; return [freq(r) * up, freq(f) * up, t.map(n => freq(n) * up), name.endsWith('m')]; };
+    tune.band({ s, at, E, notes, ch, b });
+  });
+  return (await ctx.startRendering()).getChannelData(0);
+}
 
-export async function play() {
+// ---------- grojimas ----------
+let chosen = TUNES[0].id, target = chosen, enabled = true, wanted = false, cur = null, speaking = false;
+const ready = {};
+
+export function prepare(id = chosen) { ready[id] = ready[id] || render(byId(id)).catch(() => { delete ready[id]; return null; }); return ready[id]; }
+// Pasirinkimo lange: kitos melodijos paruošiamos iš anksto, kad palietus grotų iškart
+export async function prepareAll(alive = () => true) { for (const t of TUNES) if (alive()) await prepare(t.id); }
+
+export const tuneId = () => chosen;
+export function setTune(id) {
+  chosen = byId(id).id;
+  if (wanted) play();
+}
+
+// lively – prašoma linksmos (šokiui): vietoj ramios melodijos grojama pirmoji
+export async function play(lively = false) {
   wanted = true;
-  if (!enabled || cur) return;
-  const buf = await prepare();
-  if (!buf || !wanted || !enabled || cur) return;
+  const id = target = lively && byId(chosen).calm ? TUNES[0].id : chosen;
+  if (!enabled || cur?.id === id) return;
+  fade();
+  const buf = await prepare(id);
+  if (!buf || !wanted || !enabled || cur || target !== id) return;
   const c = audio.audioCtx(), src = c.createBufferSource(), g = c.createGain();
   src.buffer = buf; src.loop = true;
   g.gain.setValueAtTime(0.0001, c.currentTime);
   g.gain.setTargetAtTime(speaking ? DUCK : VOL, c.currentTime, 0.4);
   src.connect(g); g.connect(c.destination); src.start();
-  cur = { src, g };
+  cur = { src, g, id };
 }
 
-export function stop() {
-  wanted = false;
+function fade() {
   if (!cur) return;
   const { src, g } = cur, c = audio.audioCtx();
   cur = null;
@@ -90,13 +237,15 @@ export function stop() {
   g.gain.setTargetAtTime(0.0001, c.currentTime, 0.1);
   src.stop(c.currentTime + 0.6);
 }
+export function stop() { wanted = false; fade(); }
 
 export function setEnabled(on) {
   enabled = on;
-  if (!on && cur) { const w = wanted; stop(); wanted = w; }
+  if (!on) fade();
 }
 
 export const isPlaying = () => !!cur;
+export const playing = () => cur?.id || null;
 
 // Kai kalba vedlys – muzika pritildoma
 audio.onSpeaking(on => {

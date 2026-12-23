@@ -24,7 +24,7 @@ const defaults = () => ({
   treasures: [],    // nuotykių lobiai (indeksai TREASURES)
   stories: {},      // pasaka -> rastos pabaigos
   duel: null,       // paskutiniai žaidimo dviese žaidėjai
-  settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true },
+  settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true, tune: 'saule' },
   visits: 0,
 });
 
