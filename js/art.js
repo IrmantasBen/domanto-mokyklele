@@ -144,6 +144,11 @@ export function pic(p, cls = '') {
   if (p && p.startsWith('@')) return avatar(p.slice(1), 'pic ' + cls);
   const d = document.createElement('div');
   d.className = 'pic ' + cls;
+  if (p.startsWith('data:image/')) {                           // tėvų įkelta nuotrauka (šeimos klausimai)
+    const img = new Image(); img.src = p; img.alt = ''; img.draggable = false;
+    d.classList.add('photo'); d.appendChild(img);
+    return d;
+  }
   const drawn = p === 'acorn' ? ACORN : specialPic(p);
   if (drawn) d.innerHTML = drawn; else { d.textContent = p; d.classList.add('emoji'); }
   return d;

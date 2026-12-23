@@ -3,8 +3,9 @@ import { STICKERS } from './data.js';
 
 const KEY = 'domanto-mokyklele-v1';
 export const MAX_LEVEL = 5;
-const dayOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const dayOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const today = () => dayOf(new Date());         // vietinė data (ne UTC), kad diena keistųsi vidurnaktį
+export const dayAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayOf(d); };
 
 const defaults = () => ({
   stars: {},        // žaidimas -> surinktos žvaigždutės
@@ -24,6 +25,11 @@ const defaults = () => ({
   treasures: [],    // nuotykių lobiai (indeksai TREASURES)
   stories: {},      // pasaka -> rastos pabaigos
   duel: null,       // paskutiniai žaidimo dviese žaidėjai
+  learn: {},        // kaip sekasi atskiros raidės, skaičiai ir skiemenys (js/learn.js)
+  log: {},          // diena -> { žaidimas: [raundai, užduotys, klaidos, žvaigždutės] } (paskutinės 14 dienų)
+  spent: 0,         // kiek žvaigždučių išleista vedlio namelyje
+  home: null,       // vedlio namelis (js/home.js)
+  song: null,       // vaiko sukurta melodija (js/studio.js)
   settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true, tune: 'saule' },
   visits: 0,
 });
@@ -74,7 +80,7 @@ export function finishRound(game, tasks, mistakes) {
   const sticker = missing.length ? missing[Math.floor(Math.random() * missing.length)] : Math.floor(Math.random() * STICKERS.length);
   const isNew = missing.length > 0;
   if (isNew) state.stickers.push(sticker);
-  save();
+  logRound(game, tasks, mistakes, stars);
   return { stars, sticker, isNew, newLevel, nextLevel };
 }
 
@@ -87,6 +93,18 @@ export function addStars(id, stars) {
 export const starsFor = (tasks, mistakes) => (mistakes <= 1 ? 3 : mistakes <= Math.ceil(tasks / 2) + 1 ? 2 : 1);
 
 export function totalStars() { return Object.values(state.stars).reduce((a, b) => a + b, 0); }
+// Žvaigždutės, kurias dar galima išleisti namelyje (surinktų skaičius ir lygiai nuo pirkinių nesikeičia)
+export const purse = () => Math.max(0, totalStars() - state.spent);
+export function spend(n) { state.spent += n; save(); }
+
+// Savaitės ataskaitai: kas žaista ir kiek suklysta
+export function logRound(game, tasks, mistakes, stars) {
+  const r = ((state.log[today()] ||= {})[game] ||= [0, 0, 0, 0]);
+  r[0]++; r[1] += tasks; r[2] += Math.min(mistakes, tasks); r[3] += stars;
+  const old = dayAgo(13);
+  for (const d in state.log) if (d < old) delete state.log[d];
+  save();
+}
 
 // ---- žaidimo laikas ir užraktas ----
 // Naują dieną skaičiuojama iš naujo. Užrakintas žaidimas lieka užrakintas, nebent tėvai leido atsirakinti pačiam.
@@ -140,8 +158,8 @@ export const breakDue = () => state.settings.breakEvery > 0 && play().sinceBreak
 export function breakDone() { play().sinceBreak = 0; save(); }
 
 export function resetProgress() {
-  const { settings, play: p, days, mascot } = state;       // žaidimo laikas ir užraktas nėra pažanga
-  state = { ...defaults(), settings, play: p, days, mascot }; save();
+  const { settings, play: p, days, mascot, song } = state;       // žaidimo laikas, užraktas ir vaiko melodija nėra pažanga
+  state = { ...defaults(), settings, play: p, days, mascot, song }; save();
 }
 
 // ---- IndexedDB ----

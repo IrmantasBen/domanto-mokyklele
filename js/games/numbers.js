@@ -3,6 +3,7 @@ import { COUNT_STORIES, FAMILY, FAMILY_IDS, shuffle, sample, pick, rnd, range } 
 import { el, tap, animate, wait } from '../ui.js';
 import { avatar, pic, balloonSVG } from '../art.js';
 import * as audio from '../audio.js';
+import * as learn from '../learn.js';
 
 export const between = (a, b) => a + rnd(b - a + 1);
 
@@ -11,7 +12,7 @@ export function numberChoices(n, k, lo = 0, hi = 20, step = 1) {
   const set = new Set([n]);
   const near = shuffle([-1, 1, -2, 2, 3, -3]).map(d => n + d * step).filter(x => x >= lo && x <= hi);
   for (const x of near) { if (set.size >= k) break; set.add(x); }
-  return shuffle([...set]).map(x => ({ node: el('span', 'num', String(x)), correct: x === n, say: ['n:' + x] }));
+  return shuffle([...set]).map(x => ({ node: el('span', 'num', String(x)), key: 'n:' + x, correct: x === n, say: ['n:' + x] }));
 }
 
 export function objectGroup(obj, n, cls = '') {
@@ -28,12 +29,11 @@ export const count = {
   id: 'count', world: 'numbers', tasks: 5,
   async play(api) {
     const [lo, hi] = [[1, 5], [3, 10], [6, 15], [12, 20], [7, 13]][api.level - 1];
-    const stories = shuffle(COUNT_STORIES);
-    let last = 0;
+    const stories = shuffle(COUNT_STORIES), numbers = learn.sample(range(lo, hi), api.tasks, x => 'n:' + x);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
       const s = stories[t % stories.length];
-      let n; do { n = between(lo, hi); } while (n === last); last = n;
+      const n = numbers[t];
       const head = el('div', 'count-head');
       if (s.who) head.appendChild(avatar(s.who, 'mini'));
       // 5 lygyje tarp skaičiuojamų daiktų įsimaišo kitokie
@@ -59,7 +59,7 @@ export const count = {
       }
       api.stage.append(head, field);
       api.prompt('cnt:' + s.id);
-      await api.choose(numberChoices(n, api.level === 1 ? 3 : 4, 1, 23), 'numbers');
+      await api.choose(numberChoices(n, api.level === 1 ? 3 : 4, 1, 23), 'numbers', 'n:' + n);
       api.step();
     }
   },

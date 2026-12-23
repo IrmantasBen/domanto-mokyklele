@@ -5,6 +5,7 @@ import { pic } from '../art.js';
 import { EASY_LETTERS, letterColor } from './letters.js';
 import { askAloud } from './quiz.js';
 import * as audio from '../audio.js';
+import * as learn from '../learn.js';
 
 // Susprogdink visus burbulus su nurodyta raide
 export const bubbles = {
@@ -13,7 +14,7 @@ export const bubbles = {
     if (api.level >= 4) api.screen.classList.add('cap-top');
     const [total, need] = [[6, 3], [9, 4], [12, 5], [15, 5], [15, 6]][api.level - 1];
     const pool = api.level === 1 ? EASY_LETTERS : LETTERS.map(l => l.ch);
-    const targets = sample(pool, api.tasks * 2);
+    const targets = learn.sample(pool, api.tasks * 2, c => 'l:' + c);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
       const target = targets[t], second = api.level === 5 ? targets[api.tasks + t] : target;       // 5 lygyje – dvi raidės iškart
@@ -23,7 +24,7 @@ export const bubbles = {
       const show = (c, i) => (api.level >= 3 && i % 2 && c !== 'L' ? LETTER[c].lo : c);   // mažoji „l“ atrodo kaip „I“
       const items = shuffle([
         ...Array.from({ length: need }, (_, i) => ({ ok: true, ch: i < need / 2 ? target : second, txt: show(i < need / 2 ? target : second, i) })),
-        ...Array.from({ length: total - need }, (_, i) => ({ ok: false, txt: show(others[i], i) })),
+        ...Array.from({ length: total - need }, (_, i) => ({ ok: false, ch: others[i], txt: show(others[i], i) })),
       ]);
       if (api.level === 1) {
         const card = el('div', 'letter-card small', target);
@@ -32,7 +33,7 @@ export const bubbles = {
       }
       const sky = el('div', 'sky' + (total > 12 ? ' tight' : ''));
       const cols = total / 3, cells = shuffle(Array.from({ length: total }, (_, i) => i));
-      let left = need;
+      let left = need, clean = true;
       await new Promise(resolve => {
         items.forEach((it, i) => {
           const b = el('button', 'lbub', `<span>${it.txt}</span>`);
@@ -46,13 +47,18 @@ export const bubbles = {
             if (it.ok) {
               audio.sfx.pop(); b.classList.add('gone');
               if (--left === 0) resolve(); else api.say('l:' + it.ch);
-            } else api.wrong(b);
+            } else {
+              if (clean) learn.note('l:' + ((SIMILAR[second] || '').includes(it.ch) ? second : target), false, 'l:' + it.ch);
+              clean = false;
+              api.wrong(b);
+            }
           });
           sky.appendChild(b);
         });
         api.stage.appendChild(sky);
         if (second !== target) api.prompt('bub:two', 'l:' + target, 'l:' + second); else api.prompt('bub:q', 'l:' + target);
       });
+      if (clean) new Set([target, second]).forEach(c => learn.note('l:' + c, true));
       await api.correct(null, second !== target ? [] : ['l:' + target]);
       api.step();
     }

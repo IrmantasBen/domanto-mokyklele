@@ -1,6 +1,7 @@
 // Žaidimo vedliai: Giliukas ir penki draugai. Vaikas išsirenka, kas jam padeda.
 // Visų piešinių dydis vienodas (120 × 150); .mouth-open rodoma kalbant, .pupil užsimerkia miegant.
 import { getState, save } from './store.js';
+import { hatOn } from './home-art.js';
 
 const shadow = '<ellipse cx="60" cy="146" rx="34" ry="4" fill="#000" opacity=".12"/>';
 const eye = (x, y, dx = 2) => `<ellipse cx="${x}" cy="${y}" rx="9" ry="11" fill="#fff"/><circle class="pupil" cx="${x + dx}" cy="${y + 2}" r="5.5" fill="#2B2B33"/><circle cx="${x + dx + 2}" cy="${y - 1}" r="1.8" fill="#fff"/>`;
@@ -99,12 +100,12 @@ export const MASCOTS = [
 
 export const mascotId = () => (BODY[getState().mascot] ? getState().mascot : 'giliukas');
 export function chooseMascot(id) { getState().mascot = id; save(); }
-export const mascotSVG = id => `<svg class="mascot-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}${BODY[id]}</svg>`;
+export const mascotSVG = (id, hat) => `<svg class="mascot-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${shadow}${BODY[id]}${hatOn(id, hat)}</svg>`;
 
 export function mascot(cls = '', id = mascotId()) {
   const d = document.createElement('div');
   d.className = 'mascot ' + cls;
   d.dataset.id = id;
-  d.innerHTML = mascotSVG(id);
+  d.innerHTML = mascotSVG(id, id === mascotId() ? getState().home?.hat : null);        // kepurė, pasirinkta namelyje
   return d;
 }

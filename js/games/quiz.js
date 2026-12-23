@@ -25,7 +25,7 @@ export async function askAloud(api, { card, q, opts, after = [], onRight }) {
   const solvedNow = api.choose(opts.map(o => {
     const node = el('div', 'quiz-a');
     if (o.p) node.appendChild(pic(o.p));
-    node.appendChild(el('span', '', o.t));
+    if (o.t) node.appendChild(el('span', '')).textContent = o.t;
     return { node, correct: o.ok, say: after, onPick: o.ok ? () => { solved = true; onRight?.(); } : null };
   }), 'quiz-answers n' + opts.length + (opts.some(o => o.p) ? '' : ' text-only'));
   // ilgi žodžiai („Didžiuojasi“, „Micubišis“) sumažinami tiek, kad tilptų kortelėje

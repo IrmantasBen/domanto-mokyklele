@@ -96,7 +96,7 @@ export const PIC_NAMES = Object.keys(PICS);
 
 // Kitų modulių piešiniai, pvz., 'logo:audi' ar 'sign:stop' (js/car-art.js)
 const PROVIDERS = {};
-export function addPics(prefix, map) { PROVIDERS[prefix] = map; }
+export function addPics(prefix, map) { PROVIDERS[prefix] = { ...PROVIDERS[prefix], ...map }; }
 
 // Grąžina SVG tekstą arba null, jei tai paprastas emoji
 export function specialPic(p) {

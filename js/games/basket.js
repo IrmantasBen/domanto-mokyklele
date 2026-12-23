@@ -102,7 +102,7 @@ export const missing = {
       api.prompt('mis:q');
       const choices = step >= 5 ? numberChoices(answer, 4, 0, step === 5 ? 50 : 100, step) : numberChoices(answer, api.level === 1 ? 3 : 4, 0, 23);
       for (const c of choices) if (c.correct) c.onPick = () => { cars[gap].textContent = answer; cars[gap].classList.replace('q', 'filled'); };
-      await api.choose(choices, 'numbers');
+      await api.choose(choices, 'numbers', 'n:' + answer);
       api.step();
     }
   },

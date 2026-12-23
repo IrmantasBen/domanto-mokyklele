@@ -2,6 +2,7 @@
 // Žaidimai parenkami iš skirtingų skilčių, dažniau iš tų, kuriose sekasi sunkiau arba mažai žaista.
 import * as audio from './audio.js';
 import * as store from './store.js';
+import * as learn from './learn.js';
 import { WORLDS, GAME_INFO, TREASURES, rnd } from './data.js';
 import { el, button, animate, confetti, overlay, wait } from './ui.js';
 import { avatar, pic } from './art.js';
@@ -18,7 +19,10 @@ const CAP = { memory: 3, en_pairs: 3 };                                         
 // Kuo mažiau pažengta, tuo didesnis svoris
 function weight(w) {
   const s = w.games.map(g => { const l = store.unlocked(g); return (l - 1 + store.best(g, l) / 3) / store.MAX_LEVEL; });
-  return 1 / (0.12 + s.reduce((a, b) => a + b, 0) / s.length);
+  // jei yra sunkiai einančių raidžių, skaičių ar skiemenų – jų skiltis pasitaiko dažniau
+  const kind = { letters: 'l', numbers: 'n', reading: 's' }[w.id];
+  const hard = kind && Object.keys(store.getState().learn).some(k => k[0] === kind && learn.isHard(k));
+  return (hard ? 1.8 : 1) / (0.12 + s.reduce((a, b) => a + b, 0) / s.length);
 }
 export function planStops() {
   const last = (store.getState().adventure?.stops || []).map(s => s.g);               // praėjusio nuotykio žaidimai nekartojami
