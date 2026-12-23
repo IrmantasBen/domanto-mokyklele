@@ -1,8 +1,9 @@
-// Juokeliai: Giliukas papasakoja anekdotą, o palietus 😂 – kuo jis baigiasi.
+// Juokeliai: vedlys papasakoja anekdotą, o palietus 😂 – kuo jis baigiasi.
 import * as audio from './audio.js';
 import { shuffle } from './data.js';
 import { el, button, tap, animate } from './ui.js';
-import { pic, mascot } from './art.js';
+import { pic } from './art.js';
+import { mascot } from './mascots.js';
 
 // Du atskiri rinkiniai: balso frazės jk:<nr>:a/b ir jk2:<nr>:a/b
 export const JOKE_SETS = [

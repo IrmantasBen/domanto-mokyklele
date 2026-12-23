@@ -1,5 +1,5 @@
 // Darbas be interneto: visi failai talpinami planšetėje. Pakeitus žaidimą – padidinti VERSION.
-const VERSION = 'dm-v1.4.0';
+const VERSION = 'dm-v1.5.0';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'data/phrases.json',
   'data/phrases-extra.json', 'data/quiz.json', 'data/jokes.json', 'data/jokes2.json', 'data/english.json',
@@ -11,6 +11,7 @@ const CORE = [
   'js/games/daily.js', 'js/games/robot.js', 'js/games/diff.js',
   'js/games/english.js', 'js/games/cars.js', 'js/games/parking.js', 'js/games/parking-data.js',
   'js/jokes.js', 'js/pics.js', 'js/car-art.js',
+  'js/mascots.js', 'js/adventure.js', 'js/stories.js', 'js/story-art.js', 'js/draw.js', 'js/duel.js', 'js/move.js', 'js/games/dots.js', 'data/stories.json',
 ];
 const OPTIONAL = ['audio/index.json', 'audio/pack.bin', 'audio/extra.json', 'audio/extra.bin'];
 

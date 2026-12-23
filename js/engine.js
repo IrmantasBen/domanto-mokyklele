@@ -1,12 +1,13 @@
-// Žaidimo raundo variklis: viršutinė juosta, Giliukas su užrašu, užduotys, apdovanojimas.
+// Žaidimo raundo variklis: viršutinė juosta, vedlys su užrašu, užduotys, apdovanojimas.
 import * as audio from './audio.js';
 import * as store from './store.js';
 import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.js';
-import { mascot } from './art.js';
+import { mascot } from './mascots.js';
 import { STICKERS } from './data.js';
 
 // Paleidžia žaidimą ekrane `screen`. Grąžina 'again' | 'next' | 'back' | 'abort'.
-export async function runGame(screen, game) {
+// opts (nuotykiui ir pasakoms): level, tasks – kitas lygis ar trumpesnis raundas; short – be lygių atrakinimo ir lipduko
+export async function runGame(screen, game, opts = {}) {
   screen.innerHTML = '';
   screen.className = 'screen game-screen theme-' + game.world;
 
@@ -24,7 +25,8 @@ export async function runGame(screen, game) {
   const stage = el('div', 'stage');
   screen.append(top, stage, guide);
 
-  const tasks = game.tasksFor ? game.tasksFor(store.level(game.id)) : (game.tasks || 5);
+  const level = opts.level || store.level(game.id);
+  const tasks = game.tasksFor ? game.tasksFor(level) : Math.min(game.tasks || 5, opts.tasks || 99);
   for (let i = 0; i < tasks; i++) dots.appendChild(el('i'));
 
   let alive = true, mistakes = 0, done = 0, promptIds = [];
@@ -34,7 +36,7 @@ export async function runGame(screen, game) {
   audio.setCaptionElement(bubble);
 
   const api = {
-    level: store.level(game.id),
+    level,
     tasks,
     stage,
     screen,
@@ -107,12 +109,17 @@ export async function runGame(screen, game) {
   alive = false;
   screen._abort = null;
   await wait(400);
+  if (opts.short) {
+    const stars = store.starsFor(tasks, mistakes);
+    store.addStars(game.id, stars);
+    return reward({ stars, short: true });
+  }
   const res = store.finishRound(game.id, tasks, mistakes);
   return reward(res);
 }
 
 // Apdovanojimas raundo pabaigoje
-async function reward({ stars, sticker, isNew, newLevel, nextLevel }) {
+async function reward({ stars, sticker, isNew, newLevel, nextLevel, short }) {
   audio.sfx.tada();
   confetti();
   const { card, close } = overlay('reward');
@@ -122,11 +129,17 @@ async function reward({ stars, sticker, isNew, newLevel, nextLevel }) {
     s.style.animationDelay = 0.25 + i * 0.25 + 's';
     starsRow.appendChild(s);
   }
-  const st = el('div', 'reward-sticker' + (isNew ? ' new' : ''), STICKERS[sticker]);
-  const label = el('div', 'reward-label', isNew ? 'Naujas lipdukas!' : 'Lipdukas!');
   const row = el('div', 'reward-buttons');
   const again = button('big again', '↻');
   const next = button('big next', '✔');
+  if (short) {
+    row.append(next);
+    card.append(starsRow, row);
+    audio.say(audio.praiseId());
+    return new Promise(resolve => tap(next, () => { audio.stop(); close(); resolve('back'); }));
+  }
+  const st = el('div', 'reward-sticker' + (isNew ? ' new' : ''), STICKERS[sticker]);
+  const label = el('div', 'reward-label', isNew ? 'Naujas lipdukas!' : 'Lipdukas!');
   row.append(again, next);
   card.append(starsRow, st, label);
   if (newLevel) card.append(el('div', 'reward-unlock', `🔓 Atrakintas ${newLevel} lygis!`));

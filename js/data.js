@@ -173,6 +173,9 @@ export const STICKERS = ['🦁', '🐯', '🐻', '🐼', '🦊', '🐸', '🐵',
   '🐢', '🐬', '🦉', '🐧', '🦒', '🦓', '🐘', '🦔', '🐳', '🚀', '🚒', '🚜', '🚂', '🚁', '⛵', '🏎️', '⚽',
   '🎈', '🌈', '⭐', '🍦', '🍩', '🎂', '🎁', '🏆', '👑'];
 
+// Dienos nuotykių lobiai
+export const TREASURES = ['💎', '👑', '🗝️', '🧭', '🔭', '🏺', '💰', '🐚', '🔮', '🎩', '🎖️', '⚓', '📜', '🦴', '🥇', '💍'];
+
 // Viktorinos temos (klausimai – tools/quiz.txt)
 export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas',
   'dinozaurai', 'pasakos', 'sportas', 'maistas', 'profesijos', 'muzika'];
@@ -194,7 +197,12 @@ export const WORLDS = [
   { id: 'cars',    title: 'Mašinos', icon: '🏎️', color: '#D93A3A', games: ['car_logo', 'car_sign', 'car_park', 'qz_masinos'] },
   { id: 'riddles', title: 'Mįslės', icon: '🔮', color: '#A24BC9', games: ['qz_misles'] },
   { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8703A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
-  { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },     // atskiras langas – js/jokes.js
+  // toliau – skiltys su savo langu: js/jokes.js, stories.js, draw.js, duel.js, move.js
+  { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },
+  { id: 'stories', title: 'Pasakos', icon: '🐉', color: '#7C5CE6', games: [] },
+  { id: 'draw',    title: 'Piešimas', icon: '🎨', color: '#EC4F9A', games: ['dots'] },
+  { id: 'duel',    title: 'Žaidimas dviese', icon: '🤝', color: '#1E9E9E', games: [] },
+  { id: 'move',    title: 'Judėjimas', icon: '🤸', color: '#F2711C', games: [] },
 ];
 
 // Žaidimas -> [pavadinimas, ikona, ką reiškia 1–5 lygis]
@@ -244,6 +252,7 @@ export const GAME_INFO = {
   car_logo: ['Atspėk ženkliuką', 'logo:audi', ['6 markės', '12 markių', '20 markių', 'surask ženkliuką', 'pusė ženkliuko']],
   car_sign: ['Kelio ženklai', 'sign:stop', ['svarbiausi', 'daugiau ženklų', 'retesni ženklai', 'surask ženklą', 'įspėja ar draudžia?']],
   car_park: ['Išlaisvink mašiną', '🅿️', ['2–3 ėjimai', '4–5 ėjimai', '6–7 ėjimai', '8–10 ėjimų', '11–14 ėjimų']],
+  dots: ['Sujunk taškelius', '✨', ['iki 8', 'iki 10', 'iki 18', 'raidės iš eilės', 'dešimtys, poros, atgal']],
   qz_masinos: ['Mašinų viktorina', '🚒', QUIZ_LEVELS],
   qz_misles: ['Mįslės', '🔮', ['lengvos mįslės', 'kas čia?', 'senolių mįslės', 'gudrios mįslės', 'mįslių meistrams']],
   qz_lietuva: ['Lietuva', 'flag:LT', QUIZ_LEVELS],

@@ -1,4 +1,4 @@
-// Tėvų zona: šeimos nuotraukos, įrašyti pagyrimai, pažanga, nustatymai.
+// Tėvų zona: žaidimo laikas ir užraktas, šeimos nuotraukos, įrašyti pagyrimai, pažanga, nustatymai.
 import * as audio from './audio.js';
 import * as store from './store.js';
 import * as music from './music.js';
@@ -29,7 +29,8 @@ export async function loadRecordings() {
   } catch {}
 }
 
-export function openParent(onClose) {
+// onClose – uždaryti, onLock – užrakinti dabar, onUnlock – atrakinimo langelis, tab – kurį skirtuką atidaryti
+export function openParent({ onClose, onLock, onUnlock, tab }) {
   const screen = document.getElementById('screen');
   audio.stop();
   screen.innerHTML = '';
@@ -39,14 +40,68 @@ export function openParent(onClose) {
   const body = el('div', 'p-body');
   head.append(el('h2', '', '👨‍👩‍👦‍👦 Tėvų zona'), button('p-close', 'Uždaryti ✕', () => onClose()));
   screen.append(head, tabs, body);
-  const TABS = [['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
+  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
   const btns = TABS.map(([name, fn], i) => {
     const b = button('p-tab', name, () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); body.innerHTML = ''; fn(body); });
     tabs.appendChild(b);
     return b;
   });
-  btns[0].classList.add('on');
-  photosTab(body);
+  const start = Math.max(0, TABS.findIndex(t => t[0] === tab));
+  btns[start].classList.add('on');
+  TABS[start][1](body);
+}
+
+// ---- žaidimo laikas ir užraktas ----
+const minutes = sec => { const m = Math.max(0, Math.round(sec / 60)), h = Math.floor(m / 60); return h ? `${h} val.${m % 60 ? ` ${m % 60} min.` : ''}` : `${m} min.`; };
+const DAYS = ['Sk', 'Pr', 'An', 'Tr', 'Kt', 'Pn', 'Št'];
+function choice(label, options, value, onChange) {
+  const row = el('label', 'p-set'), sel = el('select');
+  options.forEach(([v, t]) => { const o = el('option', '', t); o.value = v; o.selected = v === value; sel.appendChild(o); });
+  sel.addEventListener('change', () => onChange(options[sel.selectedIndex][0]));
+  row.append(el('span', '', label), sel);
+  return row;
+}
+function timeTab(body, acts) {
+  const s = store.getState().settings;
+  const redraw = () => { body.innerHTML = ''; timeTab(body, acts); };
+  const change = c => { store.setLimit(c); redraw(); };
+
+  const left = store.remaining(), locked = store.isLocked();
+  const sum = el('div', 'p-time');
+  sum.append(el('div', '', `<small>Šiandien žaista</small><b>${minutes(store.playedToday())}</b>`),
+    el('div', '', `<small>Dar liko</small><b>${locked ? '🔒 užrakinta' : left === Infinity ? 'be ribos' : minutes(left)}</b>`));
+  const bars = el('div', 'p-bars'), days = store.lastDays(7), top = Math.max(1800, ...days.map(d => d.sec));
+  days.forEach((d, i) => bars.appendChild(el('div', i === 6 ? 'now' : '', `<span>${d.sec >= 30 ? Math.max(1, Math.round(d.sec / 60)) : ''}</span><i style="height:${Math.round(d.sec / top * 70)}px"></i><small>${DAYS[d.date.getDay()]}</small>`)));
+  sum.appendChild(bars);
+
+  const now = locked ? button('p-btn', '🔓 Atrakinti…', () => acts.onUnlock()) : button('p-btn danger', '🔒 Užrakinti dabar', () => acts.onLock());
+
+  const on = el('label', 'p-set'), chk = el('input');
+  chk.type = 'checkbox'; chk.checked = s.limitOn;
+  chk.addEventListener('change', () => change({ limitOn: chk.checked }));
+  on.append(el('span', '', '<b>Riboti žaidimo laiką</b>'), chk);
+
+  const box = el('div', 'p-limit' + (s.limitOn ? '' : ' off'));
+  const hours = s.limitUnit === 'h', step = hours ? 0.5 : 5, max = hours ? 12 : 600;
+  const setN = n => change({ limitOn: true, limitN: Math.min(max, Math.max(hours ? 0.5 : 1, n)) });
+  const num = el('input'); num.type = 'number'; num.min = hours ? 0.5 : 1; num.max = max; num.step = hours ? 0.5 : 1; num.value = s.limitN;
+  num.addEventListener('change', () => { const n = parseFloat(String(num.value).replace(',', '.')); if (n > 0) setN(hours ? Math.round(n * 2) / 2 : Math.round(n)); else redraw(); });
+  const unit = el('select');
+  [['min', 'min.'], ['h', 'val.']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; o.selected = v === s.limitUnit; unit.appendChild(o); });
+  unit.addEventListener('change', () => { if (unit.value === 'h') change({ limitUnit: 'h', limitN: Math.max(0.5, Math.round(s.limitN / 30) / 2) }); else change({ limitUnit: 'min', limitN: Math.round(s.limitN * 60) }); });
+  const line = el('div', 'p-num');
+  line.append(el('span', '', 'Leisti žaisti'), button('p-btn small', '−', () => setN(s.limitN > step ? s.limitN - step : s.limitN)), num,
+    button('p-btn small', '+', () => setN(!hours && s.limitN < 5 ? 5 : s.limitN + step)), unit);
+  const chips = el('div', 'p-chips');
+  [[15, 'min', '15 min.'], [20, 'min', '20 min.'], [30, 'min', '30 min.'], [45, 'min', '45 min.'], [1, 'h', '1 val.'], [2, 'h', '2 val.']].forEach(([n, u, t]) =>
+    chips.appendChild(button('p-tab' + (s.limitN === n && s.limitUnit === u ? ' on' : ''), t, () => change({ limitOn: true, limitN: n, limitUnit: u }))));
+  box.append(line, chips);
+
+  body.append(sum, now, on, box,
+    choice('Kas atrakina, kai laikas baigiasi', [['parent', 'Tik tėvai (daugybos klausimas)'], ['day', 'Tėvai arba atsirakina kitą dieną']], s.relock, v => { s.relock = v; store.save(); }),
+    choice('Siūlyti judėjimo pertraukėlę', [[0, 'Nesiūlyti'], [10, 'Kas 10 min.'], [15, 'Kas 15 min.'], [20, 'Kas 20 min.'], [30, 'Kas 30 min.']], s.breakEvery, v => { s.breakEvery = v; store.breakDone(); }),
+    el('p', 'p-note', 'Laikas skaičiuojamas, kol vaikas žaidžia; pakeitus ribą – skaičiuojama iš naujo. Likus 5 ir 1 minutei vedlys įspėja, o pradėtą užduotį leidžiama pabaigti (iki 1 min.). Tada žaidimas užsirakina: norint atrakinti, reikia 2 sekundes palaikyti spyną ir atsakyti į daugybos klausimą.'),
+    el('p', 'p-note', '<b>Kad užsirakintų visa planšetė, o ne tik šis žaidimas:</b> interneto programėlė pati išjungti kitų programų negali. Įjunkite „Android“ ekrano prisegimą (Nustatymai → Sauga → Ekrano arba programų prisegimas, su PIN kodu) ir prisekite šį žaidimą – tada vaikas negalės iš jo išeiti. Kitas būdas – „Google Family Link“ dienos laiko riba.'));
 }
 
 // ---- nuotraukos ----
@@ -150,14 +205,14 @@ function recTab(body) {
 // ---- pažanga ----
 function progressTab(body) {
   const s = store.getState();
-  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} · Lipdukų: ${s.stickers.length}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
+  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} · Lipdukų: ${s.stickers.length} · Nuotykių: ${s.adventures}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
   body.appendChild(button('p-btn', '🔓 Atrakinti visus lygius', () => {
     WORLDS.forEach(w => w.games.forEach(g => store.setLevel(g, store.MAX_LEVEL))); body.innerHTML = ''; progressTab(body);
   }));
   const table = el('div', 'p-table');
   for (const w of WORLDS) {
     if (!w.games.length) continue;
-    table.appendChild(el('div', 'p-world', `${w.icon} ${w.title}`));
+    table.appendChild(el('div', 'p-world', `${/^[a-z]+:/.test(w.icon) ? '💬' : w.icon} ${w.title}`));
     for (const g of w.games) {
       const row = el('div', 'p-row');
       const lvl = el('b', 'p-lvl', String(store.unlocked(g)));
@@ -174,20 +229,10 @@ function progressTab(body) {
 // ---- nustatymai ----
 function settingsTab(body) {
   const s = store.getState();
-  const limit = el('div', 'p-set');
-  limit.appendChild(el('span', '', 'Dienos žaidimo laikas'));
-  const sel = el('select');
-  [[0, 'Neribotas'], [10, '10 min.'], [15, '15 min.'], [20, '20 min.'], [30, '30 min.'], [45, '45 min.'], [60, '1 val.']].forEach(([v, t]) => {
-    const o = el('option', '', t); o.value = v; if (s.settings.dailyLimit === v) o.selected = true; sel.appendChild(o);
-  });
-  sel.addEventListener('change', () => { s.settings.dailyLimit = Number(sel.value); store.save(); });
-  limit.appendChild(sel);
-  const played = s.playDay === new Date().toISOString().slice(0, 10) ? Math.round(s.playSec / 60) : 0;
-
   const cap = el('label', 'p-set');
   const chk = el('input'); chk.type = 'checkbox'; chk.checked = s.settings.captions;
   chk.addEventListener('change', () => { s.settings.captions = chk.checked; store.save(); document.body.classList.toggle('no-captions', !chk.checked); });
-  cap.append(el('span', '', 'Rodyti Giliuko žodžius užrašu'), chk);
+  cap.append(el('span', '', 'Rodyti vedlio žodžius užrašu'), chk);
 
   const mus = el('label', 'p-set');
   const mchk = el('input'); mchk.type = 'checkbox'; mchk.checked = s.settings.music;
@@ -196,7 +241,7 @@ function settingsTab(body) {
 
   const voice = audio.hasVoicePack() ? '✅ Lietuviškas balsas įdiegtas' : '⚠️ Balso failai nerasti – rodomi tik užrašai (arba planšetės balsas, jei yra lietuviškas)';
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {
-    if (confirm('Ištrinti visas žvaigždutes, lipdukus ir lygius? Nuotraukos ir įrašai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
+    if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius ir lygius? Nuotraukos, įrašai, piešiniai ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
   });
   const upd = button('p-btn', '🔄 Atnaujinti programėlę', async () => {
     upd.textContent = 'Tikrinama…';
@@ -212,6 +257,6 @@ function settingsTab(body) {
     } catch {}
     location.reload();
   });
-  body.append(limit, el('p', 'p-note', `Šiandien žaista: ${played} min.`), mus, cap, el('p', 'p-note', voice), upd, reset,
+  body.append(mus, cap, el('p', 'p-note', voice), upd, reset,
     el('p', 'p-note small', `Versija ${window.__dm?.VERSION || ''} · Visi duomenys saugomi tik šioje planšetėje.`));
 }

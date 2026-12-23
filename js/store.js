@@ -3,7 +3,8 @@ import { STICKERS } from './data.js';
 
 const KEY = 'domanto-mokyklele-v1';
 export const MAX_LEVEL = 5;
-const today = () => new Date().toISOString().slice(0, 10);
+const dayOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const today = () => dayOf(new Date());         // vietinė data (ne UTC), kad diena keistųsi vidurnaktį
 
 const defaults = () => ({
   stars: {},        // žaidimas -> surinktos žvaigždutės
@@ -13,9 +14,17 @@ const defaults = () => ({
   fiveLevels: true, // pažanga jau perkelta iš 3 lygių versijos
   best: {},         // žaidimas -> { lygis: geriausias žvaigždučių skaičius }
   stickers: [],     // surinkti lipdukai (indeksai STICKERS)
-  playDay: today(),
-  playSec: 0,       // šiandien žaista sekundžių
-  settings: { dailyLimit: 0, captions: true, music: true },
+  // žaidimo laikas: sec – šiandien žaista, used – kiek sunaudota nuo ribos nustatymo ar atrakinimo,
+  // grant – tėvų papildomai duotas laikas (s), free – šiandien be ribos, locked – užrakinta, sinceBreak – nuo pertraukėlės
+  play: { day: today(), sec: 0, used: 0, grant: null, free: false, locked: false, sinceBreak: 0 },
+  days: {},         // diena -> žaista sekundžių (paskutinės 14 dienų)
+  mascot: null,     // pasirinktas vedlys (null – dar nesirinko, rodomas Giliukas)
+  adventure: null,  // šios dienos nuotykis { day, theme, stops: [{ g, l }], done }
+  adventures: 0,    // kiek nuotykių baigta
+  treasures: [],    // nuotykių lobiai (indeksai TREASURES)
+  stories: {},      // pasaka -> rastos pabaigos
+  duel: null,       // paskutiniai žaidimo dviese žaidėjai
+  settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true },
   visits: 0,
 });
 
@@ -27,7 +36,13 @@ function load() {
     if (s) {
       // iki 1.4.0 buvo 3 lygiai: kas trečiąjį jau įveikė, tam iškart atsirakina ketvirtas
       if (!s.fiveLevels) for (const g in s.best || {}) if (s.best[g][3] >= 2 && s.unlocked?.[g] === 3) s.unlocked[g] = 4;
-      return { ...defaults(), ...s, fiveLevels: true, settings: { ...defaults().settings, ...(s.settings || {}) } };
+      const d = defaults(), settings = { ...d.settings, ...(s.settings || {}) };
+      // iki 1.5.0 riba buvo tik dienos minutėmis
+      if (settings.dailyLimit > 0) { settings.limitOn = true; settings.limitN = settings.dailyLimit; settings.limitUnit = 'min'; }
+      delete settings.dailyLimit;
+      const play = { ...d.play, ...(s.play || (s.playDay === d.play.day ? { sec: s.playSec || 0, used: s.playSec || 0 } : {})) };
+      delete s.playDay; delete s.playSec;
+      return { ...d, ...s, fiveLevels: true, settings, play };
     }
   } catch {}
   return defaults();
@@ -45,7 +60,7 @@ export function setLevel(game, l) { l = Math.max(1, Math.min(MAX_LEVEL, l)); sta
 
 // Raundo pabaiga: žvaigždutės, naujo lygio atrakinimas, lipdukas
 export function finishRound(game, tasks, mistakes) {
-  const stars = mistakes <= 1 ? 3 : mistakes <= Math.ceil(tasks / 2) + 1 ? 2 : 1;
+  const stars = starsFor(tasks, mistakes);
   state.stars[game] = (state.stars[game] || 0) + stars;
   state.rounds[game] = (state.rounds[game] || 0) + 1;
   const lvl = level(game);
@@ -63,24 +78,70 @@ export function finishRound(game, tasks, mistakes) {
   return { stars, sticker, isNew, newLevel, nextLevel };
 }
 
-export function totalStars() { return Object.values(state.stars).reduce((a, b) => a + b, 0); }
-
-export function addPlayTime(sec) {
-  if (state.playDay !== today()) { state.playDay = today(); state.playSec = 0; }
-  state.playSec += sec;
+// Veikla be lygių ir lipduko (nuotykio stotelė, pasakos klausimai, žaidimas dviese): tik žvaigždutės
+export function addStars(id, stars) {
+  state.stars[id] = (state.stars[id] || 0) + stars;
+  state.rounds[id] = (state.rounds[id] || 0) + 1;
   save();
 }
-export function timeIsUp() {
-  const lim = state.settings.dailyLimit;
-  if (!lim) return false;
-  if (state.playDay !== today()) return false;
-  return state.playSec >= lim * 60;
+export const starsFor = (tasks, mistakes) => (mistakes <= 1 ? 3 : mistakes <= Math.ceil(tasks / 2) + 1 ? 2 : 1);
+
+export function totalStars() { return Object.values(state.stars).reduce((a, b) => a + b, 0); }
+
+// ---- žaidimo laikas ir užraktas ----
+// Naują dieną skaičiuojama iš naujo. Užrakintas žaidimas lieka užrakintas, nebent tėvai leido atsirakinti pačiam.
+function play() {
+  const p = state.play, d = today();
+  if (p.day !== d) {
+    p.day = d; p.sec = 0; p.sinceBreak = 0;
+    if (!p.locked || state.settings.relock === 'day') Object.assign(p, { used: 0, grant: null, free: false, locked: false });
+    save();
+  }
+  return p;
 }
-export function extendToday(min) { state.playSec = Math.max(0, state.playSec - min * 60); save(); }
+export const limitSec = () => { const s = state.settings; return s.limitN * (s.limitUnit === 'h' ? 3600 : 60); };
+export const playedToday = () => play().sec;
+export function remaining() {            // kiek sekundžių dar liko (Infinity – ribos nėra)
+  const p = play();
+  if (p.free) return Infinity;
+  if (p.grant !== null) return p.grant - p.used;
+  return state.settings.limitOn ? limitSec() - p.used : Infinity;
+}
+let unsaved = 0;
+export function addPlayTime(sec) {
+  const p = play();
+  p.sec += sec; p.used += sec; p.sinceBreak += sec;
+  state.days[p.day] = Math.round(p.sec);
+  const keys = Object.keys(state.days).sort();
+  while (keys.length > 14) delete state.days[keys.shift()];
+  if ((unsaved += sec) >= 5) { unsaved = 0; save(); }
+}
+export const isLocked = () => play().locked;
+export function lock() { play().locked = true; save(); }
+// min: kiek minučių dar leisti; 'full' – visas nustatytas laikas iš naujo; 'free' – šiandien be ribos
+export function unlock(min) {
+  Object.assign(play(), { locked: false, used: 0, free: min === 'free', grant: typeof min === 'number' ? min * 60 : null });
+  save();
+}
+export function setLimit(change) {
+  Object.assign(state.settings, change);
+  Object.assign(play(), { used: 0, grant: null, free: false });      // laikas skaičiuojamas nuo šio momento
+  save();
+}
+export function lastDays(n = 7) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    out.push({ date: d, sec: i === 0 ? playedToday() : state.days[dayOf(d)] || 0 });
+  }
+  return out;
+}
+export const breakDue = () => state.settings.breakEvery > 0 && play().sinceBreak >= state.settings.breakEvery * 60;
+export function breakDone() { play().sinceBreak = 0; save(); }
 
 export function resetProgress() {
-  const settings = state.settings;
-  state = defaults(); state.settings = settings; save();
+  const { settings, play: p, days, mascot } = state;       // žaidimo laikas ir užraktas nėra pažanga
+  state = { ...defaults(), settings, play: p, days, mascot }; save();
 }
 
 // ---- IndexedDB ----

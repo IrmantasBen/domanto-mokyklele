@@ -1,5 +1,5 @@
 // Viktorina: temos su klausimais (turinys – tools/quiz.txt -> data/quiz.json).
-// Giliukas perskaito klausimą ir kiekvieną atsakymą, todėl vaikui skaityti nereikia.
+// Vedlys perskaito klausimą ir kiekvieną atsakymą, todėl vaikui skaityti nereikia.
 import { QUIZ_TOPICS, QUIZ_ELSEWHERE, shuffle } from '../data.js';
 import { el, tap } from '../ui.js';
 import { pic } from '../art.js';

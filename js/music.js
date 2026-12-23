@@ -4,7 +4,7 @@ import * as audio from './audio.js';
 
 const SR = 24000, BPM = 126, E = 60 / BPM / 2;        // E – aštuntinės trukmė
 const BARS = 16, LOOP = BARS * 8 * E;
-const VOL = 0.32, DUCK = 0.08;                         // garsas įprastai ir kai kalba Giliukas
+const VOL = 0.32, DUCK = 0.08;                         // garsas įprastai ir kai kalba vedlys
 
 const N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const freq = name => 440 * Math.pow(2, (N[name[0]] + (Number(name[1]) + 1) * 12 - 69) / 12);
@@ -98,7 +98,7 @@ export function setEnabled(on) {
 
 export const isPlaying = () => !!cur;
 
-// Kai kalba Giliukas – muzika pritildoma
+// Kai kalba vedlys – muzika pritildoma
 audio.onSpeaking(on => {
   speaking = on;
   if (cur) { const c = audio.audioCtx(); cur.g.gain.cancelScheduledValues(c.currentTime); cur.g.gain.setTargetAtTime(on ? DUCK : VOL, c.currentTime, on ? 0.08 : 0.35); }

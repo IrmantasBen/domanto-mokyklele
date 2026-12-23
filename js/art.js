@@ -1,4 +1,4 @@
-// Piešiniai: šeimos portretai (arba nuotraukos), gilė Giliukas, figūros.
+// Piešiniai: šeimos portretai (arba nuotraukos), gilė, figūros.
 import { mediaGet } from './store.js';
 import { FAMILY_IDS } from './data.js';
 import { specialPic } from './pics.js';
@@ -10,6 +10,7 @@ export async function loadPhotos() {
   }
 }
 export function setPhoto(id, dataUrl) { if (dataUrl) photos[id] = dataUrl; else delete photos[id]; }
+export const photoOf = id => photos[id] || null;
 
 const SKIN = '#F6CDA8', SKIN2 = '#EDB98F';
 const PEOPLE = {
@@ -137,29 +138,6 @@ export const ACORN = `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/s
   <path d="M22 50 L40 36 M34 60 L60 32 M52 66 L80 34 M72 64 L96 40 M28 40 L52 62 M46 32 L76 64 M70 30 L98 58" stroke="#5E3A1E" stroke-width="3" opacity=".55"/>
   <path d="M60 24 Q58 10 68 4" stroke="#5E3A1E" stroke-width="7" fill="none" stroke-linecap="round"/>
 </svg>`;
-
-// Giliukas – žaidimo vedlys (gilė su veidu). Klasė .talking atidaro burną.
-export const MASCOT = `<svg class="mascot-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <ellipse cx="60" cy="146" rx="34" ry="4" fill="#000" opacity=".12"/>
-  <path d="M20 62 Q18 132 60 142 Q102 132 100 62Z" fill="#D69A58"/>
-  <path d="M28 70 Q28 120 56 132" stroke="#EDBE84" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
-  <path d="M10 66 Q10 24 60 20 Q110 24 110 66 Q60 80 10 66Z" fill="#7B4F2C"/>
-  <path d="M20 52 L40 36 M32 62 L60 30 M52 68 L82 32 M74 66 L100 40 M26 40 L50 64 M44 30 L76 66 M70 28 L100 58" stroke="#5E3A1E" stroke-width="3" opacity=".55"/>
-  <path d="M60 22 Q58 8 70 2" stroke="#5E3A1E" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <ellipse cx="45" cy="94" rx="9" ry="11" fill="#fff"/><ellipse cx="75" cy="94" rx="9" ry="11" fill="#fff"/>
-  <circle class="pupil" cx="47" cy="96" r="5.5" fill="#2B2B33"/><circle class="pupil" cx="77" cy="96" r="5.5" fill="#2B2B33"/>
-  <circle cx="49" cy="93" r="1.8" fill="#fff"/><circle cx="79" cy="93" r="1.8" fill="#fff"/>
-  <circle cx="34" cy="110" r="6" fill="#FF7B7B" opacity=".45"/><circle cx="86" cy="110" r="6" fill="#FF7B7B" opacity=".45"/>
-  <path class="mouth-closed" d="M50 112 Q60 122 70 112" stroke="#6B2E1E" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path class="mouth-open" d="M49 110 Q60 110 71 110 Q68 126 60 126 Q52 126 49 110Z" fill="#6B2E1E"/>
-</svg>`;
-
-export function mascot(cls = '') {
-  const d = document.createElement('div');
-  d.className = 'mascot ' + cls;
-  d.innerHTML = MASCOT;
-  return d;
-}
 
 // Paveikslėlis: emoji, '@asmuo', 'acorn' arba piešinys iš pics.js ('flag:LT', 'tower', 'num:7'…)
 export function pic(p, cls = '') {
