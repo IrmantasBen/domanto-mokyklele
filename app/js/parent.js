@@ -237,7 +237,7 @@ function settingsTab(body) {
   const mus = el('label', 'p-set');
   const mchk = el('input'); mchk.type = 'checkbox'; mchk.checked = s.settings.music;
   mchk.addEventListener('change', () => { s.settings.music = mchk.checked; store.save(); music.setEnabled(mchk.checked); });
-  mus.append(el('span', '', 'Fono muzika meniu languose'), mchk);
+  mus.append(el('span', '', 'Fono muzika meniu languose (melodiją vaikas renkasi pradžios lange, mygtuku „🎵 Muzika“)'), mchk);
 
   const voice = audio.hasVoicePack() ? '✅ Lietuviškas balsas įdiegtas' : '⚠️ Balso failai nerasti – rodomi tik užrašai (arba planšetės balsas, jei yra lietuviškas)';
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {

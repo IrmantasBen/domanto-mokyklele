@@ -27,7 +27,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 - **Dienos nuotykis** – kasdien naujas kelias iš 4 trumpų žaidimų ir judėjimo stotelės, o gale – lobių skrynia (16 lobių albume). Dažniau parenkami žaidimai, kurie sekasi sunkiau arba mažai žaisti.
 - Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis arba kačiukas Murklys. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
-- Meniu languose tyliai groja linksma muzika (sukurta šiam žaidimui). Žaidimų metu ji nutyla.
+- Meniu languose tyliai groja muzika. Vaikas ją renkasi pats (🎵 Muzika pradžios lange): Saulėta diena, Kosmoso kelionė, Lenktynės, Džiunglių būgnai, Ramus vakaras („Žvaigždutės“ melodija) arba Žiemos varpeliai („Jingle Bells“ melodija). Žaidimų metu ji nutyla. Visas melodijas sugroja pati planšetė (`app/js/music.js`); abi žinomos melodijos yra senos, jų autorių teisės pasibaigusios.
 - Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką į albumą (iš viso 40 lipdukų).
 - Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra, giminaitis Vytis ir darželio draugai Mikas ir Benas.
 - Automobilių ženkliukai yra supaprastinti, nupiešti šiam žaidimui. Markių pavadinimai ir ženklai priklauso jų savininkams.

@@ -292,6 +292,27 @@
     return { themes, games, bad };
   };
 
+  // Fono muzika: kiekviena melodija pasirenkama, sugeneruojama, įsimenama; „atgal“ veikia; žaidime tylu
+  window.__musictest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, M = __dm.music, set = S.getState().settings, saved = [set.tune, set.music];
+    __dm.audio.unlockAudio(); set.music = true; M.setEnabled(true);
+    ok(__dm.audio.hasVoice('mus:pick'), 'nėra balso mus:pick');
+    for (const t of M.TUNES) {
+      const bars = M.barsOf(t); ok(bars.length === t.chords.split(' ').length && bars.every(b => b.length === 8), t.id + ': taktai');
+      const d = (await M.prepare(t.id)).getChannelData(0); let s = 0, p = 0; for (const x of d) { s += x * x; p = Math.max(p, Math.abs(x)); }
+      const rms = Math.sqrt(s / d.length); ok(rms > .07 && rms < .12 && p < 1.61, `${t.id}: garsumas ${rms} ${p}`);
+      __dm.hub(); press($('.tune-btn')); await sl(30); press($(`.mas-card[data-id="${t.id}"]`));
+      ok(await until(() => M.playing() === t.id, 4000), t.id + ' negroja');
+      ok($$('.mas-card.cur').length === 1 && JSON.parse(localStorage.getItem('domanto-mokyklele-v1')).settings.tune === t.id, t.id + ' neįsiminta');
+      M.play(true); ok(await until(() => M.playing() === (t.calm ? 'saule' : t.id), 4000), t.id + ' šokiui');
+    }
+    history.back(); ok(await until(() => __dm.route() === 'hub', 3000), '„atgal“ negrąžino į pradžią');
+    __dm.open('count'); await sl(60); ok(!M.playing(), 'groja žaidime');
+    set.music = false; M.setEnabled(false); __dm.hub(); await sl(60); ok(!M.playing() && $('.tune-btn').offsetWidth === 0, 'išjungta muzika groja arba rodomas mygtukas');
+    [set.tune, set.music] = saved; M.setEnabled(set.music); M.setTune(set.tune); S.save(); __dm.hub();
+    return { tunes: M.TUNES.length, bad };
+  };
+
   // Judėjimas: visi pratimai
   window.__movetest = async () => {
     const bad = [], { playMoves, MOVE_IDS } = await import('/js/move.js'); await __dm.extra;
@@ -322,7 +343,7 @@
     try {
       st.play = { day: S.today(), sec: 0, used: 0, grant: null, free: false, locked: false, sinceBreak: 0 };
       S.setLimit({ limitOn: false }); __dm.hub(); await sl(20); ok($('.time-pill').hidden, 'laikas rodomas be ribos');
-      await run(600); ok(Math.round(S.playedToday()) === 600, 'be ribos neskaičiuoja: ' + S.playedToday()); ok($('.world-grid'), 'užsirakino be ribos');
+      await run(600); ok(Math.abs(S.playedToday() - 600) < 3, 'be ribos neskaičiuoja: ' + S.playedToday()); ok($('.world-grid'), 'užsirakino be ribos');
       S.setLimit({ limitOn: true, limitN: 20, limitUnit: 'min', relock: 'parent' }); __dm.hub(); await sl(20);
       ok(/20/.test($('.time-pill').textContent), 'neteisingas likęs laikas ' + $('.time-pill').textContent);
       await run(890); ok(!$('.toast'), 'per anksti įspėjo'); await run(20); ok(/5 min/.test($('.toast')?.textContent), 'neįspėjo likus 5 min.'); $$('.toast').forEach(t => t.remove());

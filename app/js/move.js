@@ -85,7 +85,7 @@ export function playMoves(app, { count = 5, back = app.hub, only } = {}) {
         }
         return;
       }
-      if (mv.music) music.play();
+      if (mv.music) music.play(true);
       num.classList.add('show', 'ring');
       for (let s = mv.sec; s > 0 && alive && my === step; s--) {
         num.textContent = s; num.style.setProperty('--left', s / mv.sec);
