@@ -10,7 +10,9 @@ const FLAGS = {   // juostos: [spalva, aukščio dalis]
   EE: [['#0072CE', 1], ['#222222', 1], ['#FFFFFF', 1]],
   DE: [['#222222', 1], ['#DD0000', 1], ['#FFCE00', 1]],
 };
+const GB = '<rect x="6" y="22" width="88" height="56" fill="#1F3A93"/><path d="M6 22 L94 78 M94 22 L6 78" stroke="#fff" stroke-width="12"/><path d="M6 22 L94 78 M94 22 L6 78" stroke="#D9232E" stroke-width="4.4"/><path d="M50 22 V78 M6 50 H94" stroke="#fff" stroke-width="19"/><path d="M50 22 V78 M6 50 H94" stroke="#D9232E" stroke-width="11"/>';
 function flag(code) {
+  if (code === 'GB') return svg(`<clipPath id="gb"><rect x="6" y="22" width="88" height="56" rx="3"/></clipPath><g clip-path="url(#gb)">${GB}</g><rect x="6" y="22" width="88" height="56" rx="3" fill="none" stroke="#5B6478" stroke-width="3"/>`);
   const st = FLAGS[code], sum = st.reduce((a, s) => a + s[1], 0);
   let y = 22, out = '';
   for (const [c, h] of st) { const hh = 56 * h / sum; out += `<rect x="6" y="${y.toFixed(2)}" width="88" height="${(hh + 0.3).toFixed(2)}" fill="${c}"/>`; y += hh; }
@@ -25,6 +27,10 @@ function num(n) {
 }
 
 const PICS = {
+  // Vairas, šukos ir veidrodis (mįslėms ir mašinų viktorinai)
+  steering: `<circle cx="50" cy="50" r="38" fill="none" stroke="#3A4256" stroke-width="11"/><path d="M14 48 H86 M50 52 V86" stroke="#3A4256" stroke-width="11"/><circle cx="50" cy="50" r="13" fill="#8E9AB0" stroke="#3A4256" stroke-width="4"/>`,
+  comb: `<g transform="rotate(-20 50 50)"><path d="M8 30 Q8 22 16 22 H84 Q92 22 92 30 V42 H8Z" fill="#9B6BFF"/><path d="${Array.from({ length: 11 }, (_, i) => `M${11 + i * 7.4} 40 h4 V76 q-2 5 -4 0z`).join(' ')}" fill="#9B6BFF"/><path d="M14 30 H86" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>`,
+  mirror: `<rect x="45" y="70" width="10" height="26" rx="5" fill="#C98A2B"/><ellipse cx="50" cy="40" rx="34" ry="37" fill="#E5A93B"/><ellipse cx="50" cy="40" rx="27" ry="30" fill="#BFE8FF"/><path d="M34 46 L56 18 M42 56 L68 24" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`,
   // Gedimino pilies bokštas ant kalno
   tower: `<path d="M0 100 Q18 74 50 74 Q82 74 100 100Z" fill="#4CB463"/>
     <path d="M51 22 V4" stroke="#6B5A4A" stroke-width="2.5"/><path d="M52 4 h20 v4.4 h-20z" fill="#FDB913"/><path d="M52 8.4 h20 v4.4 h-20z" fill="#006A44"/><path d="M52 12.8 h20 v4.4 h-20z" fill="#C1272D"/>
@@ -83,9 +89,15 @@ const PICS = {
 
 export const PIC_NAMES = Object.keys(PICS);
 
+// Kitų modulių piešiniai, pvz., 'logo:audi' ar 'sign:stop' (js/car-art.js)
+const PROVIDERS = {};
+export function addPics(prefix, map) { PROVIDERS[prefix] = map; }
+
 // Grąžina SVG tekstą arba null, jei tai paprastas emoji
 export function specialPic(p) {
   if (!p) return null;
+  const [pre, name] = p.split(':');
+  if (name && PROVIDERS[pre]?.[name]) return svg(PROVIDERS[pre][name]);
   if (PICS[p]) return svg(PICS[p]);
   if (p.startsWith('flag:')) return flag(p.slice(5));
   if (p.startsWith('num:')) return num(p.slice(4));

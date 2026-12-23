@@ -6,6 +6,7 @@ let phrases = {};
 let index = null;
 let pack = null;
 let extraReady = Promise.resolve();   // viktorinos ir juokelių balsai kraunami fone
+let textsReady = Promise.resolve();   // tik jų tekstai (įkeliami daug greičiau)
 const decoded = new Map();
 const MAX_DECODED = 150;              // iškoduotas garsas užima daug atminties – laikom tik paskutines frazes
 let current = null;          // groja dabar: { src, resolve }
@@ -43,8 +44,11 @@ export async function initAudio() {
 
 // Antras balsų paketas (didesnis): netrukdo žaidimui pasileisti
 export function loadExtra() {
-  extraReady = (async () => {
+  textsReady = (async () => {
     try { phrases = { ...await fetch('data/phrases-extra.json').then(r => r.json()), ...phrases }; } catch {}
+  })();
+  extraReady = (async () => {
+    await textsReady;
     try {
       const [idx, buf] = await Promise.all([
         fetch('audio/extra.json').then(r => { if (!r.ok) throw 0; return r.json(); }),
@@ -59,6 +63,7 @@ export function loadExtra() {
 }
 
 export const ready = () => extraReady;     // kai įkelti ir antro paketo tekstai bei balsai
+export const texts = () => textsReady;     // kai galima rodyti antro paketo tekstus
 
 export function hasVoicePack() { return !!index; }
 export function hasVoice(id) { return !!(index && index[id]); }

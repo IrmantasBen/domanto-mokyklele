@@ -27,9 +27,65 @@ function letterOptions(target, k, pool, similar) {
 }
 
 export const abc = {
-  id: 'abc', world: 'letters', tasks: 8,
-  play: api => [abcExplore, abcFind, abcMissing][api.level - 1](api),
+  id: 'abc', world: 'letters', tasksFor: l => (l === 5 ? 5 : 8),
+  play: api => [abcExplore, abcFind, abcMissing, abcNext, abcSort][api.level - 1](api),
 };
+
+const letterNode = (c, txt = c) => { const n = el('span', 'letter', txt); n.style.color = letterColor(c); return n; };
+
+// 4 lygis: kokia raidė eina prieš arba po
+async function abcNext(api) {
+  const picks = sample(LETTERS.slice(1, -1).map((_, i) => i + 1), api.tasks);
+  for (let t = 0; t < api.tasks; t++) {
+    api.clear();
+    const i = picks[t], after = t % 2 === 0, target = LETTERS[i + (after ? 1 : -1)].ch;
+    const line = el('div', 'abc-line');
+    const known = el('div', 'abc-tile', LETTERS[i].ch), hole = el('div', 'abc-tile blank', '?');
+    known.style.setProperty('--c', letterColor(LETTERS[i].ch)); hole.style.setProperty('--c', letterColor(target));
+    line.append(...(after ? [known, hole] : [hole, known]));
+    api.stage.appendChild(line);
+    api.prompt(after ? 'abc:after' : 'abc:before', 'l:' + LETTERS[i].ch);
+    const near = LETTERS.slice(Math.max(0, i - 4), i + 5).map(l => l.ch).filter(c => c !== target && c !== LETTERS[i].ch);
+    await api.choose(shuffle([target, ...sample(near, 4)]).map(c => ({ node: letterNode(c), correct: c === target, say: ['l:' + target],
+      onPick: c === target ? () => { hole.textContent = target; hole.classList.remove('blank'); } : null })), 'letters');
+    api.step();
+  }
+}
+
+// 5 lygis: surikiuok raides pagal abėcėlę
+async function abcSort(api) {
+  for (let t = 0; t < api.tasks; t++) {
+    api.clear();
+    const row = el('div', 'order-row letters-row');
+    row.dataset.back = 0;
+    const right = sample(LETTERS.map((_, i) => i), t < 2 ? 4 : 5).sort((a, b) => a - b).map(i => LETTERS[i].ch);
+    let next = 0;
+    await new Promise(resolve => {
+      shuffle(right).forEach(c => {
+        const b = el('button', 'ord'), rank = right.indexOf(c);
+        b.dataset.rank = rank;
+        b.appendChild(letterNode(c));
+        tap(b, async () => {
+          if (!api.alive || b.classList.contains('done')) return;
+          if (rank !== next) { api.wrong(b); return; }
+          const last = ++next === right.length;
+          b.classList.add('done');
+          b.appendChild(el('b', 'badge', String(next)));
+          audio.sfx.count(next * 2); animate(b, 'pop', 400);
+          await api.say('l:' + c);
+          if (last) resolve();
+        });
+        row.appendChild(b);
+      });
+      api.stage.appendChild(row);
+      api.prompt('abc:sort');
+    });
+    if (!api.alive) return;
+    [...row.children].sort((a, b) => a.dataset.rank - b.dataset.rank).forEach(x => row.appendChild(x));   // galutinė eilė
+    await api.correct(row);
+    api.step();
+  }
+}
 
 // 1 lygis: susipažink su raidėmis
 async function abcExplore(api) {
@@ -127,13 +183,14 @@ async function abcMissing(api) {
 export const findletter = {
   id: 'findletter', world: 'letters', tasks: 6,
   async play(api) {
+    if (api.level === 5) return letterInWord(api);
     const pool = api.level === 1 ? EASY_LETTERS : LETTERS.map(l => l.ch);
     const targets = sample(pool, api.tasks);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
       const target = targets[t];
-      const lower = api.level === 3 && t % 2 === 1;
-      const k = api.level === 1 ? 3 : 4;
+      const lower = api.level >= 3 && t % 2 === 1;
+      const k = api.level === 1 ? 3 : api.level === 4 ? 6 : 4;
       const opts = letterOptions(target, k, pool, api.level >= 2);
       if (lower) {
         const head = el('div', 'letter-card', target);
@@ -145,7 +202,7 @@ export const findletter = {
       }
       await api.choose(opts.map(c => {
         const n = el('span', 'letter', lower ? LETTER[c].lo : c);
-        n.style.color = letterColor(c);
+        n.style.color = api.level === 4 ? '#26304A' : letterColor(c);      // 4 lygyje spalva nebepadeda
         return { node: n, correct: c === target, say: ['l:' + target] };
       }), 'letters');
       api.step();
@@ -153,9 +210,31 @@ export const findletter = {
   },
 };
 
+// 5 lygis: kuriame žodyje yra nurodyta raidė
+async function letterInWord(api) {
+  const targets = sample(LETTERS.map(l => l.ch).filter(c => !'FHĮŲ'.includes(c) && WORDS.some(w => w.w.includes(c))), api.tasks);
+  for (const target of targets) {
+    api.clear();
+    const fits = w => w.len >= 3 && w.len <= 8;
+    const w = pick(WORDS.filter(x => fits(x) && x.w.includes(target)).length ? WORDS.filter(x => fits(x) && x.w.includes(target)) : WORDS.filter(x => x.w.includes(target)));
+    const others = sample(WORDS.filter(x => fits(x) && !x.w.includes(target)), 3);
+    const card = el('div', 'letter-card small', target);
+    card.style.color = letterColor(target);
+    api.stage.appendChild(card);
+    api.prompt('findword:q', 'l:' + target);
+    await api.choose(shuffle([w, ...others]).map(x => {
+      const n = el('span', 'word', x.w);
+      return { node: n, correct: x === w, say: ['l:' + target, 'w:' + w.w], onPick: x === w ? () => n.replaceChildren(...wordWithHighlight(w.w, target).childNodes) : null };
+    }), 'words hl');
+    api.step();
+  }
+}
+
 export const first = {
   id: 'first', world: 'letters', tasks: 6,
   async play(api) {
+    if (api.level === 4) return lastLetter(api);
+    if (api.level === 5) return startsWith(api);
     let words = WORDS.filter(w => !LETTERS.find(l => l.word === w.w && l.inner));
     if (api.level === 1) words = words.filter(w => w.len <= 5 && EASY_LETTERS.includes(w.w[0]));
     const list = sample(words, api.tasks);
@@ -184,3 +263,43 @@ export const first = {
     }
   },
 };
+
+// 4 lygis: kokia raide žodis baigiasi
+async function lastLetter(api) {
+  api.screen.classList.add('cap-top');
+  const groups = {};
+  for (const w of shuffle(WORDS)) (groups[[...w.w].pop()] ||= []).push(w);          // kad vis nekartotų „S“
+  const list = [];
+  while (list.length < api.tasks) for (const g of shuffle(Object.values(groups))) if (g.length && list.length < api.tasks) list.push(g.pop());
+  for (const w of list) {
+    api.clear();
+    const target = [...w.w].pop();
+    const box = el('div', 'word-pic'), hint = el('div', 'hl-word', '&nbsp;');
+    box.append(pic(w.pic, 'big'), hint);
+    api.stage.appendChild(box);
+    api.prompt('last:q', 'w:' + w.w);
+    await api.choose(letterOptions(target, 4, ['S', 'A', 'Ė', 'O', 'I', 'E', 'Ų', 'M'], false).map(c => ({ node: letterNode(c), correct: c === target, say: ['l:' + target],
+      onPick: c === target ? () => { hint.innerHTML = `${[...w.w].slice(0, -1).join('')}<span class="hl">${target}</span>`; } : null })), 'letters');
+    api.step();
+  }
+}
+
+// 5 lygis: kuris paveikslėlis prasideda nurodyta raide (praleisti tie, kuriuos galima pavadinti ir kitaip)
+const VAGUE = ['🐂', '🍓', '🧢', '🐑', '🌲', '🦶', '🛠️', '🍭', '🐔', '🦛', '🍄', '🎂', '📱'];
+async function startsWith(api) {
+  const pool = WORDS.filter(w => !w.family && !VAGUE.includes(w.pic));
+  const letters = sample([...new Set(pool.map(w => w.w[0]))], api.tasks);
+  for (const target of letters) {
+    api.clear();
+    const w = pick(pool.filter(x => x.w[0] === target));
+    const opts = [w];
+    for (const x of shuffle(pool)) { if (opts.length === 4) break; if (!opts.some(o => o.w[0] === x.w[0])) opts.push(x); }
+    const card = el('div', 'letter-card small', target);
+    card.style.color = letterColor(target);
+    api.stage.appendChild(card);
+    api.prompt('firstpic:q', 'l:' + target);
+    await api.choose(shuffle(opts).map(x => ({ node: pic(x.pic), correct: x === w, say: ['w:' + w.w],
+      onPick: x === w ? () => card.replaceChildren(wordWithHighlight(w.w, target)) : null })), 'pics large');
+    api.step();
+  }
+}

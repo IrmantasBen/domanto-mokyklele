@@ -1,26 +1,28 @@
 // Raidžių burbulai, Kiek skiemenų? ir Nuo mažo iki didelio.
-import { LETTERS, LETTER, SIMILAR, WORD, CLAP_WORDS, shuffle, sample } from '../data.js';
+import { LETTERS, LETTER, SIMILAR, WORD, CLAP_WORDS, shuffle, sample, pick, range } from '../data.js';
 import { el, tap, animate, wait } from '../ui.js';
 import { pic } from '../art.js';
 import { EASY_LETTERS, letterColor } from './letters.js';
+import { askAloud } from './quiz.js';
 import * as audio from '../audio.js';
 
 // Susprogdink visus burbulus su nurodyta raide
 export const bubbles = {
   id: 'bubbles', world: 'letters', tasks: 4,
   async play(api) {
-    const [total, need] = [[6, 3], [9, 4], [12, 5]][api.level - 1];
+    if (api.level >= 4) api.screen.classList.add('cap-top');
+    const [total, need] = [[6, 3], [9, 4], [12, 5], [15, 5], [15, 6]][api.level - 1];
     const pool = api.level === 1 ? EASY_LETTERS : LETTERS.map(l => l.ch);
-    const targets = sample(pool, api.tasks);
+    const targets = sample(pool, api.tasks * 2);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
-      const target = targets[t];
-      const similar = api.level >= 2 ? [...(SIMILAR[target] || '')].filter(c => LETTER[c]) : [];
-      const others = [...new Set([...shuffle(similar), ...shuffle(pool)])].filter(c => c !== target);
-      // 3 lygyje tinka ir didžioji, ir mažoji raidė
-      const show = (c, i) => (api.level === 3 && i % 2 && c !== 'L' ? LETTER[c].lo : c);   // mažoji „l“ atrodo kaip „I“
+      const target = targets[t], second = api.level === 5 ? targets[api.tasks + t] : target;       // 5 lygyje – dvi raidės iškart
+      const similar = api.level >= 2 ? [...new Set((SIMILAR[target] || '') + (SIMILAR[second] || ''))].filter(c => LETTER[c]) : [];
+      const others = [...new Set([...shuffle(similar), ...shuffle(pool)])].filter(c => c !== target && c !== second);
+      // nuo 3 lygio tinka ir didžioji, ir mažoji raidė
+      const show = (c, i) => (api.level >= 3 && i % 2 && c !== 'L' ? LETTER[c].lo : c);   // mažoji „l“ atrodo kaip „I“
       const items = shuffle([
-        ...Array.from({ length: need }, (_, i) => ({ ok: true, txt: show(target, i) })),
+        ...Array.from({ length: need }, (_, i) => ({ ok: true, ch: i < need / 2 ? target : second, txt: show(i < need / 2 ? target : second, i) })),
         ...Array.from({ length: total - need }, (_, i) => ({ ok: false, txt: show(others[i], i) })),
       ]);
       if (api.level === 1) {
@@ -28,7 +30,7 @@ export const bubbles = {
         card.style.color = letterColor(target);
         api.stage.appendChild(card);
       }
-      const sky = el('div', 'sky');
+      const sky = el('div', 'sky' + (total > 12 ? ' tight' : ''));
       const cols = total / 3, cells = shuffle(Array.from({ length: total }, (_, i) => i));
       let left = need;
       await new Promise(resolve => {
@@ -43,24 +45,57 @@ export const bubbles = {
             if (!api.alive || !left || b.classList.contains('gone')) return;
             if (it.ok) {
               audio.sfx.pop(); b.classList.add('gone');
-              if (--left === 0) resolve(); else api.say('l:' + target);
+              if (--left === 0) resolve(); else api.say('l:' + it.ch);
             } else api.wrong(b);
           });
           sky.appendChild(b);
         });
         api.stage.appendChild(sky);
-        api.prompt('bub:q', 'l:' + target);
+        if (second !== target) api.prompt('bub:two', 'l:' + target, 'l:' + second); else api.prompt('bub:q', 'l:' + target);
       });
-      await api.correct(null, ['l:' + target]);
+      await api.correct(null, second !== target ? [] : ['l:' + target]);
       api.step();
     }
   },
 };
 
+// 4 lygis – kuris žodis ilgiausias, 5 lygis – surask žodį su nurodytu skiemenų skaičiumi (žodžiai perskaitomi balsu)
+async function clapFind(api) {
+  api.screen.classList.add('quiz-mode');
+  const by = n => CLAP_WORDS.filter(w => w.n === n), counts = shuffle([2, 3, 4, 4, 3]);
+  let last = null;
+  for (let t = 0; t < api.tasks; t++) {
+    api.clear();
+    let w, others;
+    if (api.level === 4) {
+      const n = t === 0 ? 3 : between35(t);
+      w = pick(by(n).filter(x => x !== last));
+      others = sample(range(1, n - 1).flatMap(by), 2);
+    } else {
+      w = pick(by(counts[t]).filter(x => x !== last));
+      others = sample(range(1, 4).filter(n => n !== w.n).flatMap(by), 3);
+    }
+    last = w;
+    if (new Set([w, ...others].map(x => WORD[x.w].pic)).size <= others.length) { t--; continue; }      // du žodžiai su tuo pačiu portretu
+    const card = el('div', 'quiz-q'), text = el('span', '', api.level === 4 ? 'Kuris žodis turi daugiausia skiemenų?' : `Kuriame žodyje ${w.n} skiemenys? ${'👏'.repeat(w.n)}`);
+    card.appendChild(text);
+    api.stage.appendChild(card);
+    await askAloud(api, {
+      card, q: [api.level === 4 ? 'clap:long' : 'clap:has' + w.n], after: ['w:' + w.w, 'clap:' + w.n],
+      opts: shuffle([w, ...others]).map(x => ({ p: WORD[x.w].pic, t: x.w, id: 'w:' + x.w, ok: x === w })),
+      onRight() { const d = el('div', 'syl-word'); w.parts.forEach(p => d.appendChild(el('span', '', p))); text.replaceChildren(d); card.classList.add('felt'); },
+    });
+    if (!api.alive) return;
+    api.step();
+  }
+}
+const between35 = t => (t === 4 ? 5 : 3 + Math.floor(Math.random() * 2));
+
 // Paplokime žodį: kiek jame skiemenų?
 export const clap = {
   id: 'clap', world: 'reading', tasks: 5,
   async play(api) {
+    if (api.level >= 4) return clapFind(api);
     const [lo, hi] = [[1, 3], [1, 4], [2, 5]][api.level - 1];
     // kad atsakymai būtų įvairūs – imam iš skirtingų ilgių grupių
     const opts = [], groups = [];
@@ -88,14 +123,19 @@ export const clap = {
 
 const ORDER_PICS = ['🐘', '🐻', '🍎', '🚗', '⭐', '🌳', '🎈', '🐟', '🧸', '⚽', '🏠', '🐢', '🚀', 'acorn', '@mikas', '@benas', '@azuolas'];
 
+// 5 lygis: visi paveikslėliai vienodo dydžio – reikia žinoti, kas iš tikrųjų didesnis
+const REAL_SIZES = [['🐜', '🐭', '🐱', '🐴', '🐘'], ['🐞', '🐥', '🐶', '🐮', '🐳'], ['🍒', '🍎', '🍉', '🚲', '🚌'], ['🔑', '📕', '🚪', '🏠', '🏔️'],
+  ['🥜', '🥚', '⚽', '🚗', '🏰'], ['🐝', '🐸', '🐰', '🐻', '🦕'], ['✏️', '👟', '🎒', '🛏️', '✈️']];
+
 export const order = {
   id: 'order', world: 'shapes', tasks: 5,
   async play(api) {
-    const sizes = [[10, 18, 28], [9, 14, 20, 28], [8, 12, 16.5, 22, 28]][api.level - 1];
+    const real = api.level === 5 ? sample(REAL_SIZES, api.tasks) : null;
+    const sizes = [[10, 18, 28], [9, 14, 20, 28], [8, 12, 16.5, 22, 28], [7, 10, 13.5, 17.5, 22, 27], [17, 17, 17, 17, 17]][api.level - 1];
     const pics = sample(ORDER_PICS, api.tasks);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
-      const back = api.level === 3 && t % 2 === 1;
+      const back = api.level >= 3 && t % 2 === 1;
       const row = el('div', 'order-row');
       row.dataset.back = back ? 1 : 0;
       const seq = sizes.map((_, i) => (back ? sizes.length - 1 - i : i));
@@ -105,7 +145,7 @@ export const order = {
           const b = el('button', 'ord');
           b.dataset.rank = rank;
           b.style.setProperty('--ps', s + 'vmin');
-          b.appendChild(pic(pics[t]));
+          b.appendChild(pic(real ? real[t][rank] : pics[t]));
           tap(b, () => {
             if (!api.alive || b.classList.contains('done') || next >= seq.length) return;
             if (rank !== seq[next]) { api.wrong(b); return; }
@@ -119,7 +159,7 @@ export const order = {
           row.appendChild(b);
         });
         api.stage.appendChild(row);
-        api.prompt(back ? 'ord:back' : 'ord:q');
+        api.prompt((real ? (back ? 'ord:realback' : 'ord:real') : back ? 'ord:back' : 'ord:q'));
       });
       await wait(350);
       await api.correct(row);

@@ -152,7 +152,7 @@ function progressTab(body) {
   const s = store.getState();
   body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} · Lipdukų: ${s.stickers.length}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
   body.appendChild(button('p-btn', '🔓 Atrakinti visus lygius', () => {
-    WORLDS.forEach(w => w.games.forEach(g => store.setLevel(g, 3))); body.innerHTML = ''; progressTab(body);
+    WORLDS.forEach(w => w.games.forEach(g => store.setLevel(g, store.MAX_LEVEL))); body.innerHTML = ''; progressTab(body);
   }));
   const table = el('div', 'p-table');
   for (const w of WORLDS) {

@@ -1,6 +1,6 @@
 // Viktorina: temos su klausimais (turinys – tools/quiz.txt -> data/quiz.json).
 // Giliukas perskaito klausimą ir kiekvieną atsakymą, todėl vaikui skaityti nereikia.
-import { QUIZ_TOPICS, shuffle } from '../data.js';
+import { QUIZ_TOPICS, QUIZ_ELSEWHERE, shuffle } from '../data.js';
 import { el, tap } from '../ui.js';
 import { pic } from '../art.js';
 import * as audio from '../audio.js';
@@ -22,16 +22,23 @@ export async function askAloud(api, { card, q, opts, after = [], onRight }) {
   // palietus kortelę: prieš atsakymą – pakartoja klausimą, po atsakymo – praleidžia paaiškinimą
   tap(card, () => { if (solved) audio.stop(); else audio.say(...q); });
   api.prompt(...q, ...opts.map(o => o.id));
-  await api.choose(opts.map(o => {
+  const solvedNow = api.choose(opts.map(o => {
     const node = el('div', 'quiz-a');
-    node.append(pic(o.p), el('span', '', o.t));
+    if (o.p) node.appendChild(pic(o.p));
+    node.appendChild(el('span', '', o.t));
     return { node, correct: o.ok, say: after, onPick: o.ok ? () => { solved = true; onRight?.(); } : null };
-  }), 'quiz-answers n' + opts.length);
+  }), 'quiz-answers n' + opts.length + (opts.some(o => o.p) ? '' : ' text-only'));
+  // ilgi žodžiai („Didžiuojasi“, „Micubišis“) sumažinami tiek, kad tilptų kortelėje
+  api.stage.querySelectorAll('.quiz-a span').forEach(s => {
+    const box = s.closest('.choice'), cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (s.scrollWidth > room) s.style.fontSize = parseFloat(getComputedStyle(s).fontSize) * room / s.scrollWidth * 0.98 + 'px';
+  });
+  await solvedNow;
   off();
 }
 
-const makeTopic = topic => ({
-  id: 'qz_' + topic, world: 'quiz', tasks: 6,
+const makeTopic = (topic, world = 'quiz') => ({
+  id: 'qz_' + topic, world, tasks: 6,
   async play(api) {
     api.screen.classList.add('quiz-mode');       // klausimas rašomas kortelėje, todėl burbulas nereikalingas
     const all = (await loadQuiz())[topic][api.level - 1].map((q, i) => ({ ...q, key: `${topic}:${api.level}:${i}` }));
@@ -52,4 +59,4 @@ const makeTopic = topic => ({
   },
 });
 
-export const games = Object.fromEntries(QUIZ_TOPICS.map(t => ['qz_' + t, makeTopic(t)]));
+export const games = Object.fromEntries([...QUIZ_TOPICS.map(t => [t]), ...Object.entries(QUIZ_ELSEWHERE)].map(([t, w]) => ['qz_' + t, makeTopic(t, w)]));

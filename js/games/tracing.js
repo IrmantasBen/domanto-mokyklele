@@ -1,8 +1,13 @@
 // Rašymo pasaulis: vedžiojimas pirštu – mano vardas, šeimos vardai, raidės, skaičiai.
 import { TRACE, sampleStroke } from './trace-data.js';
-import { sample, pick } from '../data.js';
+import { COUNT_STORIES, sample, pick, shuffle } from '../data.js';
 import { el, wait, burst, animate } from '../ui.js';
+import { pic } from '../art.js';
 import * as audio from '../audio.js';
+
+// Kiek padedama: 1 lygis – rodyklės ir taškeliai, 2 – taškeliai, 3 – tik raidės šešėlis, 4 – mažosios raidės su taškeliais,
+// 5 – iš atminties (šešėlis po akimirkos išnyksta). blank – šešėlio nėra iš viso. Suklydus pagalba trumpam sugrįžta.
+const HELP = [{ arrows: 1, dots: 1 }, { dots: 1 }, {}, { dots: 1 }, { memory: 1 }];
 
 const INK = ['#FF5C8A', '#3D8BFF', '#22B573', '#FF8A3D', '#9B6BFF', '#14B8C4'];
 const VB = { x: -8, y: -34, w: 116, h: 162 };   // matomas laukas raidžių koordinatėmis
@@ -10,8 +15,9 @@ const LOOK = 12;                                  // kiek taškų į priekį gal
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 // Viena raidė/skaitmuo: grąžina Promise su {lost} kai visi brūkšniai nuvedžioti
-function traceOne(api, host, ch, R) {
+function traceOne(api, host, ch, R, mode = HELP[api.level - 1]) {
   return new Promise(resolve => {
+    const born = performance.now();
     const strokes = TRACE[ch].map(s => ({ ...sampleStroke(s), done: false }));
     const canvas = el('canvas', 'trace-canvas');
     host.appendChild(canvas);
@@ -54,10 +60,13 @@ function traceOne(api, host, ch, R) {
       for (const y of [0, 100]) { g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); }
       g.setLineDash([10, 10]); g.beginPath(); g.moveTo(0, Y(50)); g.lineTo(W, Y(50)); g.stroke(); g.setLineDash([]);
       // šešėlinė raidė
+      const help = t < hintUntil;
+      g.globalAlpha = help || finished ? 1 : mode.blank ? 0 : mode.memory ? Math.max(0, Math.min(1, (born + 2600 - t) / 700)) : 1;
       for (const s of strokes) {
         if (s.dot) { g.fillStyle = '#E4E8F2'; g.beginPath(); g.arc(X(s.pts[0][0]), Y(s.pts[0][1]), 9 * sc, 0, 7); g.fill(); continue; }
         g.strokeStyle = '#E4E8F2'; g.lineWidth = 18 * sc; path(s.pts); g.stroke();
       }
+      g.globalAlpha = 1;
       // nuvedžioti brūkšniai
       strokes.forEach((s, i) => {
         const col = INK[i % INK.length];
@@ -71,11 +80,9 @@ function traceOne(api, host, ch, R) {
           g.fillStyle = '#2DBE60'; g.beginPath(); g.arc(X(s.pts[0][0]), Y(s.pts[0][1]), 8 * sc * pulse, 0, 7); g.fill();
         } else {
           // taškinė vedimo linija + kryptį rodančios rodyklės
-          // 1 lygis – taškeliai ir rodyklės, 2 – tik taškeliai, 3 – savarankiškai (pagalba tik suklydus)
-          const help = t < hintUntil;
           g.fillStyle = '#AEB6CC';
-          if (api.level < 3 || help) for (let i = p; i < s.pts.length; i += 3) { g.beginPath(); g.arc(X(s.pts[i][0]), Y(s.pts[i][1]), 1.6 * sc, 0, 7); g.fill(); }
-          if (api.level === 1 || help) for (let i = p + 14; i < s.pts.length - 4; i += 16) arrowHead(s.pts, i, 4.5, '#AEB6CC');
+          if (mode.dots || help) for (let i = p; i < s.pts.length; i += 3) { g.beginPath(); g.arc(X(s.pts[i][0]), Y(s.pts[i][1]), 1.6 * sc, 0, 7); g.fill(); }
+          if (mode.arrows || help) for (let i = p + 14; i < s.pts.length - 4; i += 16) arrowHead(s.pts, i, 4.5, '#AEB6CC');
           if (p > 0) { g.strokeStyle = col; g.lineWidth = 12 * sc; path(s.pts, 0, p); g.stroke(); }
           // pradžios / tęsinio taškas
           const [sx, sy] = s.pts[p];
@@ -99,7 +106,7 @@ function traceOne(api, host, ch, R) {
     requestAnimationFrame(draw);
 
     function hint() {
-      hintUntil = performance.now() + (api.level === 3 ? 2500 : 900);
+      hintUntil = performance.now() + (mode.dots ? 900 : 2500);
       const now = Date.now();
       if (now - lastHint > 5000) { lastHint = now; api.say('tr:start'); }
     }
@@ -160,8 +167,8 @@ function traceOne(api, host, ch, R) {
   });
 }
 
-const tolerance = level => [17, 14, 11][level - 1];
-const nameId = c => (/\d/.test(c) ? 'n:' + c : 'l:' + c);
+export const tolerance = level => [17, 14, 11, 12, 13][level - 1];
+const nameId = c => (/\d/.test(c) ? 'n:' + c : 'l:' + c.toUpperCase());
 
 // Žodžių vedžiojimas (vardai) – kiekviena raidė = viena užduotis
 async function traceWords(api, words, intro) {
@@ -175,7 +182,7 @@ async function traceWords(api, words, intro) {
     const area = el('div', 'trace-area');
     api.stage.append(head, area);
     api.setPrompt('tr:q');
-    if (first) { await api.say(intro, 'tr:q'); first = false; }
+    if (first) { await api.say(intro, api.level === 5 ? 'tr:memory' : 'tr:q'); first = false; }
     const letters = [...word];
     for (let i = 0; i < letters.length; i++) {
       if (!api.alive) return;
@@ -190,12 +197,12 @@ async function traceWords(api, words, intro) {
       api.step();
       await wait(500);
     }
-    await api.correct(head, ['w:' + word]);
+    await api.correct(head, ['w:' + word.toUpperCase()]);
   }
 }
 
 // Atskiri simboliai (raidės / skaitmenys)
-export async function traceItems(api, items, intro) {
+export async function traceItems(api, items, intro, mode = HELP[api.level - 1]) {
   const R = tolerance(api.level);
   api.clear();
   const head = el('div', 'trace-head');
@@ -204,13 +211,13 @@ export async function traceItems(api, items, intro) {
   const area = el('div', 'trace-area');
   api.stage.append(head, area);
   api.setPrompt('tr:q');
-  await api.say(intro, 'tr:q');
+  await api.say(intro, mode.memory ? 'tr:memory' : 'tr:q');
   for (let i = 0; i < items.length; i++) {
     if (!api.alive) return;
     chips.forEach((c, k) => c.classList.toggle('cur', k === i));
     area.innerHTML = '';
     api.say(nameId(items[i]));
-    const res = await traceOne(api, area, items[i], R);
+    const res = await traceOne(api, area, items[i], R, mode);
     if (res.lost > 4) api.mistake();
     chips[i].classList.add('done'); chips[i].classList.remove('cur');
     burst(res.canvas, 8);
@@ -220,15 +227,17 @@ export async function traceItems(api, items, intro) {
 }
 
 const FAMILY_WORDS = [
-  [['MAMA', 'TĖTIS'], ['MIKAS', 'BENAS'], ['DANAS', 'MAMA']],
+  [['MAMA', 'TĖTIS'], ['MIKAS', 'BENAS'], ['DANAS', 'MAMA'], ['VYTIS', 'MAMA']],
   [['ĄŽUOLAS', 'BENAS'], ['SANDRA', 'DANAS'], ['SIMONA', 'MIKAS']],
   [['SIMONA', 'IRMANTAS'], ['SENELIS', 'SANDRA'], ['MOČIUTĖ', 'SENELIS'], ['ĄŽUOLAS', 'IRMANTAS']],
+  [['Vytis', 'Mama'], ['Mikas', 'Vytis'], ['Danas', 'Benas'], ['Tėtis', 'Mama']],
+  [['Simona', 'Vytis'], ['Ąžuolas', 'Mikas'], ['Sandra', 'Danas'], ['Vytis', 'Benas']],
 ];
 let familyPlan = FAMILY_WORDS[0][0];   // parenkama raundo pradžioje (tasksFor)
 
 export const trname = {
   id: 'trname', world: 'writing', tasksFor: () => 8,
-  play: api => traceWords(api, ['DOMANTAS'], 'tr:name'),
+  play: api => traceWords(api, [api.level >= 4 ? 'Domantas' : 'DOMANTAS'], 'tr:name'),
 };
 
 export const trfamily = {
@@ -240,15 +249,40 @@ export const trfamily = {
 export const trletters = {
   id: 'trletters', world: 'writing', tasks: 5,
   play(api) {
-    const pools = ['ILTEFH', 'ILTEFHAVNMKZOCUPDJ', Object.keys(TRACE).filter(k => !/\d/.test(k)).join('')];
-    return traceItems(api, sample([...pools[api.level - 1]], 5), 'tr:letters');
+    const all = Object.keys(TRACE).filter(k => !/\d/.test(k)), big = all.filter(k => k === k.toUpperCase()), small = all.filter(k => k !== k.toUpperCase());
+    const pools = [[...'ILTEFH'], [...'ILTEFHAVNMKZOCUPDJ'], big, small, all];
+    return traceItems(api, sample(pools[api.level - 1], 5), api.level === 4 ? 'tr:lower' : 'tr:letters');
   },
 };
+
+// 5 lygis: suskaičiuok daiktus ir pats parašyk skaičių (šešėlio nėra, jis pasirodo tik suklydus)
+async function traceCount(api) {
+  const stories = shuffle(COUNT_STORIES);
+  const nums = sample(['1', '2', '3', '4', '5', '6', '7', '8', '9'], api.tasks);
+  for (let i = 0; i < nums.length; i++) {
+    if (!api.alive) return;
+    api.clear();
+    const head = el('div', 'trace-head trace-count'), chip = el('span', 'chip cur', '?'), objs = el('div', 'tc-objs');
+    chip.dataset.ch = nums[i];
+    for (let k = 0; k < +nums[i]; k++) objs.appendChild(pic(stories[i].obj));
+    head.append(objs, chip);
+    const area = el('div', 'trace-area');
+    api.stage.append(head, area);
+    api.prompt('tr:count');
+    const res = await traceOne(api, area, nums[i], tolerance(5), { blank: 1 });
+    if (res.lost > 4) api.mistake();
+    chip.textContent = nums[i]; chip.classList.replace('cur', 'done');
+    burst(res.canvas, 8);
+    await api.correct(chip, ['n:' + nums[i]]);
+    api.step();
+  }
+}
 
 export const trdigits = {
   id: 'trdigits', world: 'writing', tasks: 5,
   play(api) {
+    if (api.level === 5) return traceCount(api);
     const items = api.level === 1 ? ['1', '2', '3', '4', '5'] : sample(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], 5);
-    return traceItems(api, items, 'tr:digits');
+    return traceItems(api, items, 'tr:digits', api.level === 4 ? { memory: 1 } : undefined);
   },
 };

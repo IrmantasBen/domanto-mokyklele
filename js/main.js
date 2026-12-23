@@ -23,18 +23,21 @@ import { games as quizGames, loadQuiz } from './games/quiz.js';
 import * as dailyGames from './games/daily.js';
 import * as robotGames from './games/robot.js';
 import * as diffGames from './games/diff.js';
-import { loadJokes, buildJokes } from './jokes.js';
+import * as englishGames from './games/english.js';
+import * as carGames from './games/cars.js';
+import * as parkingGames from './games/parking.js';
+import { JOKE_SETS, loadJokes, buildJokes } from './jokes.js';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
-const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames };
+const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
 
 
 const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'album', 'count:pick', 'more:q', 'less:q', 'add:q', 'sub:q', 'bal:q', 'bal:back',
   'abc:q', 'findlow:q', 'first:q', 'tr:q', 'tr:start', 'tr:name', 'tr:family', 'tr:letters', 'tr:digits', 'who:q', 'syl:q', 'word:q',
   'build:q', 'puz:q', 'mem:q', 'pat:q', 'odd:q', 'shadow:q',
-  'lvl:pick', 'lvl:locked', 'lvl:new2', 'lvl:new3', 'add:q2', 'add:q3', 'sub:q2', 'sub:q3', 'abc:miss',
+  'lvl:pick', 'lvl:locked', 'lvl:new2', 'lvl:new3', 'lvl:new4', 'lvl:new5', 'jk:pick', 'add:q4', 'sub:q4', 'bsk:vytis', 'maze:vytis', 'add:q2', 'add:q3', 'sub:q2', 'sub:q3', 'abc:miss',
   'bsk:mociute', 'bsk:senelis', 'bsk:mikas', 'bsk:benas', 'bsk:plus', 'bsk:more', 'bsk:less', 'bsk:done', 'mis:q', 'bub:q',
   'clap:q', 'clap:1', 'clap:2', 'clap:3', 'clap:4', 'clap:5', 'ord:q', 'ord:back', 'gone:look', 'gone:q', 'sim:q', 'sim:again', 'sort:q',
   'maze:mikas', 'maze:benas', 'maze:senelis', 'maze:mociute', 'maze:azuolas', 'maze:hint',
@@ -54,16 +57,11 @@ function ensureGuard() { if (!history.state || !history.state.guard) history.pus
 window.addEventListener('popstate', () => { ensureGuard(); goBack(); });
 function goBack() {
   if (route === 'game') screen._abort?.();
-  else if (route === 'levels') showWorld(GAMES[routeId].world);
-  else if (['world', 'album', 'parent', 'jokes'].includes(route)) showHub();
+  else if (route === 'levels') { const w = WORLDS.find(x => x.id === GAMES[routeId].world); if (w.games.length > 1) showWorld(w.id); else showHub(); }
+  else if (route === 'jokes') showJokeMenu();
+  else if (['world', 'album', 'parent', 'jokemenu'].includes(route)) showHub();
 }
 
-// Pasako frazę ir tik tada atlieka veiksmą – jei per tą laiką nepaliesta nieko kito
-async function sayThen(id, fn) {
-  const my = ++nav;
-  await audio.say(id);
-  if (my === nav) fn();
-}
 function later(fn, ms) {
   const my = nav;
   setTimeout(() => { if (my === nav) fn(); }, ms);
@@ -94,7 +92,7 @@ function showStart() {
   const m = mascot('big bounce');
   const title = el('h1', 'title', 'Domanto<br>mokyklėlė');
   const fam = el('div', 'start-family');
-  ['senelis', 'mociute', 'tetis', 'mama', 'domantas', 'azuolas', 'mikas', 'benas'].forEach((id, i) => {
+  ['senelis', 'mociute', 'tetis', 'mama', 'domantas', 'azuolas', 'vytis', 'mikas', 'benas'].forEach((id, i) => {
     const a = avatar(id, 'start-av');
     a.style.animationDelay = i * 0.1 + 's';
     fam.appendChild(a);
@@ -129,14 +127,14 @@ function showHub() {
   WORLDS.forEach((w, i) => {
     const t = button('world-tile', '', () => {
       audio.sfx.tap();
-      if (w.id === 'jokes') showJokes();
-      else if (w.games.length === 1) sayThen('wd:' + w.id, () => openGame(w.games[0]));
+      if (w.id === 'jokes') showJokeMenu();
+      else if (w.games.length === 1) showLevels(w.games[0]);      // viena veikla – iškart lygiai
       else showWorld(w.id);
     });
     t.style.setProperty('--c', w.color);
     t.style.animationDelay = i * 0.05 + 's';
     const wStars = w.games.reduce((a, g) => a + (store.getState().stars[g] || 0), 0);
-    t.append(el('span', 'wt-icon', w.icon), el('span', 'wt-title', w.title), el('span', 'wt-stars', wStars ? '⭐ ' + wStars : ''));
+    t.append(iconNode(w.icon, 'wt-icon'), el('span', 'wt-title', w.title), el('span', 'wt-stars', wStars ? '⭐ ' + wStars : ''));
     grid.appendChild(t);
   });
 
@@ -199,7 +197,7 @@ function showWorld(id) {
   route = 'world';
   ensureGuard();
   const top = el('div', 'world-top');
-  top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', `${w.icon} ${w.title}`));
+  top.append(button('round home', '<span>⬅</span>', goBack), iconNode(w.icon, 'lv-title-icon'), el('h2', 'world-title', w.title));
   const grid = el('div', 'game-grid n' + w.games.length);
   w.games.forEach((g, i) => {
     const [title, icon] = GAME_INFO[g];
@@ -207,7 +205,7 @@ function showWorld(id) {
     const t = button('game-tile', '', () => { audio.sfx.tap(); showLevels(g); });
     t.style.setProperty('--c', w.color);
     t.style.animationDelay = i * 0.06 + 's';
-    const dots = el('span', 'lvl', [1, 2, 3].map(l => `<i class="${l <= lvl ? 'on' : ''}"></i>`).join(''));
+    const dots = el('span', 'lvl', LEVELS.map(l => `<i class="${l <= lvl ? 'on' : ''}"></i>`).join(''));
     t.append(iconNode(icon, 'gt-icon'), el('span', 'gt-title', title), el('span', 'gt-foot', (stars ? '⭐ ' + stars : '') ), dots);
     grid.appendChild(t);
   });
@@ -216,7 +214,8 @@ function showWorld(id) {
 }
 
 // ---------- lygio pasirinkimas ----------
-const LEVEL_ICONS = ['🌱', '🌿', '🌳'];
+const LEVELS = Array.from({ length: store.MAX_LEVEL }, (_, i) => i + 1);
+const LEVEL_ICONS = ['🌱', '🌿', '🌳', '🚀', '👑'];
 function showLevels(g, fresh = 0) {
   const world = GAMES[g].world;
   setScreen('levels theme-' + world);
@@ -228,7 +227,7 @@ function showLevels(g, fresh = 0) {
   top.append(button('round home', '<span>⬅</span>', goBack), iconNode(icon, 'lv-title-icon'), h);
   const row = el('div', 'level-row');
   const max = store.unlocked(g), cur = Math.min(max, store.level(g));
-  [1, 2, 3].forEach(l => {
+  LEVELS.forEach(l => {
     const locked = l > max;
     const b = button('level-card l' + l + (locked ? ' locked' : '') + (l === (fresh || cur) && !locked ? ' cur' : ''), '', () => {
       if (locked) { audio.sfx.bad(); animate(b, 'shake', 500); audio.say('lvl:locked'); return; }
@@ -264,15 +263,35 @@ async function openGame(id) {
 }
 
 // ---------- juokeliai ----------
-async function showJokes() {
+function showJokeMenu() {
+  setScreen('world theme-jokes');
+  route = 'jokemenu';
+  ensureGuard();
+  const w = WORLDS.find(x => x.id === 'jokes');
+  const top = el('div', 'world-top');
+  top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', `${w.icon} ${w.title}`));
+  const grid = el('div', 'game-grid n2');
+  JOKE_SETS.forEach((set, i) => {
+    const t = button('game-tile joke-set', '', () => { audio.sfx.tap(); showJokes(set); });
+    t.style.setProperty('--c', i ? '#E8703A' : w.color);
+    t.style.animationDelay = i * 0.06 + 's';
+    const n = el('span', 'gt-foot');
+    loadJokes(set).then(l => { n.textContent = `${l.length} juokelių`; }).catch(() => {});
+    t.append(iconNode(set.icon, 'gt-icon'), el('span', 'gt-title', set.title), n);
+    grid.appendChild(t);
+  });
+  screen.append(top, grid);
+  audio.say('wd:jokes', 'jk:pick');
+}
+async function showJokes(set) {
   const my = ++nav;
-  const list = await loadJokes();
+  const list = await loadJokes(set);
   if (my !== nav) return;
   if (store.timeIsUp()) { showRest(); return; }
   setScreen('jokes theme-jokes');
   route = 'jokes';
   ensureGuard();
-  buildJokes(screen, list, { onBack: goBack, canGoOn: () => { if (store.timeIsUp()) { showRest(); return false; } return true; } });
+  buildJokes(screen, set, list, { onBack: goBack, canGoOn: () => { if (store.timeIsUp()) { showRest(); return false; } return true; } });
 }
 
 // ---------- lipdukų albumas ----------
@@ -334,11 +353,11 @@ async function boot() {
   await Promise.all([audio.initAudio(), loadPhotos()]);
   loadRecordings();
   const extra = audio.loadExtra();
-  loadQuiz().catch(() => {}); loadJokes().catch(() => {});
+  loadQuiz().catch(() => {}); JOKE_SETS.forEach(s => loadJokes(s).catch(() => {})); englishGames.loadWords().catch(() => {});
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);
-  window.__dm = { GAMES, missing, VERSION, store, audio, music, open: openGame, hub: showHub, levels: showLevels, jokes: showJokes, extra };
+  window.__dm = { GAMES, missing, VERSION, store, audio, music, open: openGame, hub: showHub, levels: showLevels, world: showWorld, jokes: i => showJokes(JOKE_SETS[i]), extra };
   showStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

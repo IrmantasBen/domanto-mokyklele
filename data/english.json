@@ -1,0 +1,13 @@
+{
+  "animals": [["cat", "🐱", "Katė"], ["dog", "🐶", "Šuo"], ["fish", "🐟", "Žuvis"], ["bird", "🐦", "Paukštis"], ["cow", "🐮", "Karvė"], ["pig", "🐷", "Kiaulė"], ["horse", "🐴", "Arklys"], ["duck", "🦆", "Antis"], ["bear", "🐻", "Meška"], ["lion", "🦁", "Liūtas"], ["frog", "🐸", "Varlė"], ["mouse", "🐭", "Pelė"], ["elephant", "🐘", "Dramblys"], ["monkey", "🐵", "Beždžionė"], ["rabbit", "🐰", "Triušis"], ["snake", "🐍", "Gyvatė"]],
+  "food": [["apple", "🍎", "Obuolys"], ["banana", "🍌", "Bananas"], ["milk", "🥛", "Pienas"], ["bread", "🍞", "Duona"], ["cheese", "🧀", "Sūris"], ["egg", "🥚", "Kiaušinis"], ["cake", "🎂", "Tortas"], ["carrot", "🥕", "Morka"], ["lemon", "🍋", "Citrina"], ["tomato", "🍅", "Pomidoras"], ["ice cream", "🍦", "Ledai"], ["water", "💧", "Vanduo"]],
+  "things": [["house", "🏠", "Namas"], ["car", "🚗", "Automobilis"], ["ball", "⚽", "Kamuolys"], ["book", "📕", "Knyga"], ["bed", "🛏️", "Lova"], ["hat", "🎩", "Skrybėlė"], ["shoe", "👟", "Batas"], ["bus", "🚌", "Autobusas"], ["train", "🚂", "Traukinys"], ["plane", "✈️", "Lėktuvas"], ["bike", "🚲", "Dviratis"], ["boat", "⛵", "Laivelis"], ["robot", "🤖", "Robotas"], ["key", "🔑", "Raktas"], ["clock", "⏰", "Laikrodis"], ["door", "🚪", "Durys"]],
+  "me": [["eye", "👁️", "Akis"], ["nose", "👃", "Nosis"], ["ear", "👂", "Ausis"], ["hand", "✋", "Ranka"], ["foot", "🦶", "Pėda"], ["mouth", "👄", "Burna"], ["mum", "@mama", "Mama"], ["dad", "@tetis", "Tėtis"], ["boy", "@domantas", "Berniukas"], ["grandma", "@mociute", "Močiutė"], ["grandpa", "@senelis", "Senelis"], ["tooth", "🦷", "Dantis"]],
+  "nature": [["sun", "☀️", "Saulė"], ["moon", "🌙", "Mėnulis"], ["star", "⭐", "Žvaigždė"], ["tree", "🌳", "Medis"], ["flower", "🌸", "Gėlė"], ["rain", "🌧️", "Lietus"], ["snow", "❄️", "Sniegas"], ["rainbow", "🌈", "Vaivorykštė"], ["cloud", "☁️", "Debesis"], ["fire", "🔥", "Ugnis"]],
+  "polite": [["hello", "👋", "Labas"], ["thank you", "🙏", "Ačiū"], ["goodbye", "🚶", "Viso gero"], ["good night", "😴", "Labanakt"], ["yes", "👍", "Taip"], ["no", "👎", "Ne"], ["I love you", "❤️", "Aš tave myliu"], ["happy birthday", "🥳", "Su gimtadieniu"]],
+  "numbers": ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"],
+  "tens": { "30": "thirty", "40": "forty", "50": "fifty", "60": "sixty", "70": "seventy", "80": "eighty", "90": "ninety", "100": "one hundred" },
+  "colors": ["red", "blue", "yellow", "green", "orange", "pink", "purple", "brown", "black", "white"],
+  "shapes": ["circle", "square", "triangle", "star", "heart"],
+  "plurals": [["cats", "🐱"], ["dogs", "🐶"], ["ducks", "🦆"], ["apples", "🍎"], ["cars", "🚗"], ["stars", "⭐"], ["balls", "⚽"], ["flowers", "🌸"], ["teddy bears", "🧸"]]
+}

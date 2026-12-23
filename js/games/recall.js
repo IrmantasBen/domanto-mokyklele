@@ -10,46 +10,50 @@ const THINGS = ['🍎', '🍌', '🚗', '✈️', '⚽', '🎈', '🧸', '🧢',
 export const gone = {
   id: 'gone', world: 'memory', tasks: 4,
   async play(api) {
-    const n = [3, 4, 6][api.level - 1], k = api.level === 1 ? 3 : 4;
+    const n = [3, 4, 6, 8, 8][api.level - 1], k = api.level === 1 ? 3 : 4, two = api.level === 5;
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
-      const people = sample(FAMILY_IDS, api.level === 3 ? 3 : 2).map(f => '@' + f);
+      const people = sample(FAMILY_IDS, api.level >= 3 ? 3 : 2).map(f => '@' + f);
       const items = shuffle([...people, ...sample(THINGS, n - people.length)]);
-      const lost = pick(items);
+      const missing = sample(items, two ? 2 : 1);                         // 5 lygyje dingsta du iškart
       const row = el('div', 'gone-row n' + n);
-      const fill = (list, hide) => { row.innerHTML = ''; list.forEach(x => row.appendChild(x === hide ? el('div', 'gone-hole', '?') : pic(x, 'gone-item'))); };
-      fill(items);
+      const fill = (list, hide) => { row.innerHTML = ''; row._order = list; list.forEach(x => row.appendChild(hide.includes(x) ? el('div', 'gone-hole', '?') : pic(x, 'gone-item'))); };
+      fill(items, []);
       api.stage.appendChild(row);
       api.setPrompt('gone:q');
       await api.say('gone:look');
       if (!api.alive) return;
-      await wait([2200, 2600, 3600][api.level - 1]);
+      await wait([2200, 2600, 3600, 5000, 6000][api.level - 1]);
       if (!api.alive) return;
       row.classList.add('hidden');
       audio.sfx.flip();
       await wait(650);
       if (!api.alive) return;
-      // 3 lygyje likę daiktai dar ir susimaišo
-      fill(api.level === 3 ? shuffle(items) : items, lost);
+      // nuo 3 lygio likę daiktai dar ir susimaišo (5 lygyje – ne, nes dingsta net du)
+      fill(api.level === 3 || api.level === 4 ? shuffle(items) : items, missing);
       row.classList.remove('hidden');
-      api.prompt('gone:q');
-      const same = lost.startsWith('@') ? FAMILY_IDS.map(f => '@' + f) : THINGS;
-      const others = sample(same.filter(x => !items.includes(x)), k - 1);
-      const found = () => row.querySelector('.gone-hole')?.replaceWith(pic(lost, 'gone-item back'));
-      const sayId = lost.startsWith('@') ? FAMILY[lost.slice(1)].say : (wordFor(lost) ? 'w:' + wordFor(lost).w : null);
-      await api.choose(shuffle([lost, ...others]).map(x => ({ node: pic(x), correct: x === lost, say: [sayId], onPick: x === lost ? found : null })), 'pics');
+      for (let m = 0; m < missing.length; m++) {
+        const lost = missing[m];
+        if (m) { if (!api.alive) return; api.stage.querySelector('.choices').remove(); }
+        api.prompt(two ? (m ? 'gone:second' : 'gone:two') : 'gone:q');
+        const same = lost.startsWith('@') ? FAMILY_IDS.map(f => '@' + f) : THINGS;
+        const others = sample(same.filter(x => !items.includes(x)), k - 1);
+        const found = () => row.children[row._order.indexOf(lost)]?.replaceWith(pic(lost, 'gone-item back'));
+        const sayId = lost.startsWith('@') ? FAMILY[lost.slice(1)].say : (wordFor(lost) ? 'w:' + wordFor(lost).w : null);
+        await api.choose(shuffle([lost, ...others]).map(x => ({ node: pic(x), correct: x === lost, say: [sayId], onPick: x === lost ? found : null })), 'pics');
+      }
       api.step();
     }
   },
 };
 
-const PADS = [['#FF5C8A', 523.25], ['#3D8BFF', 659.25], ['#FFB300', 783.99], ['#22B573', 1046.5]];
+const PADS = [['#FF5C8A', 523.25], ['#3D8BFF', 659.25], ['#FFB300', 783.99], ['#22B573', 1046.5], ['#9B6BFF', 880], ['#FF7A2E', 587.33]];
 
 export const simon = {
   id: 'simon', world: 'memory', tasks: 4,
   async play(api) {
-    const pads = api.level === 1 ? 3 : 4;
-    const lens = [[2, 2, 3, 3], [3, 3, 4, 4], [4, 5, 5, 6]][api.level - 1];
+    const pads = [3, 4, 4, 5, 6][api.level - 1];
+    const lens = [[2, 2, 3, 3], [3, 3, 4, 4], [4, 5, 5, 6], [4, 5, 6, 6], [5, 6, 6, 7]][api.level - 1];
     const board = el('div', 'simon p' + pads);
     const btns = PADS.slice(0, pads).map(([c]) => { const b = el('button', 'spad', '♪'); b.style.setProperty('--c', c); board.appendChild(b); return b; });
     api.stage.appendChild(board);
