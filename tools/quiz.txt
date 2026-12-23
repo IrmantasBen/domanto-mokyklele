@@ -98,7 +98,7 @@ Kas auga ant obels? | 🍎 Obuoliai | 🍌 Bananai | 🥕 Morkos | = Obuolius sk
 Kiek yra metų laikų? | num:4 Keturi | num:2 Du | num:7 Septyni | = Pavasaris, vasara, ruduo ir žiema.
 Kada medžių lapai pagelsta ir nukrinta? | 🍂 Rudenį | 🌷 Pavasarį | ⛄ Žiemą | = Rudenį lapai būna geltoni, raudoni ir rudi.
 Kas pasirodo danguje, kai lyja ir šviečia saulė? | 🌈 Vaivorykštė | 🌙 Mėnulis | ⭐ Žvaigždės | = Vaivorykštė turi daug gražių spalvų.
-Nuo kokio medžio krinta gilės? | 🌳 Nuo ąžuolo | 🌲 Nuo eglės | 🌴 Nuo palmės | = Gilės auga ant ąžuolo. Aš irgi gilė – Giliukas!
+Nuo kokio medžio krinta gilės? | 🌳 Nuo ąžuolo | 🌲 Nuo eglės | 🌴 Nuo palmės | = Gilės auga ant ąžuolo.
 Kuo virsta ledas, kai sušyla? | 💧 Vandeniu | 🧱 Akmeniu | 🍬 Saldainiu | = Ištirpęs ledas virsta vandeniu.
 Kuris medis žaliuoja ir žiemą? | 🌲 Eglė | 🌳 Ąžuolas | 🍎 Obelis | = Eglė turi spyglius, todėl žaliuoja visus metus.
 ## 3

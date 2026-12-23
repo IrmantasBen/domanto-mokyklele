@@ -216,4 +216,12 @@ export const sfx = {
   sparkle() { [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.06, 0.18, 'sine', 0.08)); },
   tada() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, i === 3 ? 0.5 : 0.16, 'triangle', 0.16)); },
   snap() { tone(1200, 0, 0.05, 'square', 0.06); tone(1800, 0.04, 0.08, 'triangle', 0.08); },
+  bell() { [988, 1319].forEach((f, i) => tone(f, i * 0.16, 0.5, 'sine', 0.14)); },
+  // vedlių „balsai“ pasirinkimo lange
+  giliukas() { [1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.16, 'sine', 0.1)); },
+  robotas() { [880, 660, 990, 740].forEach((f, i) => tone(f, i * 0.11, 0.09, 'square', 0.05)); },
+  dinozauras() { tone(170, 0, 0.55, 'sawtooth', 0.12, 70); tone(120, 0.05, 0.5, 'square', 0.05, 55); },
+  masinyte() { [0, 0.22].forEach(t => { tone(440, t, 0.15, 'square', 0.06); tone(554, t, 0.15, 'square', 0.05); }); },
+  suniukas() { [0, 0.24].forEach(t => tone(620, t, 0.13, 'sawtooth', 0.1, 260)); },
+  kaciukas() { tone(620, 0, 0.22, 'triangle', 0.14, 980); tone(980, 0.2, 0.34, 'triangle', 0.14, 520); },
 };

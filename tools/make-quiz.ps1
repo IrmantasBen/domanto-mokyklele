@@ -1,4 +1,4 @@
-﻿# Iš tools\quiz.txt, quiz-2.txt, phrases-more.json, phrases-levels.json ir app\data\jokes.json, jokes2.json, english.json
+﻿# Iš tools\quiz.txt, quiz-2.txt, phrases-more.json, phrases-levels.json, phrases-play.json ir app\data\jokes.json, jokes2.json, english.json, stories.json
 # sukuria app\data\quiz.json ir app\data\phrases-extra.json (tekstai įgarsinimui; ID, prasidedantys „en:“, skaitomi anglišku balsu).
 # Google nenaudoja. Paleidžiamas automatiškai kartu su  .\tts.ps1 -Build
 #
@@ -52,11 +52,32 @@ foreach ($set in @(@('jk', 'jokes.json'), @('jk2', 'jokes2.json'))) {
     $jokeCount += $jokes.Count
 }
 
-# kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos)
-foreach ($file in 'phrases-more.json', 'phrases-levels.json') {
+# kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos; piešimas, judėjimas, žaidimas dviese)
+foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json') {
     foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
         if ($phr.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
         $phr[$p.Name] = $p.Value
+    }
+}
+
+# pasakos: scenos, pasirinkimai ir klausimai (kartu patikrinama, ar visi keliai kur nors veda)
+$stories = ConvertFrom-Json ([IO.File]::ReadAllText("$Root\app\data\stories.json"))
+foreach ($s in $stories) {
+    $phr["st:$($s.id)"] = "$($s.title)."
+    $names = @($s.scenes.PSObject.Properties.Name); $reached = @{ start = $true }
+    foreach ($n in $names) {
+        $sc = $s.scenes.$n; $phr["st:$($s.id):$n"] = $sc.t
+        foreach ($p in $sc.p) { if ($p[0] -match '^[a-z]+$' -and $p[0] -notin $drawn) { throw "pasaka $($s.id), scena ${n}: nėra piešinio '$($p[0])'" } }
+        $to = @(); if ($sc.next) { $to += $sc.next }
+        for ($i = 0; $i -lt @($sc.ch).Count; $i++) { if ($sc.ch) { $phr["sc:$($s.id):${n}:$i"] = "$($sc.ch[$i][1])."; $to += $sc.ch[$i][2] } }
+        if (-not $to -and -not $sc.end) { throw "pasaka $($s.id), scena ${n}: nėra tęsinio" }
+        foreach ($t in $to) { if ($t -notin $names) { throw "pasaka $($s.id), scena ${n}: nėra scenos '$t'" }; $reached[$t] = $true }
+    }
+    foreach ($n in $names) { if (-not $reached[$n]) { throw "pasaka $($s.id): į sceną '$n' niekas neveda" } }
+    for ($i = 0; $i -lt $s.quiz.Count; $i++) {
+        $phr["sq:$($s.id):$i"] = $s.quiz[$i].q
+        if ($s.quiz[$i].if -and $s.quiz[$i].if -notin $names) { throw "pasaka $($s.id), klausimas ${i}: nėra scenos '$($s.quiz[$i].if)'" }
+        foreach ($a in $s.quiz[$i].a) { $phr["qa:$($a[1])"] = "$($a[1])." }
     }
 }
 

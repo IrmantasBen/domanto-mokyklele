@@ -64,6 +64,17 @@
       }
       return true;
     }
+    const db = $('.dots-board:not(.ready)');
+    if (db) {
+      const q = db.getBoundingClientRect(), c = $$('.cdot', db), hit = i => ev(db, 'pointerdown', q.left + parseFloat(c[i].style.left) / 100 * q.width, q.top + parseFloat(c[i].style.top) / 100 * q.height);
+      if (!tried.has(db)) { tried.add(db); hit(3); if (+db.dataset.next) throw new Error('priimtas taškelis ne iš eilės'); }
+      // pirmą pusę – spaudžiant, likusią – vedant pirštu
+      const half = c.length >> 1;
+      for (let i = +db.dataset.next; i < half; i++) hit(i);
+      for (let i = half; i < c.length; i++) ev(db, 'pointermove', q.left + parseFloat(c[i].style.left) / 100 * q.width, q.top + parseFloat(c[i].style.top) / 100 * q.height);
+      if (!db.classList.contains('ready')) throw new Error('taškeliai nesusijungė: ' + db.dataset.next);
+      return true;
+    }
     const it = $('.sort-item');
     if (it) {
       if ($('.pic', it)) { const right = $(`.sbox[data-cat="${it.dataset.cat}"]`), wrong = $$('.sbox').find(b => b !== right); if (!tried.has(it)) { tried.add(it); press(wrong); } press(right); }
@@ -158,6 +169,209 @@
     return { total, seen: seen.size, bad };
   };
 
+  // ---- 1.5.0 langai (pasakos, nuotykis, dviese, judėjimas, piešimas, laikas). Kiekvienas grąžina { ..., bad: [klaidos] } ----
+  const until = async (fn, ms = 20000) => { const t = performance.now(); while (performance.now() - t < ms) { const v = fn(); if (v) return v; await sl(15); } return null; };
+  const world = id => { __dm.hub(); press($(`.world-tile[data-world="${id}"]`)); };
+  const fast = async fn => {
+    window.setTimeout = (f, ms, ...a) => realTimeout(f, (ms || 0) / SPEED, ...a);
+    const st = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) { this.playbackRate.value = SPEED; return st.apply(this, a); };
+    try { return await fn(); } finally { window.setTimeout = realTimeout; AudioBufferSourceNode.prototype.start = st; }
+  };
+  const errorsOf = async (bad, fn) => {
+    const onErr = e => bad.push('JS: ' + (e.message || e.reason?.message || e.reason)), warn = console.warn;
+    addEventListener('error', onErr); addEventListener('unhandledrejection', onErr); console.warn = (...a) => bad.push('warn: ' + a.join(' '));
+    try { await fast(fn); } catch (e) { bad.push('KLAIDA: ' + e.message); }
+    finally { console.warn = warn; removeEventListener('error', onErr); removeEventListener('unhandledrejection', onErr); }
+  };
+
+  // Pasakos: pereina visus kelius iki kiekvienos pabaigos ir atsako į klausimus
+  window.__storytest = async ids => {
+    const bad = [], list = await (await fetch('data/stories.json')).json(); await __dm.extra;
+    let paths = 0; const ends = {};
+    await errorsOf(bad, async () => {
+      for (const [k, s] of list.entries()) {
+        if (ids && !ids.includes(s.id)) continue;
+        const all = [], walk = (n, p) => { const c = s.scenes[n]; if (c.end) return all.push([...p, n]); (c.ch ? c.ch.map(x => x[2]) : [c.next]).forEach(t => walk(t, [...p, n])); };
+        walk('start', []);
+        __dm.store.getState().stories[s.id] = [];
+        for (const path of all) {
+          paths++;
+          world('stories'); const tile = await until(() => $$('.story-tile')[k]); press(tile); await sl(30);
+          for (let i = 0; i < path.length; i++) {
+            const c = s.scenes[path[i]];
+            if ($('.story-text').textContent !== c.t) bad.push(`${s.id}:${path[i]} kitas tekstas`);
+            if ($$('.sp').length !== c.p.length) bad.push(`${s.id}:${path[i]} paveikslėliai`);
+            const say = [`st:${s.id}:${path[i]}`, ...(c.ch || []).map((_, j) => `sc:${s.id}:${path[i]}:${j}`)]; say.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+            const tx = $('.story-text'); if (tx.scrollHeight > tx.clientHeight + 2) bad.push(`${s.id}:${path[i]} netelpa tekstas`);
+            if (path[i + 1]) { press($(`.story-acts [data-to="${path[i + 1]}"]`)); await sl(25); }
+          }
+          press($('.story-acts .next')); await until(() => $('.quiz-q'));
+          const need = s.quiz.filter(q => !q.if || path.includes(q.if)).length;
+          if ($$('.dots i').length !== need) bad.push(`${s.id}: klausimų ${$$('.dots i').length}, turi būti ${need}`);
+          await until(() => { const b = $('.choices:not(.solved) .choice[data-ok="1"]'); if (b) press(b); return $('.overlay.reward .next'); });
+          press($('.overlay.reward .next')); if (!await until(() => $('.story-grid'))) bad.push(s.id + ': negrįžo į pasakų sąrašą');
+          await sl(40);
+        }
+        ends[s.id] = __dm.store.getState().stories[s.id].length;
+        if (ends[s.id] !== Object.values(s.scenes).filter(x => x.end).length) bad.push(s.id + ': ne visos pabaigos');
+      }
+    });
+    return { paths, ends, bad };
+  };
+
+  // Žaidimas dviese: visi žaidimai visuose lygiuose, laimi abu pakaitomis
+  window.__dueltest = async (levels = [1, 2, 3, 4, 5]) => {
+    const bad = []; let games = 0; await __dm.extra;
+    const { ASK } = await import('/js/duel.js');
+    for (const t of Object.keys(ASK)) for (const l of [1, 2, 3, 4, 5]) for (let i = 0; i < 150; i++) {
+      const q = ASK[t](l), key = q.opts.map(([n]) => n.textContent + n.className + n.innerHTML);
+      if (q.opts.filter(o => o[1]).length !== 1 || new Set(key).size !== key.length || q.opts.length < 3) bad.push(`${t} ${l}: blogi atsakymai ${key.map(x => x.slice(0, 12))}`);
+    }
+    await errorsOf(bad, async () => {
+      for (const l of levels) for (const id of ['numbers', 'letters', 'pics', 'pairs', 'coop']) {
+        world('duel'); $$('.duel-player').forEach(p => press($$('.duel-lv', p)[l - 1])); await sl(25);
+        press($(`.duel-game[data-id="${id}"]`)); games++;
+        const win = (l + games) % 2; let froze = false;
+        const ok = await until(() => {
+          if ($('.overlay.duel-end')) return true;
+          if (id === 'pairs') { const c = $('.mcard:not(.open)'); if (c && !$$('.mcard.open:not(.matched)').length) { press(c); const m = $$('.mcard:not(.open)').find(x => x.dataset.face === c.dataset.face); if (m) press(m); } }
+          else if (id === 'coop') {
+            const [a, b] = $$('.side .dq-opts'), sum = +$('.duel-target')?.dataset.sum; if (!b || $('.dq-opt.right')) return false;
+            for (const x of $$('.dq-opt', a)) for (const y of $$('.dq-opt', b)) if (+x.dataset.n + +y.dataset.n === sum && !$('.dq-opt.right') && !$('.dq-opt.sel')) { press(x); press(y); }
+          } else {
+            if (!froze && $('.side .dq-opt')) { froze = true; const s = $$('.side')[1 - win]; press($('.dq-opt[data-ok="0"]', s)); if (!$('.side-body.frozen')) bad.push('neužšaldyta suklydus'); }
+            const b = $$('.side')[win] && $('.dq-opt[data-ok="1"]:not(.right)', $$('.side')[win]); if (b) press(b);
+          }
+          return false;
+        }, 25000);
+        if (!ok) { bad.push(`${id} ${l}: nesibaigė`); continue; }
+        if (['numbers', 'letters', 'pics'].includes(id) && [...$$('.duel-result > div')].findIndex(d => d.classList.contains('won')) !== win) bad.push(`${id} ${l}: ne tas laimėtojas`);
+        press($('.overlay.duel-end .next')); await sl(60); if (!$('.duel-games')) bad.push('negrįžo į žaidėjų langą');
+      }
+    });
+    return { games, bad };
+  };
+
+  // Vienas žaidimo raundas nuotykyje (tie patys sprendėjai kaip __autotest)
+  async function solveRound(mod, end) {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 45000) { if (end()) return true; await step(mod, []); await sl(40); }
+    return false;
+  }
+  // Nuotykiai: count dienų iš eilės; kiekvieną dieną pereinamos visos stotelės ir atidaroma skrynia
+  window.__adventuretest = async (count = 6) => {
+    const bad = [], st = __dm.store.getState(), mod = await import('/js/games/trace-data.js'), themes = [], games = []; await __dm.extra;
+    st.treasures = [];
+    await errorsOf(bad, async () => {
+      for (let d = 0; d < count; d++) {
+        const old = (st.adventure?.stops || []).map(s => s.g); if (st.adventure) st.adventure.day = '';
+        __dm.hub(); press($('.adv-btn')); await sl(60);
+        const a = st.adventure; themes.push(a.theme);
+        if (a.stops.length !== 5 || a.stops[2].g !== 'move' || new Set(a.stops.map(s => s.g)).size !== 5) bad.push('blogos stotelės ' + JSON.stringify(a.stops));
+        if (a.stops.some(s => s.g !== 'move' && old.includes(s.g))) bad.push('kartojasi vakarykštis žaidimas');
+        press($$('.adv-stop')[1]); press($('.adv-chest')); await sl(20); if (!$('.adv-map') || $('.overlay.treasure')) bad.push('galima praleisti stotelę');
+        for (let i = 0; i < 5; i++) {
+          games.push(a.stops[i].g + a.stops[i].l); const before = JSON.stringify([st.unlocked, st.stickers.length]);
+          press($$('.adv-stop')[i]); await sl(40);
+          if (a.stops[i].g === 'move') { if (!await until(() => { if ($('.move-ok')) press($('.move-ok')); return $('.adv-map'); }, 30000)) bad.push('nesibaigė judėjimas'); }
+          else {
+            if (!await solveRound(mod, () => $('.overlay.reward .next'))) { bad.push('nesibaigė ' + a.stops[i].g); break; }
+            press($('.overlay.reward .next')); await until(() => $('.adv-map'));
+          }
+          if (a.done !== i + 1) bad.push('neįskaityta stotelė ' + i);
+          if (before !== JSON.stringify([st.unlocked, st.stickers.length])) bad.push('nuotykis pakeitė lygius ar lipdukus');
+          await sl(60);
+        }
+        press($('.adv-chest')); if (!await until(() => $('.overlay.treasure .next'))) bad.push('skrynia neatsidarė');
+        press($('.overlay.treasure .next')); await sl(60);
+        if (!a.chest || st.treasures.length !== d + 1) bad.push('lobis neįdėtas');
+        if (!$('.adv-chest.open')) bad.push('skrynia nelieka atidaryta');
+      }
+    });
+    return { themes, games, bad };
+  };
+
+  // Judėjimas: visi pratimai
+  window.__movetest = async () => {
+    const bad = [], { playMoves, MOVE_IDS } = await import('/js/move.js'); await __dm.extra;
+    MOVE_IDS.concat('end').filter(x => !__dm.audio.hasVoice('mv:' + x)).forEach(x => bad.push('nėra balso mv:' + x));
+    await errorsOf(bad, async () => {
+      for (const id of MOVE_IDS) {
+        let done = null; playMoves(__dm.app, { only: [id] }).then(r => (done = r));
+        if (await until(() => { const b = $('.move-ok.ready'); if (b) press(b); return done !== null; }, 30000) === null || !done) bad.push(id + ' nesibaigė');
+      }
+      world('move'); for (let i = 0; i < 5; i++) { await sl(60); press($('.move-ok')); await sl(300); }
+      if (!await until(() => { if ($('.move-ok')) press($('.move-ok')); return $('.overlay.reward .next'); })) bad.push('pertraukėlė nesibaigė');
+      press($('.overlay.reward .next')); await sl(50); if (!$('.world-grid')) bad.push('negrįžo į pradžią');
+    });
+    return { moves: MOVE_IDS.length, bad };
+  };
+
+  // Laikas: skaičiavimas, įspėjimai, užraktas, atrakinimas, kita diena
+  window.__timetest = async () => {
+    const bad = [], S = __dm.store, st = S.getState(), ok = (c, t) => { if (!c) bad.push(t); }, real = Date;
+    let shift = 0; window.Date = class extends real { constructor(...a) { if (a.length) super(...a); else super(real.now() + shift); } static now() { return real.now() + shift; } };
+    const run = async sec => { for (let i = 0; i < sec; i++) { shift += 1000; if (i % 60 === 0) dispatchEvent(new PointerEvent('pointerdown')); __dm.tick(); } await sl(20); };
+    const gate = async good => {
+      const [a, b] = $('.gate-q').textContent.match(/\d+/g).map(Number), key = t => $$('.gate .key').find(k => k.textContent === t);
+      for (const c of String(good ? a * b : a * b + 1)) press(key(c)); press(key('✔')); await sl(320);
+    };
+    const hold = async () => { press($('.rest-lock .lock')); await sl(2150); };
+    const saved = JSON.stringify([st.play, st.days, st.settings]);
+    try {
+      st.play = { day: S.today(), sec: 0, used: 0, grant: null, free: false, locked: false, sinceBreak: 0 };
+      S.setLimit({ limitOn: false }); __dm.hub(); await sl(20); ok($('.time-pill').hidden, 'laikas rodomas be ribos');
+      await run(600); ok(Math.round(S.playedToday()) === 600, 'be ribos neskaičiuoja: ' + S.playedToday()); ok($('.world-grid'), 'užsirakino be ribos');
+      S.setLimit({ limitOn: true, limitN: 20, limitUnit: 'min', relock: 'parent' }); __dm.hub(); await sl(20);
+      ok(/20/.test($('.time-pill').textContent), 'neteisingas likęs laikas ' + $('.time-pill').textContent);
+      await run(890); ok(!$('.toast'), 'per anksti įspėjo'); await run(20); ok(/5 min/.test($('.toast')?.textContent), 'neįspėjo likus 5 min.'); $$('.toast').forEach(t => t.remove());
+      await run(240); ok(/1 min/.test($('.toast')?.textContent), 'neįspėjo likus 1 min.'); await run(55); ok(S.isLocked() && $('.rest'), 'meniu neužsirakino');
+      __dm.hub(); ok($('.rest'), 'aplenkta per meniu'); __dm.open('count'); await sl(30); ok($('.rest') && !$('.stage'), 'aplenkta per žaidimą'); __dm.levels('count'); __dm.world('numbers'); await __dm.jokes(0); await sl(30); ok($('.rest'), 'aplenkta kitaip');
+      history.back(); await sl(150); ok($('.rest'), 'aplenkta mygtuku „atgal“');
+      await hold(); await gate(false); ok($('.rest') && !$('.unlock'), 'atrakino blogas atsakymas');
+      await hold(); await gate(true); ok($('.unlock'), 'nėra klausimo, kiek leisti'); press($$('.unlock .key')[0]); await sl(300);
+      ok(!S.isLocked() && $('.world-grid') && Math.round(S.remaining()) === 600, 'neatrakino 10 min.');
+      __dm.open('count'); await sl(60); await run(601); ok($('.stage') && !S.isLocked(), 'neleido pabaigti užduoties'); await run(62); await sl(60); ok($('.rest') && S.isLocked(), 'žaidimas neužsirakino po minutės');
+      shift += 86400000; S.playedToday(); ok(S.isLocked() && S.playedToday() === 0, 'kitą dieną atsirakino pats'); await hold(); await gate(true); press($$('.unlock .key').find(k => /iš naujo/.test(k.textContent))); await sl(300);
+      ok(Math.round(S.remaining()) === 1200, 'visas laikas: ' + S.remaining());
+      st.settings.relock = 'day'; S.lock(); shift += 86400000; ok(!S.isLocked() && S.remaining() === 1200, 'naują dieną neatsirakino, nors leista');
+      S.lock(); S.unlock('free'); ok(S.remaining() === Infinity, 'ne be ribos'); shift += 86400000; ok(S.remaining() === 1200, 'be ribos liko ir kitą dieną');
+      S.setLimit({ limitUnit: 'h', limitN: 1.5 }); ok(S.remaining() === 5400, 'valandos'); const u = S.playedToday();
+      __dm.audio.stop(); shift += 200000; for (let i = 0; i < 30; i++) { shift += 1000; __dm.tick(); } ok(S.playedToday() === u, 'skaičiuoja, kai niekas neliečia');
+      S.setLimit({ limitOn: false }); st.settings.breakEvery = 10; st.play.sinceBreak = 0; __dm.hub(); await run(605); __dm.hub(); await sl(650); ok($('.overlay.break'), 'nepasiūlė pertraukėlės'); press($('.break .no')); await sl(300); ok(!S.breakDue(), 'siūlo iš karto vėl');
+      const keep = JSON.parse(localStorage.getItem('domanto-mokyklele-v1')); ok(keep.play && keep.days[S.today()] >= 600, 'neišsaugota dienos statistika');
+    } catch (e) { bad.push('KLAIDA: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
+    finally { window.Date = real; [st.play, st.days, st.settings] = JSON.parse(saved); S.save(); __dm.hub(); }
+    return { bad };
+  };
+
+  // Piešimas: brūkšniai, antspaudas, atšaukimas, išsaugojimas, spalvinimas, galerija ir trynimas
+  window.__drawtest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, had = new Set(await S.mediaKeys());
+    await errorsOf(bad, async () => {
+      const menu = i => { world('draw'); press($$('.draw-menu .game-tile')[i]); };
+      await S.mediaDel('draft:free'); menu(0); await sl(150);
+      const cv = $('.draw-canvas'), x = cv.getContext('2d'), q = cv.getBoundingClientRect(), at = (a, b) => [q.left + a * q.width, q.top + b * q.height], dark = () => { const d = x.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 40) if (d[i] + d[i + 1] + d[i + 2] < 700) n++; return n; };
+      ok(dark() === 0, 'lapas netuščias'); ev(cv, 'pointerdown', ...at(.2, .2)); for (let i = 0; i < 20; i++) ev(cv, 'pointermove', ...at(.2 + i / 40, .2 + i / 60)); ev(cv, 'pointerup');
+      const one = dark(); ok(one > 200, 'nepiešia ' + one); press($$('.stamps .stamp')[0]); press($('.stamp-btn')); await sl(30); ev(cv, 'pointerdown', ...at(.7, .7)); ok(dark() > one, 'antspaudas nepasidėjo');
+      press($('.tool.undo')); await sl(30); ok(Math.abs(dark() - one) < one * 0.03, 'atšaukimas ' + dark() + ' ' + one); press($('.tool.save')); await sl(400); press($('.btn.home')); await sl(300);
+      menu(0); await sl(20); let back = false; for (let i = 0; i < 60 && !back; i++) { await sl(100); const c = $('.draw-canvas'); back = c.getContext('2d').getImageData(320, 200, 1, 1).data[1] < 200; } ok(back, 'grįžus nebėra nebaigto piešinio'); press($('.btn.home')); await sl(60);
+      const { PAGE_IDS } = await import('/js/draw.js');
+      for (let i = 0; i < PAGE_IDS.length; i++) {
+        menu(1); const t = await until(() => $$('.page-tile').length === PAGE_IDS.length && $$('.page-tile')[i]); t.click(); await sl(30);
+        const r = $$('.color-page .r'); ok(r.length >= 5, PAGE_IDS[i] + ' per mažai sričių ' + r.length); press($$('.swatch')[2]); r.forEach(press);
+        ok(r.every(n => n.getAttribute(n.classList.contains('rs') ? 'stroke' : 'fill') === $$('.swatch')[2].dataset.c), PAGE_IDS[i] + ' nenuspalvinta');
+        if (i % 8 === 0) { press($('.tool.save')); await sl(500); }
+        press($('.btn.home')); await sl(40); if (i === 0) ok(((await S.mediaGet('color:' + PAGE_IDS[0])) || []).filter(Boolean).length > 5, 'spalvinimas neišsaugotas');
+      }
+      menu(3); const n = (await S.mediaKeys()).filter(k => /^draw:/.test(k)).length; ok(await until(() => $$('.gallery .page-tile').length === n, 5000), `galerijoje ${$$('.gallery .page-tile').length} iš ${n}`);
+      $('.gallery .page-tile').click(); await sl(60); press($('.viewer .del')); await sl(60); ok($('.viewer .del.sure'), 'trina neperklausęs'); press($('.viewer .del')); await until(() => $$('.gallery .page-tile').length === n - 1, 5000); ok($$('.gallery .page-tile').length === n - 1, 'neištrinta');
+    });
+    for (const k of await S.mediaKeys()) if (/^(draw|draft|color):/.test(k) && !had.has(k)) await S.mediaDel(k);
+    return { bad };
+  };
+
   window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3, 4, 5]) => {
     const src = [...document.scripts].find(s => /autotest/.test(s.src)).src;
     document.querySelectorAll('.at-frame').forEach(f => f.remove());
@@ -177,6 +391,31 @@
     window.__par = () => { const all = frames.flatMap(w => w.__results || []); return { finished: frames.every(w => w.__finished), n: all.length, bad: all.filter(r => !r.ok || r.notes.length) }; };
   };
 
+  // Vienas sprendėjo žingsnis: atlieka tai, ko šiuo metu prašo ekranas
+  async function step(mod, notes) {
+    if (/undefined|NaN|null/.test($('.stage')?.textContent || '')) notes.push('undefined ekrane');
+    const box = $('.choices:not(.solved)'), canvas = $('.trace-canvas'), puz = $('.puzzle');
+    try {
+      if (box) {
+        const all = $$('.choice', box), good = all.filter(c => c.dataset.ok === '1');
+        if (good.length !== 1) notes.push('teisingų: ' + good.length);
+        if (all.some(c => !c.textContent.trim() && !c.querySelector('svg,img'))) notes.push('tuščias pasirinkimas');
+        $$('.count-item').forEach(press);
+        if (!tried.has(box) && $$('.dots i.on').length === 0) { const bad = all.find(c => c.dataset.ok === '0'); press(bad); if (!bad.classList.contains('off')) notes.push('bloga neišjungta'); }
+        tried.add(box);
+        if (good[0]) press(good[0]);
+      } else if (await playSpecial()) { /* atlikta */
+      } else if ($('.balloon:not(.gone)')) {
+        const bs = $$('.balloon:not(.gone)').sort((a, b) => +a.textContent.trim() - +b.textContent.trim());
+        press(bs[0]); if (!bs[0].classList.contains('gone')) press(bs[bs.length - 1]);
+      } else if ($('.abc-card') && $('.abc-tile:not(.seen)') && $$('.abc-tile.seen').length < 8) press($$('.abc-tile:not(.seen)')[Math.floor(Math.random() * 20)]);
+      else if (canvas && !tried.has(canvas) && $('.chip.cur')) { tried.add(canvas); await traceLetter(canvas, $('.chip.cur').dataset.ch || $('.chip.cur').textContent, mod); }
+      else if (puz) await puzzleStep(puz);
+      else if ($('.tile:not(.used)')) { for (const t of $$('.tile:not(.used)')) { const n = $$('.slot.filled').length; press(t); if ($$('.slot.filled').length > n) break; } }
+      else if ($('.mcard:not(.open)')) { const c = $('.mcard:not(.open)'), m = $$('.mcard:not(.open)').find(x => x !== c && x.dataset.face === c.dataset.face); press(c); await sl(10); if (m) press(m); }
+    } catch (e) { notes.push('testas: ' + e.message); }
+  }
+
   window.__autotest = async (ids = Object.keys(__dm.GAMES), levels = [1, 2, 3, 4, 5]) => {
     const mod = await import('/js/games/trace-data.js');
     const results = (window.__results = []); window.__finished = false;
@@ -195,27 +434,7 @@
         const t0 = performance.now();
         while (performance.now() - t0 < 45000) {
           if ($('.overlay.reward')) { r.ok = true; break; }
-          if (/undefined|NaN|null/.test($('.stage')?.textContent || '')) r.notes.push('undefined ekrane');
-          const box = $('.choices:not(.solved)'), canvas = $('.trace-canvas'), puz = $('.puzzle');
-          try {
-            if (box) {
-              const all = $$('.choice', box), good = all.filter(c => c.dataset.ok === '1');
-              if (good.length !== 1) r.notes.push('teisingų: ' + good.length);
-              if (all.some(c => !c.textContent.trim() && !c.querySelector('svg,img'))) r.notes.push('tuščias pasirinkimas');
-              $$('.count-item').forEach(press);
-              if (!tried.has(box) && $$('.dots i.on').length === 0) { const bad = all.find(c => c.dataset.ok === '0'); press(bad); if (!bad.classList.contains('off')) r.notes.push('bloga neišjungta'); }
-              tried.add(box);
-              if (good[0]) press(good[0]);
-            } else if (await playSpecial()) { /* atlikta */
-            } else if ($('.balloon:not(.gone)')) {
-              const bs = $$('.balloon:not(.gone)').sort((a, b) => +a.textContent.trim() - +b.textContent.trim());
-              press(bs[0]); if (!bs[0].classList.contains('gone')) press(bs[bs.length - 1]);
-            } else if ($('.abc-card') && $('.abc-tile:not(.seen)') && $$('.abc-tile.seen').length < 8) press($$('.abc-tile:not(.seen)')[Math.floor(Math.random() * 20)]);
-            else if (canvas && !tried.has(canvas) && $('.chip.cur')) { tried.add(canvas); await traceLetter(canvas, $('.chip.cur').dataset.ch || $('.chip.cur').textContent, mod); }
-            else if (puz) await puzzleStep(puz);
-            else if ($('.tile:not(.used)')) { for (const t of $$('.tile:not(.used)')) { const n = $$('.slot.filled').length; press(t); if ($$('.slot.filled').length > n) break; } }
-            else if ($('.mcard:not(.open)')) { const c = $('.mcard:not(.open)'), m = $$('.mcard:not(.open)').find(x => x !== c && x.dataset.face === c.dataset.face); press(c); await sl(10); if (m) press(m); }
-          } catch (e) { r.notes.push('testas: ' + e.message); }
+          await step(mod, r.notes);
           await sl(40);
         }
         r.dots = $$('.dots i.on').length; r.ms = Math.round(performance.now() - t0);

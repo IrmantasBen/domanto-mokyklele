@@ -19,8 +19,13 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🔮 Mįslės | 40 mįslių, po 8 kiekviename lygyje |
 | 🏆 Viktorina | 14 temų: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas, Dinozaurai, Pasakos, Sportas, Maistas, Profesijos, Muzika ir menas (po 30 klausimų) |
 | 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
+| 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo |
+| 🎨 Piešimas | Laisvas piešimas, spalvinimas (23 paveikslėliai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija |
+| 🤝 Žaidimas dviese | Padalytas ekranas: Skaičiai, Raidės, Paveikslėliai, Poros ir „Kartu“ (pilies statymas); kiekvienas žaidėjas turi savo lygį |
+| 🤸 Judėjimas | Pertraukėlė iš 5 pratimų, vedlys rodo ir skaičiuoja |
 
-- Vedlys yra gilė **Giliukas**. Visas užduotis jis pasako balsu, todėl vaikui skaityti nereikia.
+- **Dienos nuotykis** – kasdien naujas kelias iš 4 trumpų žaidimų ir judėjimo stotelės, o gale – lobių skrynia (16 lobių albume). Dažniau parenkami žaidimai, kurie sekasi sunkiau arba mažai žaisti.
+- Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis arba kačiukas Murklys. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
 - Meniu languose tyliai groja linksma muzika (sukurta šiam žaidimui). Žaidimų metu ji nutyla.
 - Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką į albumą (iš viso 40 lipdukų).
@@ -31,10 +36,11 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 
 Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame kampe ir išspręskite daugybos užduotį.
 
+- **Laikas.** Kiek žaista šiandien ir per savaitę, žaidimo riba (minutėmis arba valandomis), „Užrakinti dabar“, judėjimo pertraukėlės priminimas. Pasibaigus laikui žaidimas užsirakina; atrakina tėvai: 2 s palaikyti spyną, daugybos klausimas ir pasirinkti, kiek dar leisti žaisti.
 - **Nuotraukos.** Piešti šeimos personažai pakeičiami tikromis nuotraukomis. Nuotraukos saugomos tik planšetėje.
 - **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis.
 - **Pažanga.** Žvaigždutės, raundai ir atrakinti lygiai. Lygius galima atrakinti rankiniu būdu (po vieną arba visus).
-- **Nustatymai.** Dienos žaidimo laiko riba, fono muzika, užrašai prie balso, pažangos ištrynimas.
+- **Nustatymai.** Fono muzika, užrašai prie balso, pažangos ištrynimas.
 
 ## Įdiegimas planšetėje
 
@@ -43,18 +49,19 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 3. Pagrindiniame ekrane atsiras **Mokyklėlė** ikona su gile.
 4. Pirmą kartą atidarykite su internetu. Vėliau žaidimas veikia ir be jo.
 
-Patarimas: Android nustatymuose įjunkite **Ekrano prisegimą** (Settings → Security → App pinning). Tada vaikas neišeis iš žaidimo.
+**Kad užsirakintų visa planšetė.** Interneto programėlė gali užrakinti tik save, bet ne kitas programas. Android nustatymuose įjunkite **ekrano (programų) prisegimą** su PIN kodu (Settings → Security → App pinning) ir prisekite žaidimą: vaikas iš jo neišeis, o pasibaigus laikui matys tik poilsio ekraną. Kitas būdas – dienos riba programėlėje „Google Family Link“.
 
 ## Kūrėjui
 
 ```
 app\            – visa programėlė (tai, kas publikuojama)
   js\games\     – žaidimų moduliai
+  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\
   tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB)
-  autotest.js   – automatinis žaidėjas: sužaidžia visus žaidimus visuose lygiuose
+  autotest.js   – automatinis žaidėjas: sužaidžia visus žaidimus visuose lygiuose, pereina visas pasakas, nuotykį, laiko užraktą ir kt.
   parking-gen.js – galvosūkių „Išlaisvink mašiną“ generatorius
   make-icons.ps1 – ikonos
   serve.ps1     – vietinis serveris http://localhost:8765/
@@ -69,9 +76,9 @@ cd tools
 .\tts.ps1 -Build                  # sugeneruoja tik naujas/pakeistas frazes
 ```
 
-**Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt` ir `tools/quiz-2.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
+**Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt` ir `tools/quiz-2.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`, pasakos – `app/data/stories.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
 
-Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`.
+Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`.
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 
