@@ -506,5 +506,14 @@
   "g:qz_sportas": "Viktorina apie sportą",
   "g:qz_maistas": "Viktorina apie maistą",
   "g:qz_profesijos": "Viktorina apie profesijas",
-  "g:qz_muzika": "Viktorina apie muziką ir meną"
+  "g:qz_muzika": "Viktorina apie muziką ir meną",
+  "wd:studio": "Muzikos studija",
+  "wd:science": "Mažasis tyrinėtojas",
+  "wd:family": "Šeimos klausimai",
+  "g:song": "Dainelės",
+  "g:rhythm": "Pakartok ritmą",
+  "g:float": "Skęsta ar plaukia?",
+  "g:paint": "Dažų laboratorija",
+  "g:plant": "Kaip auga augalas",
+  "g:season": "Metų laikai ir oras"
 }

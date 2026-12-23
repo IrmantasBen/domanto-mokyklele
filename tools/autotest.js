@@ -11,6 +11,7 @@
   const ev = (n, type, x = 0, y = 0) => n.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, clientX: x, clientY: y }));
   const press = n => ev(n, 'pointerdown');
   const tried = new WeakSet();
+  let guesses = 0;
 
   async function traceLetter(canvas, ch, mod) {
     const VB = { x: -8, y: -34, w: 116, h: 162 };
@@ -134,6 +135,21 @@
       if (!tried.has(df)) { tried.add(df); press($('.df-help')); if (!$('.df-hint')) throw new Error('nėra užuominos'); const n = df._left.size; at(boxes[0], 299, 219); if (df._left.size !== n) throw new Error('prašovus pažymėta'); }
       let k = 0; for (const d of [...df._left]) { at(boxes[k++ % 2], d.x + 3, d.y - 3); if (df._left.has(d)) throw new Error('nepažymėta ' + d.k); }
       return true;
+    }
+    const song = $('.song-wrap');
+    if (song) {
+      if (song.dataset.next) {
+        if (!tried.has(song)) { tried.add(song); const k = $(`.pkey:not([data-n="${song.dataset.next}"])`, song), n = song.dataset.next; press(k); ev(k, 'pointerup'); if (song.dataset.next !== n || $('.song-line .ok')) throw new Error('priimtas netinkamas klavišas'); }
+        const k = $(`.pkey[data-n="${song.dataset.next}"]`, song); if (!k) throw new Error('nėra klavišo ' + song.dataset.next); press(k); ev(k, 'pointerup');
+      }
+      return true;
+    }
+    const rhy = $('.rhy.turn');
+    if (rhy) {
+      const pat = JSON.parse(rhy.dataset.pat), dr = $$('.rdrum', rhy), over = async () => { for (let i = 0; i < 100 && rhy.classList.contains('turn'); i++) await sl(10); };
+      if (!tried.has(rhy)) { tried.add(rhy); press(dr[pat[0][0]]); await over(); if ($('.rhy-dots .ok', rhy)) throw new Error('per trumpas ritmas priimtas'); return true; }
+      for (const [k, g] of pat) { press(dr[k]); await sl(g === 1 ? 25 : 140); }
+      await over(); return true;
     }
     const mz = $('.maze');
     if (mz) {
@@ -393,6 +409,118 @@
     return { bad };
   };
 
+  // ---- 1.7.0: namelis, muzikos studija, šeimos klausimai, išmanus kartojimas ir ataskaita ----
+  const near = async (fn, ms = 6000) => !!(await until(fn, ms));
+  window.__hometest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.home, st.spent, st.stars]); await __dm.extra;
+    const { CATALOG, HOME_PHRASES } = await import('/js/home.js'); HOME_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+    const items = Object.values(CATALOG), card = id => $(`.shop-card[data-id="${id}"]`), tab = c => press($(`.shop-tab[data-cat="${c}"]`));
+    const tapOn = n => { const q = n.getBoundingClientRect(); ev(n, 'pointerdown', q.left + 5, q.top + 5); ev(n, 'pointerup', q.left + 5, q.top + 5); };
+    const buy = async it => {
+      const p0 = S.purse(); tab(it.cat); press(card(it.id));
+      const o = $('.overlay.pay:not(.x)'); if (!o) return ok(false, it.id + ': nėra mokėjimo');
+      // mygtukai 250 ms saugosi dvigubo palietimo, todėl tarp paspaudimų būtina pauzė
+      const hit = async n => { press(n); await sl(26); }, sum = () => Number($('.pay-sum', o).textContent), add = v => hit($(`.coin-add[data-v="${v}"]`, o));
+      const yes = $('.next', o); await hit(yes); ok(S.purse() === p0, it.id + ': parduota nesumokėjus');
+      for (let i = 0; i < 60 && sum() <= it.price; i++) { const r = it.price - sum(); await add([10, 5, 1].find(v => v <= Math.max(1, r) && $(`.coin-add[data-v="${v}"]`, o))); }
+      await hit(yes); ok(S.purse() === p0, it.id + ': paimta per daug'); await hit($$('.coin-in', o).at(-1));
+      ok(sum() === it.price, `${it.id}: suma ${sum()} iš ${it.price}`); $$('.coin-in', o).forEach(press); ok(sum() === 0, 'žvaigždutės negrąžinamos');
+      for (let i = 0; i < 60 && sum() < it.price; i++) { const r = it.price - sum(); await add([10, 5, 1].find(v => v <= r && $(`.coin-add[data-v="${v}"]`, o))); }
+      o.classList.add('x'); press(yes); ok(S.purse() === p0 - it.price, `${it.id}: nurašyta ${p0 - S.purse()}`); await sl(40);
+    };
+    try {
+      await errorsOf(bad, async () => {
+        st.home = null; st.spent = 0; st.stars = { test: 4 }; __dm.hub();
+        ok($('.pill.stars b').textContent === '4', 'pradžioje ne tiek žvaigždučių'); press($('.pill.stars')); await sl(30); ok($('.room'), 'žvaigždutės neatidaro namelio');
+        ok($$('.ri').length === 1, 'pradžioje turi būti tik kilimėlis'); press(card('sofa')); ok(!$('.overlay.pay') && st.home.goal === 'sofa' && /4 \/ 15/.test($('.dream').textContent), 'svajonė neįsiminta');
+        press($('.btn.home')); await sl(30); ok($('.house-btn .dream') && /4 \/ 15/.test($('.house-btn').textContent), 'svajonė nerodoma pradžioje');
+        st.stars.test = 900; __dm.hub(); ok($('.house-btn .dream.ready'), 'nerodo, kad svajonei užtenka'); press($('.house-btn')); await sl(30); ok($('.shop-tab.on').dataset.cat === 'furniture', 'neatidarė svajonės skyriaus');
+        for (const it of items.filter(x => !st.home.own.includes(x.id) && x.cat !== 'food')) await buy(it);
+        ok(!st.home.goal, 'svajonė neišsivalė'); ok(items.filter(x => x.cat !== 'food').every(x => st.home.own.includes(x.id)), 'ne visi daiktai nupirkti');
+        ok($$('.ri').length === Object.keys(st.home.at).length && $$('.ri').length > 20, 'kambaryje daiktų ' + $$('.ri').length);
+        for (const n of $$('.ri')) { tapOn(n); await sl(15); } if ($('.ri-me').classList.contains('sleepy')) tapOn($('.ri-me'));
+        const sofa = $('.ri[data-id="sofa"]'), q = sofa.getBoundingClientRect(), old = sofa.style.left; ev(sofa, 'pointerdown', q.left + 9, q.top + 9); ev(sofa, 'pointermove', q.left + 109, q.top - 300); ev(sofa, 'pointerup');
+        ok(sofa.style.left !== old && parseFloat(sofa.style.top) >= 66, `sofa ${old} ${sofa.style.left} ${sofa.style.top}`); ok(st.home.at.sofa[0] === Math.round(parseFloat(sofa.style.left) * 10) / 10, 'vieta neįsiminta');
+        const c = $('.ri[data-id="clock"]'), q2 = c.getBoundingClientRect(); ev(c, 'pointerdown', q2.left + 5, q2.top + 5); ev(c, 'pointermove', q2.left + 9, q2.top + 900); ev(c, 'pointerup'); ok(parseFloat(c.style.top) <= 62, 'laikrodis nukrito ant grindų');
+        tab('furniture'); press(card('sofa')); ok(!$('.ri[data-id="sofa"]'), 'sofa nepasidėjo į sandėlį'); press(card('sofa')); ok($('.ri[data-id="sofa"]'), 'sofa negrįžo');
+        tab('hats'); press(card('crown')); if (!st.home.hat) press(card('crown')); ok(st.home.hat === 'crown' && $('.ri-me .hat, .ri-me [data-hat]') || $('.ri-me').innerHTML.length > 100, 'karūna'); const hat = $('.ri-me').innerHTML; press(card('crown')); ok(!st.home.hat && $('.ri-me').innerHTML !== hat, 'kepurė nenusiima');
+        st.home.food = { t: Date.now(), v: 0 }; const f = items.filter(x => x.cat === 'food'); for (let i = 0; i < 6 && st.home.food.v < 5; i++) { await buy(f[i]); await sl(250); }
+        ok(st.home.food.v === 5, 'nepasisotino ' + st.home.food.v); const p = S.purse(); tab('food'); press(card(f[0].id)); ok(!$('.overlay.pay:not(.x)') && S.purse() === p, 'maitina sotų');
+        st.home.food.t = Date.now() - 86400000 * 9; __dm.hub(); __dm.home('food'); await sl(20); ok($$('.hearts .on').length < 5, 'neišalksta');
+        const { MASCOTS } = await import('/js/mascots.js'); st.home.hat = 'wizard'; for (const m of MASCOTS) { st.settings.mascot = m.id; __dm.hub(); ok($('.hub-guide .mascot svg'), m.id + ' su kepure'); }
+      });
+    } finally { [st.home, st.spent, st.stars] = JSON.parse(saved); delete st.settings.mascot; S.save(); __dm.hub(); $$('.overlay').forEach(o => o.remove()); }
+    return { items: items.length, bad };
+  };
+
+  window.__studiotest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), M = __dm.music, saved = JSON.stringify([st.song, st.settings.tune || null, st.settings.music]); await __dm.extra;
+    const A = await import('/js/studio.js'), T = await import('/js/games/tunes.js'); [...A.STUDIO_PHRASES, ...T.TUNE_PHRASES].filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+    __dm.audio.unlockAudio(); st.settings.music = true; M.setEnabled(true); M.setOwn(null); st.song = null; st.settings.tune = 'saule'; M.setTune('saule');
+    const key = async (n, ms = 40) => { const k = $(`.pkey[data-n="${n}"]`); press(k); await sl(ms); ev(k, 'pointerup'); };
+    const act = async a => { press($(`.st-btn[data-act="${a}"]`)); await sl(270); };
+    const onErr = e => bad.push('JS: ' + (e.message || e.reason?.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
+    try {
+      __dm.hub(); press($('.tune-btn')); await sl(40); ok($$('.mas-card').length === M.TUNES.length + 1 && $('.own-new'), 'nėra kvietimo sukurti melodiją'); press($('.own-new')); await sl(40); ok($('.piano-keys'), 'kvietimas neatidarė pianino');
+      __dm.own.studio(); await sl(30); press($$('.game-tile')[0]); await sl(40); ok(!M.playing(), 'studijoje groja fonas');
+      for (const b of $$('.st-sounds .tool')) { press(b); await key('G4'); } press($$('.st-sounds .tool')[0]);
+      await act('keep'); ok(!$('.overlay.band'), 'saugo tuščią'); await act('rec'); await key('C4'); await act('rec'); ok(!$('.st-btn.keep.ready'), 'priėmė per trumpą');
+      await act('rec'); for (const n of ['C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4']) await key(n, 230); await act('rec'); ok($('.st-btn.keep.ready'), 'neįrašė');
+      await act('play'); await sl(500); ok($('.st-roll').children.length > 0, 'neatkuria'); await act('keep'); const o = $('.overlay.band'); ok(o, 'nėra pritarimo lango'); if (!o) return { bad };
+      for (const t of M.TUNES) { press($(`.band-card[data-id="${t.id}"]`, o)); ok(await near(() => M.playing() === M.OWN), 'pritarimas negroja ' + t.id); const d = (await M.prepare(M.OWN)).getChannelData(0); let p = 0, s = 0; for (const x of d) { p = Math.max(p, Math.abs(x)); s += x * x; } const r = Math.sqrt(s / d.length); ok(r > .06 && r < .13 && p < 1.61, `${t.id}: garsumas ${r} ${p}`); }
+      press($('.next', o)); ok(st.song?.bars?.length >= 4 && st.settings.tune === M.OWN, 'melodija neišsaugota'); ok(st.song.bars.every(b => b.split(' ').length === 8), 'blogi taktai ' + JSON.stringify(st.song)); await sl(400);
+      __dm.hub(); ok(await near(() => M.playing() === M.OWN), 'sava melodija negroja pradžioje'); press($('.tune-btn')); await sl(30); ok($$('.mas-card').length === M.TUNES.length + 1 && $('.mas-card.cur').dataset.id === M.OWN && !$('.own-new'), 'savos melodijos nėra sąraše');
+      const s = A.toSong(['C4', 'D4', 'E4', 'F4', 'G4'].map((n, i) => ({ n, t: i * 500, d: 400 }))); ok(s.bpm === 120 && s.bars.length === 4, 'toSong ' + JSON.stringify(s));
+      __dm.own.studio(); await sl(30); press($$('.game-tile')[1]); await sl(30); ok($$('.pad').length === 8, 'būgnai'); $$('.pad').forEach(press); for (let i = 0; i < 3; i++) { press($('.st-btn.beat')); await sl(300); } ok($('.st-btn.beat').dataset.beat === '0', 'ritmas neišsijungia');
+      ok(T.sameRhythm([[0, 1], [0, 2], [0, 1]], [0, 300, 900]) && !T.sameRhythm([[0, 1], [0, 2], [0, 1]], [0, 600, 900]), 'ritmo vertinimas');
+      for (const id of T.SONG_IDS) ok(__dm.audio.phraseText('song:' + id), 'nėra dainos teksto ' + id);
+    } catch (e) { bad.push('KLAIDA: ' + e.message + (e.stack || '').split('\n')[1]); }
+    finally { removeEventListener('error', onErr); removeEventListener('unhandledrejection', onErr); [st.song, st.settings.tune, st.settings.music] = JSON.parse(saved); if (!st.settings.tune) delete st.settings.tune; M.setOwn(st.song); M.setTune(st.settings.tune); M.setEnabled(st.settings.music); S.save(); __dm.hub(); $$('.overlay').forEach(x => x.remove()); }
+    return { bad };
+  };
+
+  // Trumpas garso įrašas (WAV) – vietoj mikrofono
+  const beep = (f, sec = 0.4) => { const n = Math.round(8000 * sec), b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, 9000 * Math.sin(i * f * 6.283 / 8000), true); return new Blob([b], { type: 'audio/wav' }); };
+  const photo = (w, h, c) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, w, h); return k.toDataURL('image/jpeg'); };
+  window.__familytest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), had = new Set(await S.mediaKeys()), ready = st.settings.famReady; await __dm.extra;
+    const F = await import('/js/family.js'), { openParent } = await import('/js/parent.js'), conf = window.confirm; F.FAMILY_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+    const round = async own => {
+      world('family'); await sl(150); press($('.fam-start .play')); const seen = [];
+      ok(await until(() => { const b = $('.choices:not(.solved)'), q = $('.quiz-q'); if (b && q && !q.__s) { q.__s = 1; seen.push(q.textContent + (q.querySelector('img') ? '[foto]' : '')); const g = $$('.choice', b); if (g.filter(x => x.dataset.ok === '1').length !== 1 || g.length < 2) bad.push('atsakymai: ' + q.textContent); if (/undefined|null/.test(b.textContent + q.textContent)) bad.push('undefined: ' + q.textContent); press(g.find(x => x.dataset.ok === '0')); press(g.find(x => x.dataset.ok === '1')); } return $('.overlay.reward .next'); }, 40000), 'raundas nesibaigė');
+      press($('.overlay.reward .next')); ok(await near(() => $('.fam-start')), 'negrįžo į šeimos langą'); await sl(50); ok(new Set(seen).size === seen.length, 'kartojasi ' + seen); return seen;
+    };
+    await errorsOf(bad, async () => {
+      window.confirm = () => true; const n0 = (await F.questions()).length;
+      if (!n0) { delete st.settings.famReady; const a = await round(); ok(a.length === 6, 'paruoštų klausimų ' + a.length); }
+      const btn = t => $$('.p-body button').find(b => b.textContent.includes(t)), type = (i, v) => { const x = $$('.p-form .p-text')[i]; x.value = v; x.dispatchEvent(new Event('input')); };
+      openParent({ onClose: __dm.hub, tab: 'Klausimai' }); await sl(80); btn('Naujas klausimas').click(); btn('Išsaugoti').click(); ok(/Parašykite klausimą/.test($('.p-err').textContent), 'priimtas tuščias klausimas');
+      type(0, 'Kur gyvena močiutė <b>Sandra</b>?'); type(1, 'Kaune'); btn('Išsaugoti').click(); ok(/dviejų/.test($('.p-err').textContent), 'priimtas vienas atsakymas'); type(3, 'Vilniuje'); const r = $$('.p-ans input[type=radio]'); r[1].checked = true; r[1].dispatchEvent(new Event('change')); btn('Išsaugoti').click(); ok(/tuščias/.test($('.p-err').textContent), 'teisingas – tuščias');
+      const sel = $$('.p-ans select')[1]; sel.value = 'mociute'; sel.dispatchEvent(new Event('change')); ok($$('.p-form .p-text')[0].value.includes('Sandra') && $$('.p-ans.ok .avatar').length === 1, 'pasirinkus narį dingo tekstas'); btn('Išsaugoti').click(); await until(() => $$('.p-fq').length === n0 + 1, 3000);
+      ok($$('.p-fq').length === n0 + 1 && $('.p-fq').textContent.includes('<b>Sandra</b>'), 'klausimas neišsaugotas arba netinkamai rodomas'); const q = (await F.questions()).at(-1); ok(q.a.length === 3 && q.ok === 1 && q.a[1].who === 'mociute', 'blogai išsaugota ' + JSON.stringify(q));
+      await S.mediaPut('fq:9000000000001', { q: 'Kas čia nuotraukoje?', img: photo(900, 600, '#8ac'), voice: beep(500), a: [{ t: '', img: photo(300, 300, '#f00'), voice: beep(300) }, { t: 'Šuo', img: null, voice: beep(700) }], ok: 0 });
+      await S.mediaPut('fq:9000000000002', { q: '', img: null, voice: beep(440), a: ['Taip', 'Ne', 'Gal', 'Nežinau'].map(t => ({ t })), ok: 3 });
+      st.settings.famReady = false; const b = await round(); ok(b.length === n0 + 3 && b.some(x => x.includes('[foto]')) && b.includes('👂') && b.some(x => x.includes('<b>')), 'savi klausimai ' + JSON.stringify(b)); st.settings.famReady = true; const c = await round(); ok(c.length === 6, 'mišrus raundas ' + c.length);
+      openParent({ onClose: __dm.hub, tab: 'Klausimai' }); await until(() => $$('.p-fq').length === n0 + 3, 3000); $$('.p-fq')[n0].querySelector('.p-btn').click(); ok($$('.p-form .p-text')[1].value === 'Kaune' && $$('.p-ans')[1].classList.contains('ok'), 'taisant kiti duomenys'); btn('Atšaukti').click(); await until(() => $$('.p-fq').length === n0 + 3, 3000); $$('.p-fq')[n0].querySelector('.ghost').click(); await until(() => $$('.p-fq').length === n0 + 2, 3000); ok($$('.p-fq').length === n0 + 2, 'neištrinta');
+    });
+    window.confirm = conf; for (const k of await S.mediaKeys()) if (/^fq:/.test(k) && !had.has(k)) await S.mediaDel(k); if (ready === undefined) delete st.settings.famReady; else st.settings.famReady = ready; S.save(); __dm.hub();
+    return { bad };
+  };
+
+  window.__learntest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), L = await import('/js/learn.js'), { openParent } = await import('/js/parent.js'), saved = JSON.stringify([st.learn, st.log, st.days]);
+    try {
+      st.learn = {}; st.log = {}; openParent({ onClose: __dm.hub, tab: 'Ataskaita' }); ok(/Duomenų dar nėra/.test($('.p-body').textContent), 'tuščia ataskaita');
+      for (const c of 'AEIOUM') for (let i = 0; i < 3; i++) L.note('l:' + c, true); for (let i = 0; i < 2; i++) { L.note('l:Š', false, 'l:Ž'); L.note('l:Ž', false, 'l:Š'); L.note('n:7', false); } L.note('s:MA', true);
+      ok(L.stateOf('l:A') === 'got' && L.stateOf('l:Š') === 'hard' && L.stateOf('s:MA') === 'learning' && L.stateOf('l:B') === 'new', 'būsenos'); ok(L.confusedWith('l:Š')[0] === 'l:Ž', 'painiojama pora');
+      const { LETTERS } = await import('/js/data.js'); let hard = 0, a = 0; for (let i = 0; i < 600; i++) { const s = L.sample(LETTERS, 6, x => 'l:' + x.ch); if (s.length !== 6 || new Set(s).size !== 6) { ok(false, 'pasikartoja'); break; } hard += s.some(x => x.ch === 'Š'); a += s.some(x => x.ch === 'A'); } ok(hard > a * 2, `sunkios ${hard}, išmoktos ${a} iš 600`);
+      S.logRound('count', 5, 0, 3); S.logRound('count', 5, 0, 3); S.logRound('abc', 6, 5, 1); S.logRound('abc', 6, 5, 1); openParent({ onClose: __dm.hub, tab: 'Ataskaita' }); const t = $('.p-body').innerText;
+      ok(/išmoko 6 raides \(A, E, I, O, U, M\)/.test(t) || /išmoko 6 raides \(/.test(t), 'išmoktos: ' + t.slice(0, 300)); ok(/painioja Š su Ž/.test(t), 'poros'); ok(/sekasi: 7/.test(t), 'sunkus skaičius'); ok(/4 raundus/.test(t) && /⭐ 8/.test(t), 'raundai'); ok($$('.p-keys .got').length === 6 && $$('.p-keys .hard').length === 3, 'spalvų lentelė');
+      for (const [n, w] of [[1, 'a'], [2, 'b'], [10, 'c'], [11, 'c'], [21, 'a'], [25, 'b'], [30, 'c']]) ok(L.plural(n, ['a', 'b', 'c']) === w, 'linksnis ' + n);
+    } catch (e) { bad.push('KLAIDA: ' + e.message + (e.stack || '').split('\n')[1]); }
+    [st.learn, st.log, st.days] = JSON.parse(saved); S.save(); __dm.hub(); return { bad };
+  };
+
   window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3, 4, 5]) => {
     const src = [...document.scripts].find(s => /autotest/.test(s.src)).src;
     document.querySelectorAll('.at-frame').forEach(f => f.remove());
@@ -420,7 +548,8 @@
       if (box) {
         const all = $$('.choice', box), good = all.filter(c => c.dataset.ok === '1');
         if (good.length !== 1) notes.push('teisingų: ' + good.length);
-        if (all.some(c => !c.textContent.trim() && !c.querySelector('svg,img'))) notes.push('tuščias pasirinkimas');
+        if (all.some(c => !c.textContent.trim() && !c.querySelector('svg,img,.blob,.drops,[style]'))) notes.push('tuščias pasirinkimas');
+        if (box.classList.contains('guess')) { press(++guesses % 2 ? good[0] : all.find(c => c !== good[0])); if (!box.classList.contains('solved')) notes.push('spėjimas nepriimtas'); return; }
         $$('.count-item').forEach(press);
         if (!tried.has(box) && $$('.dots i.on').length === 0) { const bad = all.find(c => c.dataset.ok === '0'); press(bad); if (!bad.classList.contains('off')) notes.push('bloga neišjungta'); }
         tried.add(box);

@@ -61,7 +61,31 @@ F5 - F5 - F5 - - F5   | F5 - E5 - E5 - E5 E5  | E5 - D5 - D5 - E5 -   | D5 - - -
 E5 - E5 - E5 - - -    | E5 - E5 - E5 - - -    | E5 - G5 - C5 - - D5   | E5 - - - - - - -
 F5 - F5 - F5 - - F5   | F5 - E5 - E5 - E5 E5  | G5 - G5 - F5 - D5 -   | C5 - - - - - - -` },
 ];
-const byId = id => TUNES.find(t => t.id === id) || TUNES[0];
+
+// ---------- vaiko sukurta melodija (įrašoma muzikos studijoje, js/studio.js) ----------
+export const OWN = 'mano';
+const CHORD_NOTES = { C: 'CEG', F: 'FAC', G: 'GBD', Am: 'ACE' };
+// Akordai parenkami pagal takto natas; pradžia ir pabaiga linksta prie pagrindinio
+const chordFor = (bar, i, n) => Object.keys(CHORD_NOTES).map(c => {
+  let last = null, sum = c === 'C' ? (i === 0 || i === n - 1 ? 2.5 : 0.4) : 0;
+  bar.forEach((x, k) => { if (x === '.') last = null; else if (x !== '-') last = x[0]; if (last && CHORD_NOTES[c].includes(last)) sum += k % 4 ? 1 : 1.6; });
+  return [sum, c];
+}).sort((a, b) => b[0] - a[0])[0][1];
+// song: { bpm, band – kurios melodijos pritarimas, bars: ['C4 - E4 - …', …] }
+export function buildOwn(song) {
+  const base = TUNES.find(t => t.id === song.band) || TUNES[0], cells = song.bars.map(b => b.split(' '));
+  return { id: OWN, name: 'Mano melodija', icon: '🎼', color: '#FFC9E3', bpm: song.bpm, swing: base.swing, calm: base.calm, band: base.band,
+    chords: cells.map((b, i) => chordFor(b, i, cells.length)).join(' '), melody: song.bars.join(' | ') };
+}
+let own = null;
+export function setOwn(song) {
+  own = song ? buildOwn(song) : null;
+  delete ready[OWN];
+  if (cur?.id === OWN) fade();
+}
+export const ownTune = () => own;
+
+const byId = id => (id === OWN && own) || TUNES.find(t => t.id === id) || TUNES[0];
 
 // ---------- instrumentai ----------
 function studio(ctx, out) {

@@ -93,6 +93,9 @@ function trim(buf) {
   return buf;
 }
 
+// Tėvų balso įrašas (Blob) -> garsas, kurį priima say()
+export const decode = async blob => trim(await audioCtx().decodeAudioData(await blob.arrayBuffer()));
+
 async function getBuffer(id) {
   if (decoded.has(id)) { const hit = decoded.get(id); decoded.delete(id); decoded.set(id, hit); return hit; }
   if (!index || !index[id]) return null;
@@ -166,7 +169,7 @@ export async function say(...ids) {
   emitSpeaking(true);
   for (const id of list) {
     if (token !== seq) return;
-    if (id instanceof AudioBuffer) { showCaption(''); await playBuffer(id, token); continue; }
+    if (id instanceof AudioBuffer) { showCaption(id.caption || ''); emitPhrase(id); await playBuffer(id, token); continue; }
     if (!hasVoice(id)) { await extraReady; if (token !== seq) return; }
     const text = phrases[id];
     if (!text) console.warn('Nėra frazės:', id);
@@ -204,6 +207,36 @@ function tone(freq, start, dur, type = 'sine', vol = 0.18, slideTo = null) {
   o.connect(g); g.connect(c.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
+let noise = null;
+function hiss(start, dur, type, freq, vol) {
+  const c = audioCtx(), t = c.currentTime + start, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  if (!noise) { noise = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  s.buffer = noise; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(c.destination);
+  s.start(t); s.stop(t + dur + 0.02);
+}
+// Muzikos studijos instrumentai
+const DRUMS = {
+  kick() { tone(150, 0, 0.26, 'sine', 0.6, 46); tone(900, 0, 0.02, 'triangle', 0.1); },
+  snare() { hiss(0, 0.17, 'bandpass', 1900, 0.4); tone(230, 0, 0.1, 'triangle', 0.2, 150); },
+  hat() { hiss(0, 0.06, 'highpass', 7500, 0.22); },
+  clap() { [0, 0.018, 0.04].forEach(t => hiss(t, t ? 0.1 : 0.03, 'bandpass', 1300, 0.4)); },
+  tomhi() { tone(290, 0, 0.3, 'sine', 0.42, 170); },
+  tomlo() { tone(170, 0, 0.4, 'sine', 0.5, 90); },
+  cymbal() { hiss(0, 1.2, 'highpass', 5200, 0.26); tone(5400, 0, 0.5, 'square', 0.012); },
+  cow() { tone(587, 0, 0.2, 'square', 0.07); tone(845, 0, 0.2, 'square', 0.07); },
+};
+export const drum = name => DRUMS[name]();
+const VOICES = {
+  piano(f, d) { tone(f, 0, d, 'triangle', 0.3); tone(f * 2, 0, d * 0.6, 'sine', 0.09); tone(f * 3, 0, d * 0.25, 'sine', 0.04); },
+  bells(f, d) { tone(f * 2, 0, d * 1.6, 'sine', 0.2); tone(f * 6, 0, d * 0.4, 'sine', 0.05); tone(f * 10.8, 0, 0.12, 'sine', 0.03); },
+  robot(f, d) { tone(f, 0, d * 0.8, 'square', 0.07); tone(f * 1.006, 0, d * 0.8, 'square', 0.06); },
+  cat(f, d) { tone(f * 0.94, 0, d * 0.45, 'sawtooth', 0.07, f * 1.12); tone(f * 1.12, d * 0.36, d * 0.7, 'triangle', 0.2, f * 0.86); },
+};
+export const INSTRUMENTS = Object.keys(VOICES);
+export const playNote = (inst, freq, dur = 0.7) => VOICES[inst](freq, dur);
+
 export const sfx = {
   note(freq, dur = 0.38) { tone(freq, 0, dur, 'triangle', 0.24); tone(freq * 2, 0, dur * 0.6, 'sine', 0.07); },
   tap() { tone(660, 0, 0.08, 'triangle', 0.12); },
@@ -217,6 +250,9 @@ export const sfx = {
   tada() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, i === 3 ? 0.5 : 0.16, 'triangle', 0.16)); },
   snap() { tone(1200, 0, 0.05, 'square', 0.06); tone(1800, 0.04, 0.08, 'triangle', 0.08); },
   bell() { [988, 1319].forEach((f, i) => tone(f, i * 0.16, 0.5, 'sine', 0.14)); },
+  munch() { hiss(0, 0.09, 'bandpass', 900, 0.3); tone(180, 0, 0.09, 'triangle', 0.12, 120); },
+  splash() { hiss(0, 0.45, 'bandpass', 1100, 0.32); hiss(0.05, 0.3, 'highpass', 3000, 0.1); tone(420, 0.02, 0.2, 'sine', 0.12, 140); },
+  pour() { [0, 1, 2, 3, 4, 5].forEach(i => tone(300 + i * 55, i * 0.12, 0.12, 'sine', 0.09, 420 + i * 70)); },
   // vedlių „balsai“ pasirinkimo lange
   giliukas() { [1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.16, 'sine', 0.1)); },
   robotas() { [880, 660, 990, 740].forEach((f, i) => tone(f, i * 0.11, 0.09, 'square', 0.05)); },

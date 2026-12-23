@@ -3,6 +3,7 @@ import { FAMILY, FAMILY_IDS, WORDS, WORD, CLAP_WORDS, SYLLABLES, SYLLABLES3, LET
 import { el, tap, animate, wait } from '../ui.js';
 import { avatar, pic } from '../art.js';
 import * as audio from '../audio.js';
+import * as learn from '../learn.js';
 
 const small = s => s[0] + s.slice(1).toLowerCase();          // „Domantas“
 
@@ -41,10 +42,10 @@ export const syl = {
   async play(api) {
     if (api.level === 5) return joinSyllables(api);
     const pool = api.level === 4 ? SYLLABLES3 : SYLLABLES;
-    const targets = sample(pool, api.tasks);
+    const targets = learn.sample(pool, api.tasks, x => 's:' + x);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
-      const s = targets[t];
+      const s = targets[t], mixed = learn.confusedWith('s:' + s).map(k => k.slice(2)).filter(x => pool.includes(x)).slice(0, 2);
       const k = api.level === 1 ? 3 : 4;
       let others = pool.filter(x => x !== s);
       if (api.level >= 3) {
@@ -53,10 +54,11 @@ export const syl = {
       } else if (api.level === 1) {
         others = others.filter(x => x[0] !== s[0] && x[1] !== s[1]);
       }
-      const opts = shuffle([s, ...sample(others, k - 1)]);
+      // tarp pasirinkimų – ir tie skiemenys, su kuriais anksčiau supainiojo
+      const opts = shuffle([s, ...[...new Set([...(api.level > 1 ? mixed : []), ...sample(others, k - 1)])].slice(0, k - 1)]);
       api.stage.appendChild(el('div', 'ear', '👂'));
       api.prompt('syl:q', 'syl:' + s);
-      await api.choose(opts.map(x => ({ node: el('span', 'word syl', x), correct: x === s, say: ['syl:' + s] })), 'words');
+      await api.choose(opts.map(x => ({ node: el('span', 'word syl', x), key: 's:' + x, correct: x === s, say: ['syl:' + s] })), 'words', 's:' + s);
       api.step();
     }
   },

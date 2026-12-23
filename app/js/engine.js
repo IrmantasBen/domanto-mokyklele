@@ -1,6 +1,7 @@
 // Žaidimo raundo variklis: viršutinė juosta, vedlys su užrašu, užduotys, apdovanojimas.
 import * as audio from './audio.js';
 import * as store from './store.js';
+import * as learn from './learn.js';
 import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.js';
 import { mascot } from './mascots.js';
 import { STICKERS } from './data.js';
@@ -65,11 +66,12 @@ export async function runGame(screen, game, opts = {}) {
       done++;
     },
     wait: ms => wait(ms),
-    // Pasirinkimai: choices = [{node, correct, say, onPick}] – grąžina Promise, kai pasirenkamas teisingas
-    choose(choices, cls = '') {
+    // Pasirinkimai: choices = [{node, correct, say, onPick, key}] – grąžina Promise, kai pasirenkamas teisingas.
+    // learnKey – ko čia mokomasi (pvz., 'l:Š'): įsimenama, ar atsakyta iš karto ir su kuo supainiota (js/learn.js)
+    choose(choices, cls = '', learnKey = null) {
       return new Promise(resolve => {
         const box = el('div', 'choices ' + cls);
-        let finished = false;
+        let finished = false, first = true;
         for (const c of choices) {
           const b = el('button', 'choice');
           b.dataset.ok = c.correct ? 1 : 0;
@@ -77,6 +79,8 @@ export async function runGame(screen, game, opts = {}) {
           tap(b, async () => {
             if (finished || !alive || b.classList.contains('off')) return;
             c.onPick?.();
+            if (first && learnKey) learn.note(learnKey, !!c.correct, c.key);
+            first = false;
             if (c.correct) {
               finished = true;
               b.classList.add('right');
@@ -112,6 +116,7 @@ export async function runGame(screen, game, opts = {}) {
   if (opts.short) {
     const stars = store.starsFor(tasks, mistakes);
     store.addStars(game.id, stars);
+    store.logRound(game.id, tasks, mistakes, stars);
     return reward({ stars, short: true });
   }
   const res = store.finishRound(game.id, tasks, mistakes);

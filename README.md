@@ -12,6 +12,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 📖 Skaitymas | Kas čia?, Skiemenys, Kiek skiemenų?, Žodis ir paveikslėlis, Sudėliok žodį |
 | 🔺 Figūros ir spalvos | Rask figūrą, Spalvos, Nuo mažo iki didelio, Figūrų dėlionė |
 | 🧠 Atmintis ir dėmesys | Šeimos kortelės, Kas dingo?, Pakartok melodiją, Rask skirtumus |
+| 🔬 Tyrinėtojas | Skęsta ar plaukia?, Dažų laboratorija, Kaip auga augalas, Metai ir oras: vaikas pirmiausia spėja, tada pamato, kas įvyksta |
 | 🏡 Kasdienybė | Kiek valandų? (laikrodis), Parduotuvė, Kaip jaučiasi? |
 | 🧩 Galvosūkiai | Vesk robotuką, Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
 | 🇬🇧 Anglų kalba | Klausyk ir rask, Kaip angliškai?, Angliškos poros, Skaičiai angliškai, Skaičiuok angliškai, Spalvos angliškai (kalba angliškas balsas) |
@@ -21,13 +22,17 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
 | 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo |
 | 🎨 Piešimas | Laisvas piešimas, spalvinimas (23 paveikslėliai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija |
+| 🎹 Muzikos studija | Pianinas (4 garsai, melodijos įrašymas), Būgnai, Dainelės pagal spalvotus klavišus, Ritmo kartojimas |
+| 👨‍👩‍👦 Šeimos klausimai | Tėvų sukurti klausimai su nuotraukomis ir balsu; kol jų nėra – 8 paruošti apie šeimos narius |
 | 🤝 Žaidimas dviese | Padalytas ekranas: Skaičiai, Raidės, Paveikslėliai, Poros ir „Kartu“ (pilies statymas); kiekvienas žaidėjas turi savo lygį |
 | 🤸 Judėjimas | Pertraukėlė iš 5 pratimų, vedlys rodo ir skaičiuoja |
 
 - **Dienos nuotykis** – kasdien naujas kelias iš 4 trumpų žaidimų ir judėjimo stotelės, o gale – lobių skrynia (16 lobių albume). Dažniau parenkami žaidimai, kurie sekasi sunkiau arba mažai žaisti.
+- **Vedlio namelis** (🏠 arba ⭐ pradžios lange) – už žvaigždutes perkami baldai, puošmenos, žaislai, kepurės, sienos ir maistas vedliui. Mokėdamas vaikas pats suskaičiuoja žvaigždutes, o brangesniam pirkiniui taupo. Lygiai ir surinktų žvaigždučių skaičius nuo pirkinių nesikeičia.
+- **Išmanus kartojimas** – įsimenama, kurias raides, skaičius ir skiemenis vaikas painioja, ir jie parodomi dažniau (ne daugiau kaip pusė raundo).
 - Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis arba kačiukas Murklys. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
-- Meniu languose tyliai groja muzika. Vaikas ją renkasi pats (🎵 Muzika pradžios lange): Saulėta diena, Kosmoso kelionė, Lenktynės, Džiunglių būgnai, Ramus vakaras („Žvaigždutės“ melodija) arba Žiemos varpeliai („Jingle Bells“ melodija). Žaidimų metu ji nutyla. Visas melodijas sugroja pati planšetė (`app/js/music.js`); abi žinomos melodijos yra senos, jų autorių teisės pasibaigusios.
+- Meniu languose tyliai groja muzika. Vaikas ją renkasi pats (🎵 Muzika pradžios lange): Saulėta diena, Kosmoso kelionė, Lenktynės, Džiunglių būgnai, Ramus vakaras („Žvaigždutės“ melodija) arba Žiemos varpeliai („Jingle Bells“ melodija), arba savo paties sukurtą muzikos studijoje. Žaidimų metu ji nutyla. Visas melodijas sugroja pati planšetė (`app/js/music.js`); abi žinomos melodijos yra senos, jų autorių teisės pasibaigusios.
 - Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką į albumą (iš viso 40 lipdukų).
 - Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra, giminaitis Vytis ir darželio draugai Mikas ir Benas.
 - Automobilių ženkliukai yra supaprastinti, nupiešti šiam žaidimui. Markių pavadinimai ir ženklai priklauso jų savininkams.
@@ -37,6 +42,8 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame kampe ir išspręskite daugybos užduotį.
 
 - **Laikas.** Kiek žaista šiandien ir per savaitę, žaidimo riba (minutėmis arba valandomis), „Užrakinti dabar“, judėjimo pertraukėlės priminimas. Pasibaigus laikui žaidimas užsirakina; atrakina tėvai: 2 s palaikyti spyną, daugybos klausimas ir pasirinkti, kiek dar leisti žaisti.
+- **Ataskaita.** Ką per savaitę išmoko, ką dar painioja, kas sekasi geriausiai ir ką verta pažaisti kartu; raidžių, skaičių ir skiemenų lentelės.
+- **Klausimai.** Savo klausimų kūrimas: nuotrauka, balsu įrašytas klausimas, 2–4 atsakymai (užrašas, nuotrauka, šeimos narys, balsas). Viskas saugoma tik planšetėje.
 - **Nuotraukos.** Piešti šeimos personažai pakeičiami tikromis nuotraukomis. Nuotraukos saugomos tik planšetėje.
 - **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis.
 - **Pažanga.** Žvaigždutės, raundai ir atrakinti lygiai. Lygius galima atrakinti rankiniu būdu (po vieną arba visus).
@@ -56,7 +63,7 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 ```
 app\            – visa programėlė (tai, kas publikuojama)
   js\games\     – žaidimų moduliai
-  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, parent…
+  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\
@@ -78,7 +85,7 @@ cd tools
 
 **Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt` ir `tools/quiz-2.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`, pasakos – `app/data/stories.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
 
-Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`.
+Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`, namelio, muzikos studijos, tyrinėtojo ir šeimos klausimų – faile `tools/phrases-lab.json`.
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 

@@ -2,18 +2,12 @@
 import * as audio from './audio.js';
 import * as store from './store.js';
 import * as music from './music.js';
-import { FAMILY, WORLDS, GAME_INFO, PERSON_TITLES as NAMES } from './data.js';
-import { el, button as baseButton } from './ui.js';
+import * as learn from './learn.js';
+import { FAMILY, WORLDS, GAME_INFO, LETTERS, SYLLABLES, SYLLABLES3, PERSON_TITLES as NAMES, range } from './data.js';
+import { el } from './ui.js';
 import { avatar, setPhoto } from './art.js';
-
-// Tėvų zona slenkama, todėl mygtukai veikia tik pilnai paspaudus ('click'), o ne vos palietus.
-// Be to, failo pasirinkimo langą naršyklė atidaro tik po 'click'.
-function button(cls, content, fn) {
-  const b = baseButton(cls, content);
-  if (fn) b.addEventListener('click', fn);
-  return b;
-}
-
+import { button, recorder, photoButton } from './parent-kit.js';
+import { questionsTab } from './family.js';
 
 // Tėvų įrašai -> AudioBuffer sąrašas pagyrimams
 export async function loadRecordings() {
@@ -40,7 +34,7 @@ export function openParent({ onClose, onLock, onUnlock, tab }) {
   const body = el('div', 'p-body');
   head.append(el('h2', '', '👨‍👩‍👦‍👦 Tėvų zona'), button('p-close', 'Uždaryti ✕', () => onClose()));
   screen.append(head, tabs, body);
-  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
+  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['Ataskaita', reportTab], ['Klausimai', questionsTab], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
   const btns = TABS.map(([name, fn], i) => {
     const b = button('p-tab', name, () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); body.innerHTML = ''; fn(body); });
     tabs.appendChild(b);
@@ -112,52 +106,30 @@ function photosTab(body) {
     const card = el('div', 'p-photo');
     const prev = el('div', 'p-prev');
     prev.appendChild(avatar(id));
-    const input = el('input');
-    input.type = 'file'; input.accept = 'image/*'; input.hidden = true;
-    input.addEventListener('change', async () => {
-      const f = input.files?.[0];
-      if (!f) return;
-      input.value = '';
-      let data;
-      try {
-        data = await squarePhoto(f);
-        await store.mediaPut('photo:' + id, data);
-      } catch { alert('Nepavyko įkelti šios nuotraukos. Pabandykite kitą (JPG arba PNG).'); return; }
+    const up = photoButton('📷 Įkelti', 'p-btn', async data => {
+      try { await store.mediaPut('photo:' + id, data); } catch { alert('Nepavyko išsaugoti nuotraukos – planšetėje gali trūkti vietos.'); return; }
       setPhoto(id, data);
       prev.innerHTML = ''; prev.appendChild(avatar(id));
-    });
-    const up = button('p-btn', '📷 Įkelti', () => input.click());
+    }, 360, true);
     const del = button('p-btn ghost', 'Piešinys', async () => {
       await store.mediaDel('photo:' + id); setPhoto(id, null);
       prev.innerHTML = ''; prev.appendChild(avatar(id));
     });
-    card.append(prev, el('b', '', NAMES[id]), up, del, input);
+    card.append(prev, el('b', '', NAMES[id]), up, del);
     grid.appendChild(card);
   }
   body.appendChild(grid);
 }
 
-async function squarePhoto(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const S = 360, c = document.createElement('canvas');
-    c.width = c.height = S;
-    const side = Math.min(img.width, img.height);
-    // šiek tiek aukščiau centro – veidai dažniausiai viršutinėje dalyje
-    const sx = (img.width - side) / 2, sy = Math.max(0, (img.height - side) / 2 - (img.height - side) * 0.25);
-    c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, S, S);
-    return c.toDataURL('image/jpeg', 0.85);
-  } finally { URL.revokeObjectURL(url); }
-}
 
 // ---- pagyrimų įrašai ----
 function recTab(body) {
   body.appendChild(el('p', 'p-note', 'Įrašykite trumpus pagyrimus savo balsu, pvz.: „Šaunuolis, Domantai!“, „Mama tavimi didžiuojasi!“, „Tėtis sako – puiku!“. Žaidimas kartais juos paleis vietoj įprasto pagyrimo.'));
   const list = el('div', 'p-recs');
-  const recBtn = button('p-btn rec', '🎙 Įrašyti (iki 5 s)', () => toggle());
-  body.append(recBtn, list);
-  let mr = null, chunks = [], timer = null;
+  body.append(recorder('🎙 Įrašyti (iki 5 s)', 5, async blob => {
+    if (blob) { await store.mediaPut('rec:' + Date.now(), { blob }); await loadRecordings(); }
+    refresh();
+  }), list);
 
   async function refresh() {
     list.innerHTML = '';
@@ -176,36 +148,46 @@ function recTab(body) {
     });
   }
 
-  async function toggle() {
-    if (mr) { mr.stop(); return; }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      chunks = [];
-      mr = new MediaRecorder(stream);
-      mr.ondataavailable = e => e.data.size && chunks.push(e.data);
-      mr.onstop = async () => {
-        clearTimeout(timer);
-        stream.getTracks().forEach(t => t.stop());
-        const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
-        mr = null;
-        recBtn.innerHTML = '🎙 Įrašyti (iki 5 s)'; recBtn.classList.remove('on');
-        if (blob.size > 1000) { await store.mediaPut('rec:' + Date.now(), { blob }); await loadRecordings(); }
-        refresh();
-      };
-      mr.start();
-      recBtn.innerHTML = '⏹ Sustabdyti'; recBtn.classList.add('on');
-      timer = setTimeout(() => mr?.state === 'recording' && mr.stop(), 5000);
-    } catch {
-      alert('Nepavyko įjungti mikrofono. Leiskite naršyklei naudoti mikrofoną.');
-    }
-  }
   refresh();
+}
+
+// ---- savaitės ataskaita ----
+const list = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ir ' + a[a.length - 1]);
+function reportTab(body) {
+  const r = learn.report(), W = learn.plural, line = (icon, html, cls = '') => body.appendChild(el('div', 'p-line ' + cls, `<span>${icon}</span><div>${html}</div>`));
+  body.appendChild(el('h3', 'p-h3', 'Paskutinės 7 dienos'));
+  if (!r.rounds && !Object.keys(store.getState().learn).length) {
+    body.appendChild(el('p', 'p-note', 'Duomenų dar nėra. Ataskaita atsiras, kai Domantas pažais raidžių, skaičių ar skiemenų žaidimus: įsimenama, į ką atsakoma iš karto, o kas painiojama. Painiojami dalykai žaidimuose parodomi dažniau.'));
+    return;
+  }
+  const raund = n => `${n} ${W(n, ['raundą', 'raundus', 'raundų'])}`;
+  line('🕒', `Žaidė <b>${minutes(r.sec)}</b> per ${r.days} ${W(r.days, ['dieną', 'dienas', 'dienų'])}, baigė ${raund(r.rounds)} ir surinko <b>⭐ ${r.stars}</b>.${r.lastRounds ? ` Ankstesnę savaitę – ${raund(r.lastRounds)}.` : ''}`);
+  if (r.learned.length) line('🎉', 'Šią savaitę išmoko ' + list(r.learned.map(g => `<b>${g.list.length} ${W(g.list.length, g.kind)}</b> (${g.list.join(', ')})`)) + '.', 'yes');
+  else line('🌱', 'Šią savaitę naujų raidžių, skaičių ar skiemenų dar neįtvirtino (reikia trijų teisingų atsakymų iš eilės).');
+  if (r.pairs.length) line('🔀', 'Dar painioja ' + list(r.pairs.map(p => `<b>${p[0]}</b> su <b>${p[1]}</b>`)) + '. Šias poras žaidimas rodo dažniau.', 'warn');
+  if (r.hard.length) line('🔁', `Dar sunkiau sekasi: <b>${r.hard.join(', ')}</b>.`, 'warn');
+  if (!r.pairs.length && !r.hard.length) line('👍', 'Nuolat painiojamų raidžių, skaičių ar skiemenų nėra.', 'yes');
+  const games = g => list(g.map(x => `<b>${x.name}</b> (${x.pct} %)`));
+  if (r.best.length) line('⭐', `Geriausiai sekasi: ${games(r.best)} – tiek užduočių atlieka be klaidų.`);
+  if (r.weak.length) line('💡', `Verta pažaisti kartu: ${games(r.weak)}.`);
+
+  body.appendChild(el('p', 'p-legend', '<i class="got"></i> išmokta <i class="learning"></i> mokosi <i class="hard"></i> dar painioja <i></i> dar neklausta'));
+  const map = (title, keys, open) => {
+    const d = el('details', 'p-map'), box = el('div', 'p-keys');
+    d.open = open;
+    d.appendChild(el('summary', '', `${title}: išmokta ${keys.filter(k => learn.stateOf(k) === 'got').length} iš ${keys.length}`));
+    keys.forEach(k => box.appendChild(el('span', learn.stateOf(k), k.slice(2))));
+    d.appendChild(box); body.appendChild(d);
+  };
+  map('Raidės', LETTERS.map(l => 'l:' + l.ch), true);
+  map('Skaičiai', range(0, 20).map(n => 'n:' + n), true);
+  map('Skiemenys', [...SYLLABLES, ...SYLLABLES3].map(s => 's:' + s), false);
 }
 
 // ---- pažanga ----
 function progressTab(body) {
   const s = store.getState();
-  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} · Lipdukų: ${s.stickers.length} · Nuotykių: ${s.adventures}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
+  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} (namelyje išleista ${s.spent}) · Lipdukų: ${s.stickers.length} · Nuotykių: ${s.adventures}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
   body.appendChild(button('p-btn', '🔓 Atrakinti visus lygius', () => {
     WORLDS.forEach(w => w.games.forEach(g => store.setLevel(g, store.MAX_LEVEL))); body.innerHTML = ''; progressTab(body);
   }));
@@ -241,7 +223,7 @@ function settingsTab(body) {
 
   const voice = audio.hasVoicePack() ? '✅ Lietuviškas balsas įdiegtas' : '⚠️ Balso failai nerasti – rodomi tik užrašai (arba planšetės balsas, jei yra lietuviškas)';
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {
-    if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius ir lygius? Nuotraukos, įrašai, piešiniai ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
+    if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius, lygius, vedlio namelį ir ataskaitos duomenis? Nuotraukos, įrašai, šeimos klausimai, piešiniai, sukurta melodija ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
   });
   const upd = button('p-btn', '🔄 Atnaujinti programėlę', async () => {
     upd.textContent = 'Tikrinama…';

@@ -28,20 +28,26 @@ import * as englishGames from './games/english.js';
 import * as carGames from './games/cars.js';
 import * as parkingGames from './games/parking.js';
 import * as dotsGames from './games/dots.js';
+import * as scienceGames from './games/science.js';
+import * as natureGames from './games/nature.js';
+import * as tuneGames from './games/tunes.js';
 import { JOKE_SETS, loadJokes, buildJokes } from './jokes.js';
 import { showAdventure } from './adventure.js';
 import { showStories, loadStories } from './stories.js';
 import { showDraw } from './draw.js';
 import { showDuel } from './duel.js';
 import { showMove, playMoves } from './move.js';
+import { showHome, goal, goalBar, itemPic } from './home.js';
+import { showStudio, showPiano } from './studio.js';
+import { showFamily } from './family.js';
 
-export const VERSION = '1.6.0';
+export const VERSION = '1.7.0';
 
-const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames };
+const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
 
 // Skiltys su savo langu (kitos – žaidimų sąrašas)
-const OWN_SCREEN = { jokes: () => showJokeMenu(), stories: () => showStories(app), draw: () => showDraw(app), duel: () => showDuel(app), move: () => showMove(app) };
+const OWN_SCREEN = { jokes: () => showJokeMenu(), stories: () => showStories(app), draw: () => showDraw(app), duel: () => showDuel(app), move: () => showMove(app), studio: () => showStudio(app), family: () => showFamily(app) };
 
 const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'time:5', 'time:1', 'break:q', 'mas:pick', 'mas:invite', 'mus:pick', ...MASCOTS.map(m => 'mas:' + m.id),
   'adv:hi', 'adv:next:1', 'adv:next:2', 'adv:next:3', 'adv:order', 'adv:chest', 'adv:treasure', 'adv:done', 'album', 'count:pick', 'more:q', 'less:q', 'add:q', 'sub:q', 'bal:q', 'bal:back',
@@ -101,7 +107,7 @@ function setScreen(cls) {
   screen.innerHTML = '';
   screen.className = 'screen ' + cls;
   // linksma muzika groja tik meniu languose, žaidimuose – tyla, kad vaikas girdėtų užduotį
-  menu = /^(hub|world|levels|album|adventure|mascots)\b/.test(cls);
+  menu = /^(hub|world|levels|album|adventure|mascots|house)\b/.test(cls) && !/theme-studio/.test(cls);
   if (menu) music.play(); else music.stop();
 }
 let menu = false;
@@ -144,7 +150,7 @@ function showHub() {
   const head = el('div', 'hub-head');
   const me = el('div', 'me');
   me.append(avatar('domantas', 'me-av'), el('span', 'me-name', 'DOMANTAS'));
-  const stars = el('div', 'pill stars', `⭐ <b>${store.totalStars()}</b>`);
+  const stars = button('pill stars', `⭐ <b>${store.purse()}</b>`, () => { audio.sfx.tap(); showHome(app); });      // tiek dar galima išleisti namelyje
   const album = button('pill album-btn', `📒 <b>${store.getState().stickers.length}</b>`, () => showAlbum());
   const time = el('div', 'pill time-pill');
   const tune = button('pill tune-btn', '🎵 <b>Muzika</b>', () => { audio.sfx.tap(); showTunes(); });
@@ -172,6 +178,14 @@ function showHub() {
   adv.append(el('span', 'adv-btn-icon', a?.chest ? '💎' : '🗺️'), el('b', '', 'Dienos nuotykis'),
     el('span', 'adv-btn-dots', [0, 1, 2, 3, 4].map(i => `<i class="${i < (a?.done || 0) ? 'on' : ''}"></i>`).join('')));
 
+  const dream = goal(), house = button('house-btn', '', () => { audio.sfx.tap(); showHome(app, dream?.item.cat); });
+  house.append(el('span', 'house-icon', '🏠'), el('b', '', 'Namelis'));
+  if (dream) {                                                 // kam taupoma ir kiek jau sutaupyta
+    const d = el('span', 'dream' + (dream.have >= dream.need ? ' ready' : ''));
+    d.append(itemPic(dream.item)); d.insertAdjacentHTML('beforeend', goalBar(dream));
+    house.append(d);
+  }
+
   const guide = el('div', 'hub-guide');
   const m = mascot('mid');
   const bubble = el('div', 'bubble');
@@ -182,7 +196,7 @@ function showHub() {
   screen._cleanup = offSpeak;
   tap(m, () => audio.say('hub'));
 
-  screen.append(head, adv, grid, guide);
+  screen.append(head, adv, house, grid, guide);
   updateTime();
 
   if (store.breakDue()) { later(() => offerBreak().then(yes => { if (yes) showMove(app); }), 500); return; }
@@ -225,8 +239,13 @@ function showTunes() {
   if (!enter('mascots tunes', 'tunes')) return;
   const top = el('div', 'world-top');
   top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', 'Kokia muzika gros?'));
-  const grid = el('div', 'mas-grid'), my = nav;
-  music.TUNES.forEach((x, i) => {
+  const own = music.ownTune(), grid = el('div', 'mas-grid tunes7'), my = nav;
+  if (!own) {                                                  // savos melodijos dar nėra – kvietimas ją sukurti
+    const c = button('mas-card own-new', '<span class="tune-icon">🎼</span><span class="own-plus">+</span><b>Mano melodija</b>', () => { audio.sfx.tap(); showPiano(app); audio.say('stu:own'); });
+    c.style.setProperty('--c', '#FFC9E3'); c.style.animationDelay = '.36s';
+    grid.appendChild(c);
+  }
+  [...music.TUNES, ...(own ? [own] : [])].forEach((x, i) => {
     const c = button('mas-card' + (x.id === music.tuneId() ? ' cur' : ''), '', () => {
       store.getState().settings.tune = x.id; store.save();
       grid.querySelectorAll('.cur').forEach(n => n.classList.remove('cur'));
@@ -239,6 +258,7 @@ function showTunes() {
     c.append(el('span', 'tune-icon', x.icon), el('span', 'tune-bars', '<i></i><i></i><i></i><i></i>'), el('b', '', x.name));
     grid.appendChild(c);
   });
+  if (!own) grid.appendChild(grid.firstChild);                 // kvietimas – gale
   screen.append(top, grid, button('ok-btn mas-ok', '✔', () => { audio.sfx.good(); showHub(); }));
   audio.say('mus:pick');
   music.prepareAll(() => my === nav);
@@ -458,7 +478,7 @@ function updateTime() {
   if (left !== Infinity) { p.innerHTML = `⏳ <b>${Math.max(1, Math.ceil(left / 60))}</b> min.`; p.classList.toggle('low', left <= 300); }
 }
 const GRACE = 60;                                   // kiek sekundžių leidžiama pabaigti pradėtą veiklą
-const ACTIVE = ['game', 'story', 'jokes', 'move', 'duel', 'draw', 'color'];
+const ACTIVE = ['game', 'story', 'jokes', 'move', 'duel', 'draw', 'color', 'studio'];
 let lastTouch = Date.now(), lastTick = Date.now(), warned = 9, voice = null, speaking = false, quietSince = 0;
 addEventListener('pointerdown', () => { lastTouch = Date.now(); }, { capture: true, passive: true });
 audio.onSpeaking(on => { speaking = on; if (!on) quietSince = Date.now(); });
@@ -520,6 +540,7 @@ const app = { screen, games: GAMES, later, enter, play, icon: iconNode, back: go
 async function boot() {
   document.body.classList.toggle('no-captions', !store.getState().settings.captions);
   music.setEnabled(store.getState().settings.music);
+  music.setOwn(store.getState().song);
   music.setTune(store.getState().settings.tune);
   music.prepare();
   await Promise.all([audio.initAudio(), loadPhotos()]);
@@ -529,7 +550,7 @@ async function boot() {
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);
-  window.__dm = { GAMES, missing, VERSION, store, audio, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, jokes: i => showJokes(JOKE_SETS[i]), extra };
+  window.__dm = { GAMES, missing, VERSION, store, audio, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
   showStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

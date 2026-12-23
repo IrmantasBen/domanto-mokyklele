@@ -3,6 +3,7 @@ import { LETTERS, LETTER, SIMILAR, WORDS, shuffle, sample, pick } from '../data.
 import { el, tap, animate } from '../ui.js';
 import { pic } from '../art.js';
 import * as audio from '../audio.js';
+import * as learn from '../learn.js';
 
 export const EASY_LETTERS = 'AMOTESDILKNPURBV'.split('');
 const PALETTE = ['#FF5C8A', '#3D8BFF', '#FF8A3D', '#22B573', '#9B6BFF', '#14B8C4', '#F5B700', '#F2343B'];
@@ -21,6 +22,8 @@ export function wordWithHighlight(word, ch) {
 // Raidžių pasirinkimai: teisinga + panašios / atsitiktinės
 function letterOptions(target, k, pool, similar) {
   const set = new Set([target]);
+  // raidė, su kuria anksčiau supainiojo, irgi duodama pasirinkti
+  if (similar) for (const c of learn.confusedWith('l:' + target).map(x => x.slice(2)).filter(x => pool.includes(x)).slice(0, 1)) set.add(c);
   if (similar) for (const c of shuffle([...(SIMILAR[target] || '')])) { if (set.size >= Math.ceil(k / 2) + 1) break; if (LETTER[c]) set.add(c); }
   for (const c of shuffle(pool)) { if (set.size >= k) break; set.add(c); }
   return shuffle([...set]);
@@ -128,15 +131,17 @@ async function abcFind(api) {
   const wrap = el('div', 'abc-wrap solo'), grid = el('div', 'abc-grid');
   wrap.appendChild(grid);
   api.stage.appendChild(wrap);
-  const targets = sample(LETTERS, api.tasks);
-  let cur = 0, busy = false, resolveAll;
-  const ask = () => { grid.dataset.target = targets[cur].ch; busy = false; api.prompt('find:' + targets[cur].ch); };
+  const targets = learn.sample(LETTERS, api.tasks, l => 'l:' + l.ch);
+  let cur = 0, busy = false, first = true, resolveAll;
+  const ask = () => { grid.dataset.target = targets[cur].ch; busy = false; first = true; api.prompt('find:' + targets[cur].ch); };
   for (const l of LETTERS) {
     const b = el('button', 'abc-tile', l.ch);
     b.dataset.ch = l.ch;
     b.style.setProperty('--c', letterColor(l.ch));
     tap(b, async () => {
       if (busy || !api.alive) return;
+      if (first) learn.note('l:' + targets[cur].ch, l.ch === targets[cur].ch, 'l:' + l.ch);
+      first = false;
       if (l.ch !== targets[cur].ch) { api.wrong(b); return; }
       busy = true;
       b.classList.add('sel');
@@ -174,7 +179,7 @@ async function abcMissing(api) {
     await api.choose(opts.map(c => {
       const n = el('span', 'letter', c);
       n.style.color = letterColor(c);
-      return { node: n, correct: c === target, say: ['l:' + target], onPick: c === target ? () => { cells[gap].textContent = target; cells[gap].classList.remove('blank'); } : null };
+      return { node: n, key: 'l:' + c, correct: c === target, say: ['l:' + target], onPick: c === target ? () => { cells[gap].textContent = target; cells[gap].classList.remove('blank'); } : null };
     }), 'letters');
     api.step();
   }
@@ -185,7 +190,7 @@ export const findletter = {
   async play(api) {
     if (api.level === 5) return letterInWord(api);
     const pool = api.level === 1 ? EASY_LETTERS : LETTERS.map(l => l.ch);
-    const targets = sample(pool, api.tasks);
+    const targets = learn.sample(pool, api.tasks, c => 'l:' + c);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
       const target = targets[t];
@@ -203,8 +208,8 @@ export const findletter = {
       await api.choose(opts.map(c => {
         const n = el('span', 'letter', lower ? LETTER[c].lo : c);
         n.style.color = api.level === 4 ? '#26304A' : letterColor(c);      // 4 lygyje spalva nebepadeda
-        return { node: n, correct: c === target, say: ['l:' + target] };
-      }), 'letters');
+        return { node: n, key: 'l:' + c, correct: c === target, say: ['l:' + target] };
+      }), 'letters', 'l:' + target);
       api.step();
     }
   },
@@ -212,7 +217,7 @@ export const findletter = {
 
 // 5 lygis: kuriame žodyje yra nurodyta raidė
 async function letterInWord(api) {
-  const targets = sample(LETTERS.map(l => l.ch).filter(c => !'FHĮŲ'.includes(c) && WORDS.some(w => w.w.includes(c))), api.tasks);
+  const targets = learn.sample(LETTERS.map(l => l.ch).filter(c => !'FHĮŲ'.includes(c) && WORDS.some(w => w.w.includes(c))), api.tasks, c => 'l:' + c);
   for (const target of targets) {
     api.clear();
     const fits = w => w.len >= 3 && w.len <= 8;
@@ -225,7 +230,7 @@ async function letterInWord(api) {
     await api.choose(shuffle([w, ...others]).map(x => {
       const n = el('span', 'word', x.w);
       return { node: n, correct: x === w, say: ['l:' + target, 'w:' + w.w], onPick: x === w ? () => n.replaceChildren(...wordWithHighlight(w.w, target).childNodes) : null };
-    }), 'words hl');
+    }), 'words hl', 'l:' + target);
     api.step();
   }
 }
@@ -237,7 +242,7 @@ export const first = {
     if (api.level === 5) return startsWith(api);
     let words = WORDS.filter(w => !LETTERS.find(l => l.word === w.w && l.inner));
     if (api.level === 1) words = words.filter(w => w.len <= 5 && EASY_LETTERS.includes(w.w[0]));
-    const list = sample(words, api.tasks);
+    const list = learn.sample(words, api.tasks, w => 'l:' + w.w[0]);
     const allLetters = LETTERS.map(l => l.ch);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
@@ -255,8 +260,8 @@ export const first = {
       await api.choose(opts.map(c => {
         const n = el('span', 'letter', c);
         n.style.color = letterColor(c);
-        return { node: n, correct: c === target, say: ['l:' + target] };
-      }), 'letters');
+        return { node: n, key: 'l:' + c, correct: c === target, say: ['l:' + target] };
+      }), 'letters', 'l:' + target);
       const blank = box.querySelector('.blank');
       if (blank) { blank.textContent = target; blank.classList.add('filled'); }
       api.step();
@@ -278,8 +283,8 @@ async function lastLetter(api) {
     box.append(pic(w.pic, 'big'), hint);
     api.stage.appendChild(box);
     api.prompt('last:q', 'w:' + w.w);
-    await api.choose(letterOptions(target, 4, ['S', 'A', 'Ė', 'O', 'I', 'E', 'Ų', 'M'], false).map(c => ({ node: letterNode(c), correct: c === target, say: ['l:' + target],
-      onPick: c === target ? () => { hint.innerHTML = `${[...w.w].slice(0, -1).join('')}<span class="hl">${target}</span>`; } : null })), 'letters');
+    await api.choose(letterOptions(target, 4, ['S', 'A', 'Ė', 'O', 'I', 'E', 'Ų', 'M'], false).map(c => ({ node: letterNode(c), key: 'l:' + c, correct: c === target, say: ['l:' + target],
+      onPick: c === target ? () => { hint.innerHTML = `${[...w.w].slice(0, -1).join('')}<span class="hl">${target}</span>`; } : null })), 'letters', 'l:' + target);
     api.step();
   }
 }
@@ -288,7 +293,7 @@ async function lastLetter(api) {
 const VAGUE = ['🐂', '🍓', '🧢', '🐑', '🌲', '🦶', '🛠️', '🍭', '🐔', '🦛', '🍄', '🎂', '📱'];
 async function startsWith(api) {
   const pool = WORDS.filter(w => !w.family && !VAGUE.includes(w.pic));
-  const letters = sample([...new Set(pool.map(w => w.w[0]))], api.tasks);
+  const letters = learn.sample([...new Set(pool.map(w => w.w[0]))], api.tasks, c => 'l:' + c);
   for (const target of letters) {
     api.clear();
     const w = pick(pool.filter(x => x.w[0] === target));
@@ -299,7 +304,7 @@ async function startsWith(api) {
     api.stage.appendChild(card);
     api.prompt('firstpic:q', 'l:' + target);
     await api.choose(shuffle(opts).map(x => ({ node: pic(x.pic), correct: x === w, say: ['w:' + w.w],
-      onPick: x === w ? () => card.replaceChildren(wordWithHighlight(w.w, target)) : null })), 'pics large');
+      key: 'l:' + x.w[0], onPick: x === w ? () => card.replaceChildren(wordWithHighlight(w.w, target)) : null })), 'pics large', 'l:' + target);
     api.step();
   }
 }

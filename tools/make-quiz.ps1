@@ -1,4 +1,4 @@
-﻿# Iš tools\quiz.txt, quiz-2.txt, phrases-more.json, phrases-levels.json, phrases-play.json ir app\data\jokes.json, jokes2.json, english.json, stories.json
+﻿# Iš tools\quiz.txt, quiz-2.txt, phrases-more.json, phrases-levels.json, phrases-play.json, phrases-lab.json ir app\data\jokes.json, jokes2.json, english.json, stories.json
 # sukuria app\data\quiz.json ir app\data\phrases-extra.json (tekstai įgarsinimui; ID, prasidedantys „en:“, skaitomi anglišku balsu).
 # Google nenaudoja. Paleidžiamas automatiškai kartu su  .\tts.ps1 -Build
 #
@@ -52,8 +52,9 @@ foreach ($set in @(@('jk', 'jokes.json'), @('jk2', 'jokes2.json'))) {
     $jokeCount += $jokes.Count
 }
 
-# kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos; piešimas, judėjimas, žaidimas dviese)
-foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json') {
+# kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos; piešimas, judėjimas, žaidimas dviese;
+# namelis, muzikos studija, tyrinėtojas, šeimos klausimai)
+foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json') {
     foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
         if ($phr.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
         $phr[$p.Name] = $p.Value
