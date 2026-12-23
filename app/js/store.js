@@ -2,13 +2,15 @@
 import { STICKERS } from './data.js';
 
 const KEY = 'domanto-mokyklele-v1';
+export const MAX_LEVEL = 5;
 const today = () => new Date().toISOString().slice(0, 10);
 
 const defaults = () => ({
   stars: {},        // žaidimas -> surinktos žvaigždutės
   rounds: {},       // žaidimas -> sužaistų raundų skaičius
-  levels: {},       // žaidimas -> paskutinis pasirinktas lygis 1..3
-  unlocked: {},     // žaidimas -> aukščiausias atrakintas lygis 1..3
+  levels: {},       // žaidimas -> paskutinis pasirinktas lygis 1..5
+  unlocked: {},     // žaidimas -> aukščiausias atrakintas lygis 1..5
+  fiveLevels: true, // pažanga jau perkelta iš 3 lygių versijos
   best: {},         // žaidimas -> { lygis: geriausias žvaigždučių skaičius }
   stickers: [],     // surinkti lipdukai (indeksai STICKERS)
   playDay: today(),
@@ -22,7 +24,11 @@ let state = load();
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s) return { ...defaults(), ...s, settings: { ...defaults().settings, ...(s.settings || {}) } };
+    if (s) {
+      // iki 1.4.0 buvo 3 lygiai: kas trečiąjį jau įveikė, tam iškart atsirakina ketvirtas
+      if (!s.fiveLevels) for (const g in s.best || {}) if (s.best[g][3] >= 2 && s.unlocked?.[g] === 3) s.unlocked[g] = 4;
+      return { ...defaults(), ...s, fiveLevels: true, settings: { ...defaults().settings, ...(s.settings || {}) } };
+    }
   } catch {}
   return defaults();
 }
@@ -35,7 +41,7 @@ export function best(game, l) { return state.best[game]?.[l] || 0; }
 // Vaiko pasirinktas lygis (tik atrakintas)
 export function chooseLevel(game, l) { state.levels[game] = Math.max(1, Math.min(unlocked(game), l)); save(); }
 // Tėvų nustatytas lygis: atrakina iki jo, aukštesnius užrakina
-export function setLevel(game, l) { l = Math.max(1, Math.min(3, l)); state.levels[game] = l; state.unlocked[game] = l; save(); }
+export function setLevel(game, l) { l = Math.max(1, Math.min(MAX_LEVEL, l)); state.levels[game] = l; state.unlocked[game] = l; save(); }
 
 // Raundo pabaiga: žvaigždutės, naujo lygio atrakinimas, lipdukas
 export function finishRound(game, tasks, mistakes) {
@@ -46,8 +52,8 @@ export function finishRound(game, tasks, mistakes) {
   state.best[game] = { ...state.best[game], [lvl]: Math.max(best(game, lvl), stars) };
   // kitas lygis atsirakina, kai šis įveiktas bent dviem žvaigždutėmis
   let newLevel = 0;
-  if (stars >= 2 && lvl < 3 && unlocked(game) === lvl) { newLevel = lvl + 1; state.unlocked[game] = newLevel; }
-  const nextLevel = lvl < 3 && unlocked(game) > lvl ? lvl + 1 : 0;
+  if (stars >= 2 && lvl < MAX_LEVEL && unlocked(game) === lvl) { newLevel = lvl + 1; state.unlocked[game] = newLevel; }
+  const nextLevel = lvl < MAX_LEVEL && unlocked(game) > lvl ? lvl + 1 : 0;
   // naujas lipdukas – pirma nesurinkti, paskui bet kuris
   const missing = STICKERS.map((_, i) => i).filter(i => !state.stickers.includes(i));
   const sticker = missing.length ? missing[Math.floor(Math.random() * missing.length)] : Math.floor(Math.random() * STICKERS.length);

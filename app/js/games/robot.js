@@ -6,7 +6,7 @@ import * as audio from '../audio.js';
 
 const DIR = { up: [-1, 0, '⬆️'], right: [0, 1, '➡️'], down: [1, 0, '⬇️'], left: [0, -1, '⬅️'] };
 const BLOCKS = ['🌳', '🌵', '🧱', '🌲'];
-const GOALS = ['mikas', 'benas', 'domantas', 'senelis', 'mociute'];
+const GOALS = ['mikas', 'benas', 'domantas', 'senelis', 'mociute', 'vytis'];
 
 // Trumpiausias kelias (BFS) – krypčių sąrašas arba null
 function shortest(cols, rows, start, goal, blocked) {
@@ -41,14 +41,27 @@ function makeTask(level) {
       return { cols, rows, start, goal, blocked, slots, solution: p.map(d => ({ d, n: 1 })) };
     }
   }
-  // 3 lygis: 2–3 ilgos atkarpos, o vietos programoje tik tiek, kiek atkarpų – prireikia „pakartok“
-  const cols = 6, rows = 4;
+  // 4 lygis: pirma baterija, tada draugas. Kelias trumpiausias, telpa į 8 vietas.
+  if (level === 4) {
+    const cols = 6, rows = 4;
+    for (;;) {
+      const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i)), at = i => [Math.floor(i / cols), i % cols];
+      const start = at(cells[0]), goal = at(cells[1]), bat = at(cells[2]), blocked = new Set(cells.slice(3, 10));
+      const p1 = shortest(cols, rows, start, bat, new Set([...blocked, cells[1]])), p2 = p1 && shortest(cols, rows, bat, goal, blocked);
+      const direct = shortest(cols, rows, start, goal, blocked);
+      if (!p1 || !p2 || p1.length < 2 || p2.length < 2 || p1.length + p2.length < 5 || p1.length + p2.length > 8 || p1.length + p2.length === direct.length) continue;
+      return { cols, rows, start, goal, blocked, bat, slots: 8, solution: [...p1, ...p2].map(d => ({ d, n: 1 })) };
+    }
+  }
+  // 3 ir 5 lygis: ilgos atkarpos, o vietos programoje tik tiek, kiek atkarpų – prireikia „pakartok“ (5 lygyje dar ir baterija)
+  const cols = level === 5 ? 7 : 6, rows = level === 5 ? 5 : 4;
   for (;;) {
-    const segs = 2 + rnd(2), start = [rnd(rows), rnd(cols)];
+    const segs = level === 5 ? 3 + rnd(2) : 2 + rnd(2), start = [rnd(rows), rnd(cols)];
     let [r, c] = start, horiz = Math.random() < 0.5;
     const seen = new Set([r * cols + c]), solution = [];
-    let ok = true;
+    let ok = true, bat = null;
     for (let s = 0; s < segs && ok; s++) {
+      if (level === 5 && s === segs - 1) bat = [r, c];                       // baterija – ties paskutiniu posūkiu
       const d = horiz ? pick(['left', 'right']) : pick(['up', 'down']), n = 2 + rnd(horiz ? 3 : 2);
       for (let i = 0; i < n; i++) {
         r += DIR[d][0]; c += DIR[d][1];
@@ -59,7 +72,7 @@ function makeTask(level) {
     }
     if (!ok) continue;
     const free = Array.from({ length: cols * rows }, (_, i) => i).filter(i => !seen.has(i));
-    return { cols, rows, start, goal: [r, c], blocked: new Set(sample(free, 6)), slots: segs, solution };
+    return { cols, rows, start, goal: [r, c], blocked: new Set(sample(free, level === 5 ? 11 : 6)), bat, slots: segs, solution };
   }
 }
 
@@ -70,8 +83,8 @@ export const robot = {
     const goals = shuffle(GOALS);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
-      const task = makeTask(api.level), who = goals[t % goals.length];
-      const { cols, rows, start, goal, blocked, slots } = task;
+      const task = makeTask(api.level), who = goals[t % goals.length], loops = api.level === 3 || api.level === 5;
+      const { cols, rows, start, goal, blocked, slots, bat } = task;
       const board = el('div', 'rb-board');
       board.style.setProperty('--cols', cols); board.style.setProperty('--rows', rows);
       board._solution = task.solution;
@@ -83,6 +96,8 @@ export const robot = {
       }
       const target = el('div', 'rb-token goal'); target.appendChild(avatar(who)); place(target, goal);
       const hero = el('div', 'rb-token hero'); hero.append(avatar('azuolas'), el('i', '', '🤖')); place(hero, start);
+      const battery = bat && el('div', 'rb-token rb-bat', '🔋');
+      if (bat) { place(battery, bat); board.appendChild(battery); }
       board.append(target, hero);
 
       let prog = [], running = false;
@@ -102,12 +117,12 @@ export const robot = {
         b.dataset.d = d;
         b.addEventListener('pointerdown', () => {
           if (running || !api.alive) return;
-          if (prog.length >= slots) { audio.sfx.bad(); animate(strip, 'shake', 400); api.say(api.level === 3 ? 'rob:repeat' : 'rob:full'); return; }
+          if (prog.length >= slots) { audio.sfx.bad(); animate(strip, 'shake', 400); api.say(loops ? 'rob:repeat' : 'rob:full'); return; }
           prog.push({ d, n: 1 }); audio.sfx.tap(); draw();
         });
         pad.appendChild(b);
       }
-      if (api.level === 3) {
+      if (loops) {
         const rep = el('button', 'rb-key rb-rep', '🔁');
         rep.addEventListener('pointerdown', () => {
           if (running || !api.alive || !prog.length) return;
@@ -124,7 +139,7 @@ export const robot = {
           if (running || !api.alive) return;
           if (!prog.length) { audio.sfx.bad(); api.say('rob:how'); return; }
           running = true; draw(); audio.stop();
-          let [r, c] = start, fail = '';
+          let [r, c] = start, fail = '', charged = !bat;
           walk: for (let i = 0; i < prog.length; i++) {
             strip.children[i].classList.add('now');
             for (let k = 0; k < prog[i].n; k++) {
@@ -133,7 +148,8 @@ export const robot = {
               r = nr; c = nc; place(hero, [r, c]); audio.sfx.count(i + k);
               await wait(430);
               if (!api.alive) return;
-              if (r === goal[0] && c === goal[1]) { resolve(); return; }
+              if (!charged && r === bat[0] && c === bat[1]) { charged = true; battery.classList.add('got'); audio.sfx.sparkle(); }
+              if (r === goal[0] && c === goal[1]) { if (charged) { resolve(); return; } fail = 'rob:bat'; break walk; }
             }
             strip.children[i].classList.remove('now');
           }
@@ -141,15 +157,16 @@ export const robot = {
           api.say(fail || 'rob:short');
           await wait(900);
           if (!api.alive) return;
+          battery?.classList.remove('got');
           place(hero, start); running = false; draw();
         });
         const top = el('div', 'rb-top'), bottom = el('div', 'rb-bottom');
         top.append(board, pad); bottom.append(strip, del, go);
         draw();
         api.stage.append(top, bottom);
-        const ask = ['rob:' + who, 'rob:how'];
-        api.setPrompt(...ask, api.level === 3 ? 'rob:repeat' : null);
-        api.say(ask[0], t === 0 ? ask[1] : null, api.level === 3 && t < 2 ? 'rob:repeat' : null);
+        const extra = [bat ? 'rob:bat' : null, loops ? 'rob:repeat' : null].filter(Boolean);
+        api.setPrompt('rob:' + who, 'rob:how', ...extra);
+        api.say('rob:' + who, t === 0 && api.level < 4 ? 'rob:how' : null, ...(t < 2 ? extra : extra.slice(0, bat ? 1 : 0)));
       });
       hero.classList.add('there');
       await api.correct(target, ['fam:' + who]);

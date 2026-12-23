@@ -5,8 +5,8 @@ import { avatar, pic } from '../art.js';
 import * as audio from '../audio.js';
 
 // ---- Labirintas: nuvesk Domantą pas draugą ----
-const MAZE_SIZE = [[5, 3], [8, 5], [11, 7]];
-const FRIENDS = ['mikas', 'benas', 'senelis', 'mociute', 'azuolas'];
+const MAZE_SIZE = [[5, 3], [8, 5], [11, 7], [14, 9], [13, 8]];
+const FRIENDS = ['mikas', 'benas', 'senelis', 'mociute', 'azuolas', 'vytis'];
 
 // Labirintas be ciklų: open[r][c].r – praeinama į dešinę, .d – praeinama žemyn
 function makeMaze(cols, rows) {
@@ -69,8 +69,18 @@ export const maze = {
       const token = avatar('domantas', 'mz-av'), friend = avatar(who, 'mz-av');
       const place = (n, [r, c]) => { n.style.left = (c + 0.5) / cols * 100 + '%'; n.style.top = (r + 0.5) / rows * 100 + '%'; };
       place(friend, goal);
+      // 5 lygis: pakeliui reikia paimti dovaną – ji padedama aklavietėje, toli nuo tiesaus kelio
+      const straight = route([0, 0], goal, cols * rows);
+      let gift = null, giftNode = null;
+      if (api.level === 5) {
+        const ends = shuffle(open.flatMap((row, r) => row.map((_, c) => [r, c]))).filter(p => nb(p).length === 1 && !same(p, goal) && !same(p, [0, 0]) && !straight.some(q => same(q, p)));
+        gift = ends.map(p => ({ p, far: Math.min(...straight.map(q => route(q, p, 99).length)) })).sort((a, b) => b.far - a.far)[Math.min(2, ends.length - 1)].p;
+        giftNode = el('div', 'mz-av mz-gift', '🎁');
+        place(giftNode, gift);
+        box.append(giftNode);
+      }
       box.append(friend, token);
-      box._solution = route([0, 0], goal, cols * rows);      // naudoja automatinis testas
+      box._solution = gift ? [...route([0, 0], gift, 999), ...route(gift, goal, 999).slice(1)] : straight;      // naudoja automatinis testas
       let path = [[0, 0]], down = false, finished = false, resolveMaze;
       const head = () => path[path.length - 1];
       const redraw = () => { line.setAttribute('points', path.map(([r, c]) => `${(c + 0.5) * S},${(r + 0.5) * S}`).join(' ')); place(token, head()); };
@@ -89,6 +99,8 @@ export const maze = {
           if (back >= 0) path = path.slice(0, back + 1); else path.push(p);
         }
         audio.sfx.flip(); redraw();
+        if (giftNode && seg.some(p => same(p, gift))) { audio.sfx.sparkle(); giftNode.remove(); giftNode = null; api.say('maze:got'); }
+        if (same(head(), goal) && giftNode) { animate(giftNode, 'glow', 900); api.say('maze:gift'); return; }
         if (same(head(), goal)) { finished = true; resolveMaze(); }
       };
       box.addEventListener('pointerdown', e => {
@@ -105,7 +117,7 @@ export const maze = {
       const done = new Promise(r => (resolveMaze = r));
       api.stage.appendChild(box);
       redraw();
-      api.prompt('maze:' + who);
+      api.prompt('maze:' + who, gift ? 'maze:gift' : null);
       await done;
       await api.correct(box, [FAMILY[who].say]);
       api.step();
@@ -117,13 +129,24 @@ export const maze = {
 const CAT_INFO = {
   fruit: ['Vaisiai', '🍎'], animals: ['Gyvūnai', '🐶'], vehicles: ['Transportas', '🚗'], clothes: ['Drabužiai', '👕'],
   veggies: ['Daržovės', '🥕'], sea: ['Jūra', '🐟'], birds: ['Paukščiai', '🐦'],
+  flies: ['Skrenda', '✈️'], swims: ['Plaukia', '🐟'], land: ['Juda žeme', '🚗'],
+  winter: ['Žiema', '❄️'], summer: ['Vasara', '☀️'], autumn: ['Ruduo', '🍂'],
+  hot: ['Karšta', '🔥'], coldy: ['Šalta', '🧊'], sharp: ['Aštru', '✂️'],
+};
+// 5 lygis: rūšiuojama pagal savybę, o ne pagal rūšį
+const PROPS = {
+  flies: ['🦋', '🐝', '🦅', '🚁', '🚀', '🦇'], swims: ['⛵', '🐬', '🦈', '🚢', '🐙', '🐳'], land: ['🚂', '🐘', '🚲', '🦒', '🚌', '🐴'],
+  winter: ['⛄', '🛷', '⛸️', '🧤', '🧣', '🎿'], summer: ['🏖️', '🍦', '🕶️', '🍓', '👙', '🏊'], autumn: ['🍄', '🌰', '🎃', '🍁', '☂️', '🌧️'],
+  hot: ['☕', '🍲', '🌋', '☀️', '🕯️'], coldy: ['⛄', '🍦', '❄️', '🏔️', '🐧'], sharp: ['🔪', '🌵', '🦔', '🪚', '📌'],
 };
 const SORT_SETS = [
   [['fruit', 'vehicles'], ['animals', 'clothes'], ['vehicles', 'animals'], ['clothes', 'fruit']],
   [['fruit', 'veggies'], ['sea', 'birds']],
   [['fruit', 'veggies', 'clothes'], ['sea', 'birds', 'vehicles'], ['fruit', 'veggies', 'animals'], ['animals', 'vehicles', 'clothes']],
+  [['fruit', 'veggies', 'animals', 'birds'], ['sea', 'birds', 'vehicles', 'clothes'], ['fruit', 'veggies', 'sea', 'clothes'], ['animals', 'birds', 'sea', 'vehicles']],
+  [['flies', 'swims', 'land'], ['winter', 'summer', 'autumn'], ['hot', 'coldy', 'sharp']],
 ];
-const SORT_COUNT = [6, 8, 9];
+const SORT_COUNT = [6, 8, 9, 12, 12];
 
 export const sort = {
   id: 'sort', world: 'logic', tasksFor: level => SORT_COUNT[level - 1],
@@ -131,8 +154,8 @@ export const sort = {
     const cats = shuffle(pick(SORT_SETS[api.level - 1]));
     const per = Math.ceil(api.tasks / cats.length);
     // dėžės pavyzdys tarp daiktų nesikartoja; pomidoro nėra, nes dėl jo galima ginčytis
-    const queue = shuffle(cats.flatMap(c => sample(CATEGORIES[c].filter(x => x !== CAT_INFO[c][1] && x !== '🍅'), per).map(x => ({ c, x })))).slice(0, api.tasks);
-    const holder = el('div', 'sort-item'), boxes = el('div', 'sort-boxes');
+    const queue = shuffle(cats.flatMap(c => sample((PROPS[c] || CATEGORIES[c]).filter(x => x !== CAT_INFO[c][1] && x !== '🍅'), per).map(x => ({ c, x })))).slice(0, api.tasks);
+    const holder = el('div', 'sort-item'), boxes = el('div', 'sort-boxes n' + cats.length);
     let i = 0, busy = false, resolveAll;
     const show = () => { holder.innerHTML = ''; holder.dataset.cat = queue[i].c; const p = pic(queue[i].x); holder.appendChild(p); animate(p, 'pop', 400); busy = false; };
     for (const c of cats) {
@@ -157,7 +180,8 @@ export const sort = {
     api.stage.append(holder, boxes);
     const all = new Promise(r => (resolveAll = r));
     show();
-    api.prompt('sort:q');
+    if (api.level >= 4) api.screen.classList.add('cap-top');
+    api.prompt(api.level === 5 ? 'sort:prop' : 'sort:q');
     await all;
     await api.correct(boxes);
   },

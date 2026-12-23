@@ -77,6 +77,15 @@
       ev(cf, 'pointerdown', x, y - R); ev(cf, 'pointermove', x + R * Math.sin(a), y - R * Math.cos(a)); ev(cf, 'pointerup');
       await sl(30); press(ok); return true;
     }
+    const pk = $('.park-board');
+    if (pk) {
+      if (!tried.has(pk)) { tried.add(pk); press($('.park-btn')); if (!$('.park-car.tip .park-arrow')) throw new Error('nėra mašinų užuominos'); }
+      if (!pk.classList.contains('open')) {
+        const m = pk._auto(), q = m.node.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
+        ev(m.node, 'pointerdown', x, y); ev(m.node, 'pointermove', x + (m.h ? m.px : 0), y + (m.h ? 0 : m.px)); ev(m.node, 'pointerup');
+      }
+      return true;
+    }
     if ($('.day-row')) {
       const l = $$('.day-card:not(.done)').sort((a, b) => a.dataset.rank - b.dataset.rank);
       if (l.length > 1 && !tried.has(l[1])) { tried.add(l[1]); press(l[1]); await sl(30); if (l[1].classList.contains('done')) throw new Error('priimta bloga eilė'); }
@@ -93,7 +102,7 @@
       const total = +till.dataset.total, sum = () => $$('.tray .coin-btn').reduce((a, c) => a + +c.dataset.v, 0), src = v => $(`.coin-src[data-v="${v}"]`), ok = $('.ok-btn');
       if (!tried.has(till)) { tried.add(till); press(ok); await sl(30); while (sum() <= total) press(src(1)); press(ok); await sl(30); }
       while (sum() > total) press($('.tray .coin-btn'));
-      while (sum() < total) press(total - sum() > 1 && src(2) ? src(2) : src(1));
+      while (sum() < total) press(total - sum() >= 5 && src(5) ? src(5) : total - sum() > 1 && src(2) ? src(2) : src(1));
       if (parseInt($('.tray-sum').textContent) !== total) throw new Error('bloga suma');
       press(ok); return true;
     }
@@ -129,10 +138,11 @@
   }
 
   // Juokeliai: pereina visus, patikrina tekstus, atomazgą, balsus ir grįžimą. Grąžina klaidų sąrašą.
-  window.__jokestest = async () => {
-    const bad = [], seen = new Set(); await __dm.extra;
-    const total = (await (await fetch('data/jokes.json')).json()).length;
-    await __dm.jokes(); await sl(200);
+  // set – rinkinio numeris (0 – pirmieji, 1 – nauji)
+  window.__jokestest = async (set = 0) => {
+    const bad = [], seen = new Set(), pre = ['jk', 'jk2'][set]; await __dm.extra;
+    const total = (await (await fetch(['data/jokes.json', 'data/jokes2.json'][set])).json()).length;
+    await __dm.jokes(set); await sl(200);
     for (let i = 0; i < total; i++) {
       const t = $('.joke-a').textContent; seen.add(t);
       if (!t || !$('.joke-pics').children.length) bad.push('tuščias ' + i);
@@ -142,13 +152,13 @@
       press($('.joke-main')); await sl(300);
     }
     if (seen.size !== total) bad.push(`parodyta ${seen.size} iš ${total}`);
-    for (let i = 0; i < total; i++) for (const k of 'ab') if (!__dm.audio.hasVoice(`jk:${i}:${k}`)) bad.push(`nėra balso jk:${i}:${k}`);
+    for (let i = 0; i < total; i++) for (const k of 'ab') if (!__dm.audio.hasVoice(`${pre}:${i}:${k}`)) bad.push(`nėra balso ${pre}:${i}:${k}`);
     press($('.btn.home')); await sl(200);
-    if (!$('.world-grid')) bad.push('negrįžo į pagrindinį langą');
+    if ($$('.joke-set').length !== 2) bad.push('negrįžo į rinkinių langą');
     return { total, seen: seen.size, bad };
   };
 
-  window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3]) => {
+  window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3, 4, 5]) => {
     const src = [...document.scripts].find(s => /autotest/.test(s.src)).src;
     document.querySelectorAll('.at-frame').forEach(f => f.remove());
     const frames = await Promise.all(Array.from({ length: n }, async (_, k) => {
@@ -167,7 +177,7 @@
     window.__par = () => { const all = frames.flatMap(w => w.__results || []); return { finished: frames.every(w => w.__finished), n: all.length, bad: all.filter(r => !r.ok || r.notes.length) }; };
   };
 
-  window.__autotest = async (ids = Object.keys(__dm.GAMES), levels = [1, 2, 3]) => {
+  window.__autotest = async (ids = Object.keys(__dm.GAMES), levels = [1, 2, 3, 4, 5]) => {
     const mod = await import('/js/games/trace-data.js');
     const results = (window.__results = []); window.__finished = false;
     const errs = [];
@@ -201,7 +211,7 @@
               const bs = $$('.balloon:not(.gone)').sort((a, b) => +a.textContent.trim() - +b.textContent.trim());
               press(bs[0]); if (!bs[0].classList.contains('gone')) press(bs[bs.length - 1]);
             } else if ($('.abc-card') && $('.abc-tile:not(.seen)') && $$('.abc-tile.seen').length < 8) press($$('.abc-tile:not(.seen)')[Math.floor(Math.random() * 20)]);
-            else if (canvas && !tried.has(canvas) && $('.chip.cur')) { tried.add(canvas); await traceLetter(canvas, $('.chip.cur').textContent, mod); }
+            else if (canvas && !tried.has(canvas) && $('.chip.cur')) { tried.add(canvas); await traceLetter(canvas, $('.chip.cur').dataset.ch || $('.chip.cur').textContent, mod); }
             else if (puz) await puzzleStep(puz);
             else if ($('.tile:not(.used)')) { for (const t of $$('.tile:not(.used)')) { const n = $$('.slot.filled').length; press(t); if ($$('.slot.filled').length > n) break; } }
             else if ($('.mcard:not(.open)')) { const c = $('.mcard:not(.open)'), m = $$('.mcard:not(.open)').find(x => x !== c && x.dataset.face === c.dataset.face); press(c); await sl(10); if (m) press(m); }
@@ -237,9 +247,9 @@ window.__tracetest = async ({ wobble = 0, cut = 0 } = {}) => {
   screen.innerHTML = '<div class="stage" style="height:80vh"></div>';
   const st = screen.firstChild, VB = { x: -8, y: -34, w: 116, h: 162 }, failed = [];
   const fire = (n, t, x, y) => n.dispatchEvent(new PointerEvent(t, { bubbles: true, button: 0, pointerId: 1, clientX: x, clientY: y }));
-  for (const level of [1, 2, 3]) for (const ch of Object.keys(M.TRACE)) {
+  for (const level of [1, 2, 3, 4, 5]) for (const ch of Object.keys(M.TRACE)) {
     let done = false;
-    const R = [17, 14, 11][level - 1];
+    const R = T.tolerance(level);
     const api = { alive: true, level, stage: st, clear() { st.innerHTML = ''; }, setPrompt() {}, say: async () => {}, mistake() {}, step() {}, correct: async () => { done = true; } };
     T.traceItems(api, [ch], 'x'); await sl(8);
     const c = st.querySelector('canvas'), r = c.getBoundingClientRect(), sc = Math.min(r.width / VB.w, r.height / VB.h);

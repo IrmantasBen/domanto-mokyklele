@@ -61,6 +61,12 @@ const PEOPLE = {
     hair: '<path d="M50 98 Q42 60 66 50 Q74 34 98 42 Q122 32 134 50 Q160 60 150 98 Q144 76 126 74 Q112 78 100 70 Q86 80 72 74 Q56 80 50 98Z" fill="#D9622B"/>',
     extra: '<g fill="#D98A5B"><circle cx="66" cy="117" r="2"/><circle cx="73" cy="121" r="2"/><circle cx="67" cy="125" r="2"/><circle cx="134" cy="117" r="2"/><circle cx="127" cy="121" r="2"/><circle cx="133" cy="125" r="2"/></g><g stroke="#fff" stroke-width="6"><path d="M46 172 Q100 160 154 172"/><path d="M38 188 Q100 176 162 188"/></g>',
   },
+  vytis: {
+    bg: '#E9E2FF', shirt: '#14A0AE', head: [100, 103, 49, 49],
+    hairBack: '<path d="M46 116 Q40 60 100 56 Q160 60 154 116 Q152 126 146 122 L54 122 Q48 126 46 116Z" fill="#6B4A2B"/>',
+    hair: '<path d="M52 92 Q58 78 74 80 Q88 90 100 80 Q114 92 128 80 Q144 78 148 92 Q140 70 100 68 Q60 70 52 92Z" fill="#6B4A2B"/><path d="M50 78 Q50 34 100 32 Q150 34 150 78 Q100 60 50 78Z" fill="#8E44D9"/><path d="M44 80 Q100 56 156 80 Q152 90 138 84 Q100 70 62 84 Q48 90 44 80Z" fill="#6C2FB3"/><circle cx="100" cy="32" r="5" fill="#6C2FB3"/><path d="M100 44 l3.4 7 7.6 1 -5.6 5.3 1.4 7.6 -6.8-3.7 -6.8 3.7 1.4-7.6 -5.6-5.3 7.6-1z" fill="#FFD21F"/>',
+    extra: '<path d="M62 170 Q100 182 138 170 L140 180 Q100 192 60 180Z" fill="#fff" opacity=".9"/>',
+  },
 };
 
 // Veido išraiška: akys ir burna pagal nuotaiką (joy, sad, angry, scared, surprised, tired); be jos – įprasta šypsena
@@ -182,7 +188,24 @@ const SHAPE_EL = {
   heart: '<path d="M50 90 C18 68 4 50 4 31 C4 15 17 6 30 6 C40 6 47 12 50 20 C53 12 60 6 70 6 C83 6 96 15 96 31 C96 50 82 68 50 90Z"/>',
   oval: '<ellipse cx="50" cy="50" rx="47" ry="30"/>',
   diamond: '<path d="M50 3 L88 50 L50 97 L12 50Z"/>',
+  penta: '<path d="M50 5 L96 38.5 L78 92 L22 92 L4 38.5Z"/>',
+  hexa: '<path d="M27 9 L73 9 L97 50 L73 91 L27 91 L3 50Z"/>',
+  trap: '<path d="M27 20 L73 20 L97 82 L3 82Z"/>',
+  half: '<path d="M4 72 A46 46 0 0 1 96 72Z"/>',
+  cross: '<path d="M35 5 H65 V35 H95 V65 H65 V95 H35 V65 H5 V35 H35Z"/>',
 };
+// Erdviniai kūnai (šviesesnis ir tamsesnis šonas)
+export function solidSVG(type, color) {
+  const lt = 'fill="#fff" opacity=".35"', dk = 'fill="#000" opacity=".2"', ln = 'fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2.6" stroke-linejoin="round"';
+  const body = {
+    cube: `<path d="M50 6 L92 28 V74 L50 96 L8 74 V28Z" fill="${color}"/><path d="M50 6 L92 28 L50 50 L8 28Z" ${lt}/><path d="M92 28 V74 L50 96 V50Z" ${dk}/><path d="M50 6 L92 28 V74 L50 96 L8 74 V28Z M8 28 L50 50 L92 28 M50 50 V96" ${ln}/>`,
+    ball: `<circle cx="50" cy="50" r="44" fill="${color}"/><path d="M50 94 A44 44 0 0 0 82 20 A52 52 0 0 1 14 76 A44 44 0 0 0 50 94Z" ${dk}/><ellipse cx="34" cy="30" rx="13" ry="9" fill="#fff" opacity=".7" transform="rotate(-35 34 30)"/><circle cx="50" cy="50" r="44" ${ln}/>`,
+    cylinder: `<path d="M14 20 V80 A36 14 0 0 0 86 80 V20Z" fill="${color}"/><path d="M62 33 V93.4 A36 14 0 0 0 86 80 V20 A36 14 0 0 1 62 33Z" ${dk}/><ellipse cx="50" cy="20" rx="36" ry="14" fill="${color}"/><ellipse cx="50" cy="20" rx="36" ry="14" ${lt}/><path d="M14 20 V80 A36 14 0 0 0 86 80 V20" ${ln}/><ellipse cx="50" cy="20" rx="36" ry="14" ${ln}/>`,
+    cone: `<path d="M50 4 L90 80 A40 14 0 0 1 10 80Z" fill="${color}"/><path d="M50 4 L90 80 A40 14 0 0 1 62 93.4Z" ${dk}/><path d="M50 4 L90 80 A40 14 0 0 1 10 80Z M10 80 A40 14 0 0 1 90 80" ${ln}/>`,
+    pyramid: `<path d="M48 6 L94 72 L58 94 L6 78Z" fill="${color}"/><path d="M48 6 L94 72 L58 94Z" ${dk}/><path d="M48 6 L94 72 L58 94 L6 78Z M48 6 L58 94" ${ln}/>`,
+  }[type];
+  return `<svg viewBox="-4 -2 108 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+}
 export function shapeSVG(type, color, rot = 0) {
   const stroke = color.toUpperCase() === '#FFFFFF' ? '#B8B8C8' : 'rgba(0,0,0,.18)';
   return `<svg viewBox="-4 -4 108 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

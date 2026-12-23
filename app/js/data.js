@@ -10,11 +10,12 @@ export const FAMILY = {
   mociute:  { id: 'mociute',  name: 'MOČIUTĖ',  full: 'SANDRA',   say: 'fam:mociute' },
   mikas:    { id: 'mikas',    name: 'MIKAS',    full: 'MIKAS',    say: 'fam:mikas' },
   benas:    { id: 'benas',    name: 'BENAS',    full: 'BENAS',    say: 'fam:benas' },
+  vytis:    { id: 'vytis',    name: 'VYTIS',    full: 'VYTIS',    say: 'fam:vytis' },
 };
 // Pilni vardai tėvų zonai
 export const PERSON_TITLES = {
   tetis: 'Tėtis Irmantas', mama: 'Mama Simona', domantas: 'Domantas', azuolas: 'Ąžuolas',
-  senelis: 'Senelis Danas', mociute: 'Močiutė Sandra', mikas: 'Mikas (darželis)', benas: 'Benas (darželis)',
+  senelis: 'Senelis Danas', mociute: 'Močiutė Sandra', mikas: 'Mikas (darželis)', benas: 'Benas (darželis)', vytis: 'Giminaitis Vytis',
 };
 export const FAMILY_IDS = Object.keys(FAMILY);
 
@@ -65,7 +66,7 @@ export const SIMILAR = {
 export const WORDS = [
   ['MAMA', '@mama'], ['TĖTIS', '@tetis'], ['DOMANTAS', '@domantas'], ['ĄŽUOLAS', '@azuolas'],
   ['SIMONA', '@mama'], ['IRMANTAS', '@tetis'],
-  ['SENELIS', '@senelis'], ['MOČIUTĖ', '@mociute'], ['DANAS', '@senelis'], ['SANDRA', '@mociute'], ['MIKAS', '@mikas'], ['BENAS', '@benas'],
+  ['SENELIS', '@senelis'], ['MOČIUTĖ', '@mociute'], ['DANAS', '@senelis'], ['SANDRA', '@mociute'], ['MIKAS', '@mikas'], ['BENAS', '@benas'], ['VYTIS', '@vytis'],
   ['TELEFONAS', '📱'], ['KROKODILAS', '🐊'], ['ANANASAS', '🍍'], ['AUTOBUSAS', '🚌'], ['POMIDORAS', '🍅'], ['DINOZAURAS', '🦖'],
   ['ŽIRAFA', '🦒'], ['BEŽDŽIONĖ', '🐵'], ['VĖŽLYS', '🐢'], ['LEDAI', '🍦'], ['MORKA', '🥕'],
   ['ŠUO', '🐶'], ['KATĖ', '🐱'], ['PELĖ', '🐭'], ['LAPĖ', '🦊'], ['BITĖ', '🐝'], ['OŽYS', '🐐'],
@@ -84,7 +85,7 @@ export const WORD = Object.fromEntries(WORDS.map(x => [x.w, x]));
 
 // Žodžiai, suskaidyti skiemenimis („Kiek skiemenų?“)
 export const CLAP_WORDS = ['ŠUO',
-  'MA-MA', 'TĖ-TIS', 'DA-NAS', 'SAN-DRA', 'MI-KAS', 'BE-NAS', 'KA-TĖ', 'LA-PĖ', 'PE-LĖ', 'BI-TĖ', 'NA-MAS', 'ME-DIS', 'BA-TAS',
+  'MA-MA', 'TĖ-TIS', 'DA-NAS', 'SAN-DRA', 'MI-KAS', 'BE-NAS', 'VY-TIS', 'KA-TĖ', 'LA-PĖ', 'PE-LĖ', 'BI-TĖ', 'NA-MAS', 'ME-DIS', 'BA-TAS',
   'LO-VA', 'KO-JA', 'RAN-KA', 'GĖ-LĖ', 'VAR-LĖ', 'MEŠ-KA', 'SAU-LĖ', 'UO-GA', 'LE-DAI', 'MOR-KA', 'VĖŽ-LYS',
   'DO-MAN-TAS', 'SI-MO-NA', 'IR-MAN-TAS', 'SE-NE-LIS', 'MO-ČIU-TĖ', 'BA-NA-NAS', 'RA-KE-TA', 'MA-ŠI-NA', 'KE-PU-RĖ', 'MĖ-NU-LIS',
   'RO-BO-TAS', 'KA-MUO-LYS', 'O-BUO-LYS', 'ŽI-RA-FA', 'DVI-RA-TIS',
@@ -94,6 +95,8 @@ export const CLAP_WORDS = ['ŠUO',
 
 export const SYLLABLES = ['MA', 'MO', 'MU', 'ME', 'MI', 'LA', 'LO', 'LU', 'SA', 'SO', 'SU', 'TA', 'TO', 'TU',
   'RA', 'RO', 'NA', 'NO', 'KA', 'KO', 'PA', 'PO', 'BA', 'DA', 'DU', 'VA', 'ŠA', 'ŽU'];
+// 4 lygis – trijų raidžių skiemenys
+export const SYLLABLES3 = ['MAS', 'LIS', 'TAS', 'NAS', 'KAS', 'VAR', 'KAR', 'LAP', 'TOR', 'MED', 'RAN', 'SAU', 'PAS', 'LEN', 'BAL', 'KUR', 'MIŠ', 'DAR'];
 
 export const SHAPES = {
   circle:   { name: 'apskritimas' },
@@ -106,6 +109,8 @@ export const SHAPES = {
   diamond:  { name: 'rombas' },
 };
 export const SHAPE_IDS = Object.keys(SHAPES);
+export const SHAPES_HARD = ['penta', 'hexa', 'trap', 'half', 'cross'];          // 4 lygis
+export const SOLIDS = ['cube', 'ball', 'cylinder', 'cone', 'pyramid'];          // 5 lygis – erdviniai kūnai
 
 export const COLORS = {
   red:    { hex: '#F2343B' },
@@ -120,6 +125,12 @@ export const COLORS = {
   white:  { hex: '#FFFFFF' },
 };
 export const COLOR_IDS = Object.keys(COLORS);
+// 4 lygis – atspalviai
+export const SHADES = {
+  sky: { hex: '#7FD3FF' }, gray: { hex: '#9AA3B5' }, lime: { hex: '#B9E31C' }, navy: { hex: '#16247A' }, sand: { hex: '#EAD2A2' }, wine: { hex: '#8C1236' },
+};
+// 5 lygis – spalvų maišymas: [pirma, antra, kas išeina]
+export const MIXES = [['red', 'yellow', 'orange'], ['blue', 'yellow', 'green'], ['red', 'blue', 'purple'], ['red', 'white', 'pink'], ['black', 'white', 'gray'], ['blue', 'white', 'sky']];
 export const COLOR_LEVELS = [
   ['red', 'blue', 'yellow', 'green'],
   ['red', 'blue', 'yellow', 'green', 'orange', 'purple', 'pink'],
@@ -144,6 +155,7 @@ export const COUNT_STORIES = [
   { id: 'carrot', obj: '🥕', who: 'senelis' },
   { id: 'bear',   obj: '🧸', who: 'mikas' },
   { id: 'bug',    obj: '🐞', who: 'benas' },
+  { id: 'dino',   obj: '🦖', who: 'vytis' },
 ];
 
 export const CATEGORIES = {
@@ -162,8 +174,11 @@ export const STICKERS = ['🦁', '🐯', '🐻', '🐼', '🦊', '🐸', '🐵',
   '🎈', '🌈', '⭐', '🍦', '🍩', '🎂', '🎁', '🏆', '👑'];
 
 // Viktorinos temos (klausimai – tools/quiz.txt)
-export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas'];
-const QUIZ_LEVELS = ['lengvi klausimai', 'sunkesni klausimai', 'tikriems žinovams'];
+export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas',
+  'dinozaurai', 'pasakos', 'sportas', 'maistas', 'profesijos', 'muzika'];
+// Klausimų rinkiniai, kurie yra kitose skiltyse: tema -> pasaulis
+export const QUIZ_ELSEWHERE = { misles: 'riddles', masinos: 'cars' };
+const QUIZ_LEVELS = ['lengvi klausimai', 'sunkesni klausimai', 'žinovams', 'tikras iššūkis', 'viktorinos meistrams'];
 
 // Pasauliai ir jų žaidimai (žaidimų moduliai – js/games/*)
 export const WORLDS = [
@@ -175,48 +190,62 @@ export const WORLDS = [
   { id: 'memory',  title: 'Atmintis ir dėmesys', icon: '🧠', color: '#F5B700', games: ['memory', 'gone', 'simon', 'diff'] },
   { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['robot', 'maze', 'sort', 'pattern', 'odd', 'shadow'] },
   { id: 'daily',   title: 'Kasdienybė', icon: '🏡', color: '#5468D4', games: ['clock', 'shop', 'feel'] },
-  { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8503A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
+  { id: 'english', title: 'Anglų kalba', icon: 'flag:GB', color: '#2E5FC2', games: ['en_listen', 'en_word', 'en_pairs', 'en_num', 'en_count', 'en_color'] },
+  { id: 'cars',    title: 'Mašinos', icon: '🏎️', color: '#D93A3A', games: ['car_logo', 'car_sign', 'car_park', 'qz_masinos'] },
+  { id: 'riddles', title: 'Mįslės', icon: '🔮', color: '#A24BC9', games: ['qz_misles'] },
+  { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8703A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
   { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },     // atskiras langas – js/jokes.js
 ];
 
-// Žaidimas -> [pavadinimas, ikona, ką reiškia 1, 2 ir 3 lygis]
+// Žaidimas -> [pavadinimas, ikona, ką reiškia 1–5 lygis]
 export const GAME_INFO = {
-  count: ['Suskaičiuok', '🍎', ['iki 5', 'iki 10', 'iki 15']],
-  basket: ['Krepšelis', '🧺', ['iki 5', 'iki 10', 'su sudėtimi']],
-  more: ['Kas turi daugiau?', '⚖️', ['ryškus skirtumas', 'daugiau ar mažiau', 'skiriasi vienu']],
-  balloons: ['Balionai', '🎈', ['1–5', '1–8', '1–10 ir atgal']],
-  missing: ['Praleistas skaičius', '🚂', ['iki 7', 'iki 15', 'atgal ir kas antras']],
-  add: ['Sudėk ir atimk', '➕', ['suma iki 5', 'suma iki 10', 'ir atimtis']],
-  abc: ['Abėcėlė', '🔤', ['susipažink', 'surask raidę', 'raidžių eilė']],
-  findletter: ['Rask raidę', '🔍', ['3 raidės', 'panašios raidės', 'ir mažosios']],
-  bubbles: ['Raidžių burbulai', '🎯', ['6 burbulai', '9 burbulai', 'ir mažosios']],
-  first: ['Pirmoji raidė', '🐱', ['su užuomina', 'visos raidės', 'panašios raidės']],
-  trname: ['Mano vardas', '@domantas', ['su rodyklėmis', 'su taškeliais', 'savarankiškai']],
-  trfamily: ['Artimųjų vardai', '@mama', ['trumpi vardai', 'ilgesni vardai', 'ilgi vardai']],
-  trletters: ['Raidės', '✏️', ['tiesios raidės', 'apvalios raidės', 'visa abėcėlė']],
-  trdigits: ['Skaičiai', '🔢', ['1–5', '0–9', 'savarankiškai']],
-  who: ['Kas čia?', '@senelis', ['3 žodžiai', '4 žodžiai', 'vardai']],
-  syl: ['Skiemenys', '👂', ['3 skiemenys', '4 skiemenys', 'panašūs']],
-  clap: ['Kiek skiemenų?', '👏', ['suskaidyta', 'visas žodis', 'tik paveikslėlis']],
-  word: ['Žodis ir paveikslėlis', '🖼️', ['trumpi žodžiai', 'ilgesni', 'panašūs žodžiai']],
-  build: ['Sudėliok žodį', '🧩', ['su užuomina', 'be užuominos', 'su papildomomis']],
-  shape: ['Rask figūrą', '🔺', ['5 figūros', '8 figūros', 'panašios, pasuktos']],
-  color: ['Spalvos', '🎨', ['4 spalvos', '7 spalvos', '10 spalvų']],
-  order: ['Nuo mažo iki didelio', '📏', ['3 daiktai', '4 daiktai', '5 daiktai ir atgal']],
-  puzzle: ['Figūrų dėlionė', '🏠', ['spalvota užuomina', 'be spalvų', 'daug detalių']],
-  memory: ['Šeimos kortelės', '🃏', ['3 poros', '4 poros', '6 poros']],
-  gone: ['Kas dingo?', '🎩', ['3 daiktai', '4 daiktai', '6 daiktai']],
-  simon: ['Pakartok melodiją', '🎵', ['2–3 garsai', '3–4 garsai', '4–6 garsai']],
-  maze: ['Labirintas', '🌀', ['mažas', 'vidutinis', 'didelis']],
-  sort: ['Rūšiuok', '📦', ['2 dėžės', 'panašūs daiktai', '3 dėžės']],
-  pattern: ['Kas bus toliau?', '🔁', ['paprasta seka', 'ilgesnė seka', 'sudėtinga seka']],
-  odd: ['Kas netinka?', '🤔', ['3 daiktai', '4 daiktai', 'panašūs daiktai']],
-  shadow: ['Šešėliai', '👤', ['3 šešėliai', '4 šešėliai', 'panašūs']],
-  diff: ['Rask skirtumus', '🔎', ['3 skirtumai', '5 skirtumai', '7 skirtumai']],
-  robot: ['Vesk robotuką', '🤖', ['3 žingsniai', 'su kliūtimis', 'su pakartojimu']],
-  clock: ['Kiek valandų?', '🕐', ['sveikos valandos', 'pusvalandžiai', 'dienos eilė']],
-  shop: ['Parduotuvė', '🛒', ['2 prekės', '3 prekės', 'iš atminties, su grąža']],
-  feel: ['Kaip jaučiasi?', '😊', ['3 jausmai', '6 jausmai', 'kaip pasielgti']],
+  count: ['Suskaičiuok', '🍎', ['iki 5', 'iki 10', 'iki 15', 'iki 20', 'tarp kitų daiktų']],
+  basket: ['Krepšelis', '🧺', ['iki 5', 'iki 10', 'su sudėtimi', 'trys skaičiai', 'kiek trūksta?']],
+  more: ['Kas turi daugiau?', '⚖️', ['ryškus skirtumas', 'daugiau ar mažiau', 'skiriasi vienu', 'trys vaikai', 'palygink sumas']],
+  balloons: ['Balionai', '🎈', ['1–5', '1–8', '1–10 ir atgal', 'kas antras', 'dešimtimis iki 100']],
+  missing: ['Praleistas skaičius', '🚂', ['iki 7', 'iki 15', 'atgal ir kas antras', 'kas trečias', 'po 5 ir po 10']],
+  add: ['Sudėk ir atimk', '➕', ['suma iki 5', 'suma iki 10', 'ir atimtis', 'iki 20', 'paslėptas skaičius']],
+  abc: ['Abėcėlė', '🔤', ['susipažink', 'surask raidę', 'raidžių eilė', 'prieš ir po', 'surikiuok raides']],
+  findletter: ['Rask raidę', '🔍', ['3 raidės', 'panašios raidės', 'ir mažosios', '6 raidės', 'raidė žodyje']],
+  bubbles: ['Raidžių burbulai', '🎯', ['6 burbulai', '9 burbulai', 'ir mažosios', '15 burbulų', 'dvi raidės iškart']],
+  first: ['Pirmoji raidė', '🐱', ['su užuomina', 'visos raidės', 'panašios raidės', 'paskutinė raidė', 'kas prasideda raide?']],
+  trname: ['Mano vardas', '@domantas', ['su rodyklėmis', 'su taškeliais', 'savarankiškai', 'mažosios raidės', 'iš atminties']],
+  trfamily: ['Artimųjų vardai', '@mama', ['trumpi vardai', 'ilgesni vardai', 'ilgi vardai', 'mažosios raidės', 'iš atminties']],
+  trletters: ['Raidės', '✏️', ['tiesios raidės', 'apvalios raidės', 'visa abėcėlė', 'mažosios raidės', 'iš atminties']],
+  trdigits: ['Skaičiai', '🔢', ['1–5', '0–9', 'savarankiškai', 'iš atminties', 'suskaičiuok ir parašyk']],
+  who: ['Kas čia?', '@senelis', ['3 žodžiai', '4 žodžiai', 'vardai', 'mažosios raidės', 'perskaityk pats']],
+  syl: ['Skiemenys', '👂', ['3 skiemenys', '4 skiemenys', 'panašūs', 'iš trijų raidžių', 'sujunk į žodį']],
+  clap: ['Kiek skiemenų?', '👏', ['suskaidyta', 'visas žodis', 'tik paveikslėlis', 'ilgiausias žodis', 'surask pagal skaičių']],
+  word: ['Žodis ir paveikslėlis', '🖼️', ['trumpi žodžiai', 'ilgesni', 'panašūs žodžiai', 'perskaityk pats', 'mažosios raidės']],
+  build: ['Sudėliok žodį', '🧩', ['su užuomina', 'be užuominos', 'su papildomomis', 'ilgi žodžiai', 'tik iš klausos']],
+  shape: ['Rask figūrą', '🔺', ['5 figūros', '8 figūros', 'panašios, pasuktos', 'daugiakampiai', 'kubas, rutulys…']],
+  color: ['Spalvos', '🎨', ['4 spalvos', '7 spalvos', '10 spalvų', 'atspalviai', 'maišyk spalvas']],
+  order: ['Nuo mažo iki didelio', '📏', ['3 daiktai', '4 daiktai', '5 daiktai ir atgal', '6 daiktai', 'tikri dydžiai']],
+  puzzle: ['Figūrų dėlionė', '🏠', ['spalvota užuomina', 'be spalvų', 'daug detalių', 'dideli paveikslai', 'tik siluetas']],
+  memory: ['Šeimos kortelės', '🃏', ['3 poros', '4 poros', '6 porų', '8 poros', '10 porų']],
+  gone: ['Kas dingo?', '🎩', ['3 daiktai', '4 daiktai', '6 daiktai', '8 daiktai', 'dingsta du']],
+  simon: ['Pakartok melodiją', '🎵', ['2–3 garsai', '3–4 garsai', '4–6 garsai', '5 mygtukai', '6 mygtukai']],
+  maze: ['Labirintas', '🌀', ['mažas', 'vidutinis', 'didelis', 'milžiniškas', 'su dovana']],
+  sort: ['Rūšiuok', '📦', ['2 dėžės', 'panašūs daiktai', '3 dėžės', '4 dėžės', 'pagal savybę']],
+  pattern: ['Kas bus toliau?', '🔁', ['paprasta seka', 'ilgesnė seka', 'sudėtinga seka', 'tarpas viduryje', 'figūra ir spalva']],
+  odd: ['Kas netinka?', '🤔', ['3 daiktai', '4 daiktai', 'panašūs daiktai', 'pagalvok kodėl', 'gudruoliams']],
+  shadow: ['Šešėliai', '👤', ['3 šešėliai', '4 šešėliai', 'panašūs', 'apverstas šešėlis', 'pusė šešėlio']],
+  diff: ['Rask skirtumus', '🔎', ['3 skirtumai', '5 skirtumai', '7 skirtumai', '9 skirtumai', '11 skirtumų']],
+  robot: ['Vesk robotuką', '🤖', ['3 žingsniai', 'su kliūtimis', 'su pakartojimu', 'paimk bateriją', 'baterija ir pakartojimas']],
+  clock: ['Kiek valandų?', '🕐', ['sveikos valandos', 'pusvalandžiai', 'dienos eilė', 'ketvirčiai', 'kiek bus po…?']],
+  shop: ['Parduotuvė', '🛒', ['2 prekės', '3 prekės', 'iš atminties, su grąža', '4 prekės', 'grąža iš 20 €']],
+  feel: ['Kaip jaučiasi?', '😊', ['3 jausmai', '6 jausmai', 'kaip pasielgti', 'nauji jausmai', 'sunkūs sprendimai']],
+  en_listen: ['Klausyk ir rask', '👂', ['gyvūnai', 'ir maistas', 'visas klausimas', '5 paveikslėliai', 'visi žodžiai']],
+  en_word: ['Kaip angliškai?', '💬', ['gyvūnai', 'maistas', 'daiktai ir gamta', 'panašūs žodžiai', 'mandagūs žodžiai']],
+  en_pairs: ['Angliškos poros', '🃏', ['3 poros', '4 poros', '6 porų', '8 poros', '10 porų']],
+  en_num: ['Skaičiai angliškai', 'num:7', ['nuo 1 iki 5', 'nuo 1 iki 10', 'nuo 1 iki 15', 'nuo 11 iki 20', 'dešimtys iki 100']],
+  en_count: ['Skaičiuok angliškai', '🦆', ['iki 5', 'iki 10', 'skaičiai žodžiais', 'sudėtis', 'ir atimtis']],
+  en_color: ['Spalvos angliškai', '🌈', ['4 spalvos', '10 spalvų', 'spalva ir figūra', 'ir skaičius', '6 kortelės']],
+  car_logo: ['Atspėk ženkliuką', 'logo:audi', ['6 markės', '12 markių', '20 markių', 'surask ženkliuką', 'pusė ženkliuko']],
+  car_sign: ['Kelio ženklai', 'sign:stop', ['svarbiausi', 'daugiau ženklų', 'retesni ženklai', 'surask ženklą', 'įspėja ar draudžia?']],
+  car_park: ['Išlaisvink mašiną', '🅿️', ['2–3 ėjimai', '4–5 ėjimai', '6–7 ėjimai', '8–10 ėjimų', '11–14 ėjimų']],
+  qz_masinos: ['Mašinų viktorina', '🚒', QUIZ_LEVELS],
+  qz_misles: ['Mįslės', '🔮', ['lengvos mįslės', 'kas čia?', 'senolių mįslės', 'gudrios mįslės', 'mįslių meistrams']],
   qz_lietuva: ['Lietuva', 'flag:LT', QUIZ_LEVELS],
   qz_vilnius: ['Vilnius', 'tower', QUIZ_LEVELS],
   qz_pasaulis: ['Apie viską', '💡', QUIZ_LEVELS],
@@ -225,6 +254,12 @@ export const GAME_INFO = {
   qz_kosmosas: ['Kosmosas', '🚀', QUIZ_LEVELS],
   qz_kunas: ['Kūnas ir sveikata', '💪', QUIZ_LEVELS],
   qz_saugumas: ['Saugumas', '🚦', QUIZ_LEVELS],
+  qz_dinozaurai: ['Dinozaurai', '🦖', QUIZ_LEVELS],
+  qz_pasakos: ['Pasakos', '🏰', QUIZ_LEVELS],
+  qz_sportas: ['Sportas', '🏀', QUIZ_LEVELS],
+  qz_maistas: ['Maistas', '🍕', QUIZ_LEVELS],
+  qz_profesijos: ['Profesijos', '👷', QUIZ_LEVELS],
+  qz_muzika: ['Muzika ir menas', '🎨', QUIZ_LEVELS],
 };
 
 // ---- pagalbinės ----

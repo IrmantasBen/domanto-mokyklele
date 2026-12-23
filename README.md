@@ -14,14 +14,18 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🧠 Atmintis ir dėmesys | Šeimos kortelės, Kas dingo?, Pakartok melodiją, Rask skirtumus |
 | 🏡 Kasdienybė | Kiek valandų? (laikrodis), Parduotuvė, Kaip jaučiasi? |
 | 🧩 Galvosūkiai | Vesk robotuką, Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
-| 🏆 Viktorina | 8 temos: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas (po 18 klausimų) |
-| 😂 Juokeliai | 40 vaikiškų anekdotų |
+| 🇬🇧 Anglų kalba | Klausyk ir rask, Kaip angliškai?, Angliškos poros, Skaičiai angliškai, Skaičiuok angliškai, Spalvos angliškai (kalba angliškas balsas) |
+| 🏎️ Mašinos | Atspėk ženkliuką (20 markių), Kelio ženklai (21 ženklas), Išlaisvink mašiną (stumdomas galvosūkis), Mašinų viktorina |
+| 🔮 Mįslės | 40 mįslių, po 8 kiekviename lygyje |
+| 🏆 Viktorina | 14 temų: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas, Dinozaurai, Pasakos, Sportas, Maistas, Profesijos, Muzika ir menas (po 30 klausimų) |
+| 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
 
 - Vedlys yra gilė **Giliukas**. Visas užduotis jis pasako balsu, todėl vaikui skaityti nereikia.
-- Kiekvienas žaidimas turi 3 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
+- Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
 - Meniu languose tyliai groja linksma muzika (sukurta šiam žaidimui). Žaidimų metu ji nutyla.
 - Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką į albumą (iš viso 40 lipdukų).
-- Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra ir darželio draugai Mikas ir Benas.
+- Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra, giminaitis Vytis ir darželio draugai Mikas ir Benas.
+- Automobilių ženkliukai yra supaprastinti, nupiešti šiam žaidimui. Markių pavadinimai ir ženklai priklauso jų savininkams.
 
 ## Tėvų zona
 
@@ -49,7 +53,9 @@ app\            – visa programėlė (tai, kas publikuojama)
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\
-  tts.ps1       – balso generavimas (Google Cloud TTS, lt-LT)
+  tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB)
+  autotest.js   – automatinis žaidėjas: sužaidžia visus žaidimus visuose lygiuose
+  parking-gen.js – galvosūkių „Išlaisvink mašiną“ generatorius
   make-icons.ps1 – ikonos
   serve.ps1     – vietinis serveris http://localhost:8765/
 ```
@@ -63,9 +69,9 @@ cd tools
 .\tts.ps1 -Build                  # sugeneruoja tik naujas/pakeistas frazes
 ```
 
-**Viktorinos klausimai ir juokeliai.** Klausimai surašyti faile `tools/quiz.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
+**Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt` ir `tools/quiz-2.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
 
-Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`.
+Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`.
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 

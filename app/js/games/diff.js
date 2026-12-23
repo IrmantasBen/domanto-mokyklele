@@ -36,7 +36,7 @@ const SCENES = [
       <rect x="98" y="76" width="20" height="18" fill="#CFF0FF" stroke="#fff" stroke-width="3"/>${E(c('wincat', '🐱', ''), 108, 86, 14)}${c('win', '<rect x="162" y="76" width="20" height="18" fill="#CFF0FF" stroke="#fff" stroke-width="3"/>', '')}
       ${E(c('tree', '🌳', '🌲'), 34, 94, 62)}
       <path d="M232 132 V88 M246 132 V88 M232 100 H246 M232 112 H246 M232 124 H246" stroke="#8B5A2B" stroke-width="3.4"/><path d="M243 86 Q258 92 266 114 T292 134" stroke="${c('slide', '#FFB400', '#F2447B')}" stroke-width="11" fill="none" stroke-linecap="round"/>
-      ${P(c('kid', 'mikas', 'azuolas'), 72, 160, 44)}${P('benas', 146, 162, 44)}${P('domantas', 222, 166, 44)}
+      ${P(c('kid', 'mikas', 'vytis'), 72, 160, 44)}${P('benas', 146, 162, 44)}${P('domantas', 222, 166, 44)}
       ${E(c('ball', '⚽', '🏀'), 108, 196, 22)}${E(c('flower', '🌼', ''), 18, 180, 20)}${E(c('bug', '🐞', ''), 46, 206, 15)}${E(c('bike', '🚲', '🛴'), 182, 202, 28)}${E(c('dog', '🐕', '🐈'), 276, 196, 32)}`,
     diffs: [['sun', 272, 26, 22, 1], ['cloud', 52, 24, 19], ['bird', 96, 28, 13], ['kite', 214, 34, 15], ['roof', 140, 48, 25, 1], ['door', 140, 109, 15], ['wincat', 108, 86, 11], ['win', 172, 85, 12],
       ['tree', 34, 94, 32, 1], ['slide', 262, 108, 24, 1], ['kid', 72, 160, 23, 1], ['ball', 108, 196, 13], ['flower', 18, 180, 12], ['bug', 46, 206, 11], ['bike', 182, 202, 16], ['dog', 276, 196, 18, 1]],
@@ -61,7 +61,7 @@ const SCENES = [
       ${E(c('boat', '⛵', '🚢'), 78, 88, 36)}${E(c('dolphin', '🐬', '🐙'), 166, 106, 30)}
       <path d="M52 134 V182" stroke="#8B5A2B" stroke-width="4"/><path d="M18 154 Q22 122 52 120 Q82 122 86 154Z" fill="${c('umbrella', '#FF8A1F', '#35A867')}"/><path d="M40 153 Q42 128 52 120 Q62 128 64 153Z" fill="#fff" opacity=".85"/>
       <rect x="20" y="182" width="62" height="17" rx="3" fill="${c('towel', '#3D8BFF', '#F2447B')}"/><path d="M28 182 V199 M74 182 V199" stroke="#fff" stroke-width="3"/>
-      ${P(c('kid', 'domantas', 'mikas'), 116, 162, 44)}${P('azuolas', 168, 166, 44)}${E(c('ice', '🍦', '🍭'), 197, 154, 19)}
+      ${P(c('kid', 'domantas', 'vytis'), 116, 162, 44)}${P('azuolas', 168, 166, 44)}${E(c('ice', '🍦', '🍭'), 197, 154, 19)}
       ${E(c('castle', '🏰', ''), 236, 166, 38)}${E(c('crab', '🦀', '🐢'), 276, 194, 25)}${E(c('ball', '🏐', '🏀'), 200, 202, 23)}${E(c('star', '⭐', ''), 104, 206, 17)}${E(c('shell', '🐚', ''), 148, 206, 18)}`,
     diffs: [['sun', 38, 30, 22, 1], ['gull', 104, 32, 14], ['plane', 180, 28, 17], ['light', 268, 80, 26, 1], ['boat', 78, 88, 20, 1], ['dolphin', 166, 106, 17, 1], ['umbrella', 52, 138, 25, 1], ['towel', 51, 191, 18],
       ['kid', 116, 162, 23, 1], ['ice', 197, 154, 12], ['castle', 236, 166, 20, 1], ['crab', 276, 194, 14], ['ball', 200, 202, 14], ['star', 104, 206, 11], ['shell', 148, 206, 12]],
@@ -73,13 +73,14 @@ export const diff = {
   id: 'diff', world: 'memory', tasks: 3,
   async play(api) {
     api.screen.classList.add('cap-top');
-    const need = [3, 5, 7][api.level - 1];
+    const need = [3, 5, 7, 9, 11][api.level - 1];
     const scenes = sample(SCENES, api.tasks);
     for (let t = 0; t < api.tasks; t++) {
       api.clear();
       const sc = scenes[t], all = sc.diffs.map(([k, x, y, r, big]) => ({ k, x, y, r, big }));
       const bigs = shuffle(all.filter(d => d.big)), small = shuffle(all.filter(d => !d.big));
-      const chosen = api.level === 1 ? bigs.slice(0, 3) : api.level === 2 ? [...bigs.slice(0, 2), ...small.slice(0, 3)] : [...bigs.slice(0, 1), ...small.slice(0, 6)];
+      // kuo aukštesnis lygis, tuo daugiau smulkių skirtumų
+      const few = small.slice(0, [0, 3, 6, 8, 9][api.level - 1]), chosen = [...bigs.slice(0, need - few.length), ...few];
       // pakeitimas būna tai vienoje, tai kitoje pusėje
       const side = Object.fromEntries(chosen.map(d => [d.k, Math.random() < 0.5 ? 0 : 1]));
       const pair = el('div', 'df-pair');

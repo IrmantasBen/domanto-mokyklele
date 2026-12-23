@@ -19,6 +19,7 @@ param(
     [switch]$Usage,
     [int]$MonthlyLimit = 200000,
     [string]$Voice = 'lt-LT-Chirp3-HD-Leda',
+    [string]$EnglishVoice = 'en-GB-Chirp3-HD-Leda',    # frazėms, kurių ID prasideda „en:“
     [double]$Rate = 0.92
 )
 $ErrorActionPreference = 'Stop'
@@ -33,7 +34,9 @@ $Api = 'https://texttospeech.googleapis.com/v1'
 # ---- nemokamo limito saugiklis ----
 $FreeChars = 1000000
 if ($MonthlyLimit -gt $FreeChars * 0.9) { throw "MonthlyLimit negali viršyti 90 % nemokamo kiekio ($FreeChars simbolių)." }
-if ($Voice -notmatch '^lt-LT-(Chirp3-HD|Standard|Wavenet)-') { throw "Balsas $Voice neleidžiamas: žinomą nemokamą kiekį turi tik Chirp3-HD, Standard ir Wavenet." }
+foreach ($v in $Voice, $EnglishVoice) {
+    if ($v -notmatch '^(lt-LT|en-GB)-(Chirp3-HD|Standard|Wavenet)-') { throw "Balsas $v neleidžiamas: žinomą nemokamą kiekį turi tik Chirp3-HD, Standard ir Wavenet." }
+}
 $usageFile = Join-Path $PSScriptRoot 'tts-usage.json'
 
 function Get-Usage {
@@ -58,10 +61,10 @@ function Show-Usage {
 }
 if ($Usage) { Show-Usage; return }
 
-function Get-Body([string]$text) {
+function Get-Body([string]$text, [string]$name = $Voice) {
     @{
         input       = @{ text = $text }
-        voice       = @{ languageCode = 'lt-LT'; name = $Voice }
+        voice       = @{ languageCode = $name.Substring(0, 5); name = $name }
         audioConfig = @{ audioEncoding = 'MP3'; speakingRate = $Rate; sampleRateHertz = 24000 }
     } | ConvertTo-Json -Depth 5
 }
@@ -102,7 +105,7 @@ if ($Build) {
     $items = foreach ($set in $sets) {
         $json = [IO.File]::ReadAllText((Join-Path $Root "app\data\$($set.Src)"), [Text.Encoding]::UTF8)
         (ConvertFrom-Json $json).PSObject.Properties | ForEach-Object {
-            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src }
+            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src; Voice = $(if ($_.Name.StartsWith('en:')) { $EnglishVoice } else { $Voice }) }
         }
     }
 
@@ -110,7 +113,7 @@ if ($Build) {
     $MinBytes = 1500
     $todo = @()
     foreach ($it in $items) {
-        $file = Join-Path $cacheDir ((Get-Hash "$Voice|$Rate|$($it.Text)") + '.mp3')
+        $file = Join-Path $cacheDir ((Get-Hash "$($it.Voice)|$Rate|$($it.Text)") + '.mp3')
         $it | Add-Member File $file
         if ((Test-Path $file) -and (Get-Item $file).Length -lt $MinBytes) { Remove-Item $file }
         if (-not (Test-Path $file)) { $todo += $it }
@@ -129,7 +132,7 @@ if ($Build) {
             $batch = @($todo[$i..([Math]::Min($i + $Parallel, $todo.Count) - 1)])
             Register-Chars (($batch | ForEach-Object { $_.Text.Length } | Measure-Object -Sum).Sum)
             $tasks = @($batch | ForEach-Object {
-                $content = New-Object Net.Http.StringContent((Get-Body $_.Text), [Text.Encoding]::UTF8, 'application/json')
+                $content = New-Object Net.Http.StringContent((Get-Body $_.Text $_.Voice), [Text.Encoding]::UTF8, 'application/json')
                 $http.PostAsync("$Api/text:synthesize", $content)
             })
             try { [Threading.Tasks.Task]::WaitAll($tasks) } catch { $lastError = $_.Exception.Message }

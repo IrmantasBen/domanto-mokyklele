@@ -4,10 +4,15 @@ import { shuffle } from './data.js';
 import { el, button, tap, animate } from './ui.js';
 import { pic, mascot } from './art.js';
 
-let loading = null, deck = [], pos = 0;
-export function loadJokes() {
-  if (!loading) loading = fetch('data/jokes.json').then(r => r.json()).catch(e => { loading = null; throw e; });
-  return loading;
+// Du atskiri rinkiniai: balso frazės jk:<nr>:a/b ir jk2:<nr>:a/b
+export const JOKE_SETS = [
+  { id: 'jk', file: 'data/jokes.json', title: 'Pirmieji juokeliai', icon: '😂' },
+  { id: 'jk2', file: 'data/jokes2.json', title: 'Nauji juokeliai', icon: '🤣' },
+];
+const loading = {}, decks = {};          // rinkinys -> įkelti juokeliai; rinkinys -> { order, pos }
+export function loadJokes(set) {
+  if (!loading[set.id]) loading[set.id] = fetch(set.file).then(r => r.json()).catch(e => { delete loading[set.id]; throw e; });
+  return loading[set.id];
 }
 
 function laughRain() {
@@ -23,8 +28,8 @@ function laughRain() {
 }
 
 // canGoOn – ar dar nesibaigė dienos žaidimo laikas (jei baigėsi, pati parodo poilsio ekraną)
-export function buildJokes(screen, jokes, { onBack, canGoOn }) {
-  if (deck.length !== jokes.length) { deck = shuffle(jokes.map((_, i) => i)); pos = 0; }
+export function buildJokes(screen, set, jokes, { onBack, canGoOn }) {
+  const deck = decks[set.id] ||= { order: shuffle(jokes.map((_, i) => i)), pos: 0 };
   let turn = 0, revealed = false;
 
   const top = el('div', 'topbar');
@@ -48,13 +53,14 @@ export function buildJokes(screen, jokes, { onBack, canGoOn }) {
   const offSpeak = audio.onSpeaking(on => m.classList.toggle('talking', on));
   screen._cleanup = offSpeak;
 
-  const cur = () => deck[pos];
+  const cur = () => deck.order[deck.pos];
+  const line = part => `${set.id}:${cur()}:${part}`;
 
   async function tell() {
     const my = ++turn;
-    if (revealed) { await audio.say(`jk:${cur()}:a`, `jk:${cur()}:b`); return; }
+    if (revealed) { await audio.say(line('a'), line('b')); return; }
     main.classList.remove('ready');
-    await audio.say(`jk:${cur()}:a`);
+    await audio.say(line('a'));
     if (my === turn && screen.contains(card)) main.classList.add('ready');
   }
   async function reveal() {
@@ -64,7 +70,7 @@ export function buildJokes(screen, jokes, { onBack, canGoOn }) {
     main.classList.remove('ready');
     main.innerHTML = '<span>➜</span>';
     audio.sfx.pop();
-    await audio.say(`jk:${cur()}:b`);
+    await audio.say(line('b'));
     if (my !== turn || !screen.contains(card)) return;
     audio.sfx.laugh(); laughRain();
     animate(card, 'giggle', 700);
@@ -72,7 +78,7 @@ export function buildJokes(screen, jokes, { onBack, canGoOn }) {
   }
   function go(d) {
     if (!canGoOn()) return;
-    pos = (pos + d + deck.length) % deck.length;
+    deck.pos = (deck.pos + d + jokes.length) % jokes.length;
     audio.sfx.tap();
     show();
   }
@@ -85,7 +91,7 @@ export function buildJokes(screen, jokes, { onBack, canGoOn }) {
     punch.textContent = j.b;
     punch.classList.remove('show');
     main.innerHTML = '<span>😂</span><b>?</b>';
-    count.textContent = `${pos + 1} / ${deck.length}`;
+    count.textContent = `${set.icon} ${deck.pos + 1} / ${jokes.length}`;
     animate(card, 'joke-in', 350);
     tell();
   }

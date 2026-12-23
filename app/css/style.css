@@ -725,9 +725,187 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
   .rb-top { flex-direction: column; gap: 4vmin; } .rb-board { --rc: min(calc(86vw / var(--cols)), calc(40vh / var(--rows)), 18vmin); }
   .rb-pad { grid-template-columns: repeat(3, 13vmin); grid-auto-rows: 13vmin; }
   .rb-bottom { gap: 1.6vmin; } .rb-prog { gap: .8vmin; } .rb-step { width: 7.2vmin; height: 9vmin; font-size: 5vmin; } .rb-del { width: 8.6vmin; } .btn.rb-go { width: 13vmin; height: 13vmin; }
-  .world-grid .world-tile:nth-child(10) { grid-column: 2; }
   .cap-top:has(.rb-board) .guide { bottom: 24vmin; }
   .df-pair { flex-direction: column; } .df-pic { width: 88vw; max-width: calc(36vh * 1.36); }
+}
+
+/* ==================== 1.4.0: 5 lygiai, anglų kalba, mašinos, mįslės ==================== */
+.theme-english { background: linear-gradient(160deg, #9DB8F2, #F6E4EA); }
+.theme-cars { background: linear-gradient(160deg, #F29A9A, #F3EDE6); }
+.theme-riddles { background: linear-gradient(160deg, #CFA0E8, #F5EAFB); }
+
+/* 13 skilčių pagrindiniame lange: 5 + 5 + 3 */
+.world-grid { grid-template-columns: repeat(10, 1fr); gap: 1.8vmin; padding: 1vmin 1vmin 2.4vmin; }
+.world-tile { grid-column: span 2; padding: 1vmin; gap: .3vmin; border-radius: 4vmin; }
+.world-tile:nth-child(11) { grid-column: 3 / span 2; }
+.wt-icon { font-size: 9vmin; }
+.wt-icon.icon-svg { --ps: 11.25vmin; height: 11.25vmin; }
+.wt-title { font-size: 3.1vmin; }
+.wt-stars { font-size: 2.5vmin; min-height: 0; }
+.start-av { width: 10.4vmin; }
+
+/* 14 viktorinos temų */
+.game-grid.n14 { grid-template-columns: repeat(5, 1fr); gap: 2vmin 2.2vmin; padding: 1vmin 2vmin 3vmin; }
+.n14 .gt-icon { font-size: 8vmin; }
+.n14 .icon-svg.gt-icon { --ps: 9.6vmin; height: 9.6vmin; }
+.n14 .game-tile { gap: .4vmin; padding: 1vmin; border-radius: 3.6vmin; }
+.n14 .gt-title { font-size: 3.2vmin; }
+.n14 .gt-foot { min-height: 0; font-size: 2.6vmin; }
+
+/* 5 lygių kortelės */
+.level-row { gap: 2.4vmin; }
+.level-card { width: min(28vmin, 17.6vw); height: 50vmin; }
+.level-card.l4 { --lc: #3D8BFF; }
+.level-card.l5 { --lc: #9B6BFF; }
+.lv-icon { font-size: 10vmin; }
+.lv-num { font-size: 13vmin; }
+.lv-desc { font-size: 2.8vmin; }
+.lv-stars i { font-size: 4.8vmin; }
+.joke-set { max-height: 56vmin; }
+.joke-set .gt-icon { font-size: 20vmin; }
+.joke-set .gt-title { font-size: 5vmin; }
+
+/* skaičiai */
+.count-field.s { --ps: 9.6vmin; max-width: min(108vmin, 94vw); }
+.count-field.xs { --ps: 8.2vmin; gap: .7vmin; max-width: min(104vmin, 94vw); }
+.choices.three .choice { min-height: 46vmin; padding: 1.6vmin 1vmin; }
+.choices.three .objs { max-width: 27vw; --ps: 7.6vmin; }
+.choices.three .objs.m { --ps: 7vmin; } .choices.three .objs.s { --ps: 6.2vmin; }
+.sum-text { font-size: 10vmin; font-weight: 900; line-height: 1; color: #3D8BFF; white-space: nowrap; }
+.sum-text small { font-size: .7em; color: #FF8A3D; margin: 0 .8vmin; }
+.eq-num { font-size: 9vmin; font-weight: 900; line-height: 1; color: #3D8BFF; white-space: nowrap; }
+.eq-num.q, .eq-num.ok { background: #fff; border-radius: 3vmin; min-width: 15vmin; height: 17vmin; display: flex; align-items: center; justify-content: center; color: #FF8A3D; border: .8vmin dashed #FF8A3D; font-size: 11vmin; }
+.eq-num.ok { color: #22B573; border: .8vmin solid #22B573; }
+.equation.mix { --ps: 17vmin; }
+.pile.many { --ps: 7.6vmin; gap: .3vmin; }
+.basket-in.many { --ps: 6.6vmin; }
+
+/* raidės ir skaitymas */
+.letters-row { align-items: center; }
+.letters-row .ord { background: #fff; min-width: 17vmin; min-height: 20vmin; display: flex; align-items: center; justify-content: center; box-shadow: 0 1vmin 0 rgba(0, 0, 0, .13); }
+.letters-row .ord.done { background: #DBF8E4; }
+.words.hl .word { font-size: 5.4vmin; }
+.word .hl { color: #FF5C8A; }
+.letter-card.small .hl-word { line-height: 1.2; }
+.sky.tight .lbub { width: 16vmin; height: 16vmin; }
+.sky.tight .lbub span { font-size: 8.4vmin; }
+.read-card { background: #fff; border-radius: 4vmin; padding: 1.4vmin 6vmin; font-size: 11vmin; font-weight: 900; letter-spacing: .05em; line-height: 1.2; color: var(--ink); box-shadow: var(--shadow); text-align: center; animation: popIn .35s both; }
+.read-card.small { font-size: 6.4vmin; letter-spacing: 0; padding: 2vmin 5vmin; }
+.syl-word.big span { font-size: 11vmin; padding: 1vmin 3.4vmin; border-radius: 2.6vmin; }
+.choices.pics.large { --ps: 17vmin; }
+.people .avatar.mid { width: 20vmin; }
+.pic.heard { font-size: 13vmin; background: #fff; border-radius: 50%; box-shadow: var(--shadow); }
+.slots.long .slot { width: 8vmin; height: 10vmin; font-size: 6vmin; }
+.trace-count { align-items: center; gap: 2vmin; }
+.tc-objs { display: flex; gap: .8vmin; --ps: 7.4vmin; background: rgba(255, 255, 255, .7); border-radius: 2.4vmin; padding: .8vmin 1.6vmin; }
+
+/* figūros */
+.puzzle.silhouette .pz-slot { fill: #56607A; stroke: #56607A; stroke-dasharray: none; stroke-width: 4; }
+.puzzle.silhouette .pz-slot.inner { fill: #8C97B4; stroke: #8C97B4; }
+.puzzle.silhouette.peek .pz-slot { stroke: #FFD75E; }
+
+/* atmintis */
+.memory-grid.p8 { grid-template-columns: repeat(4, 17vmin); gap: 1.8vmin; }
+.memory-grid.p10 { grid-template-columns: repeat(5, 17vmin); gap: 1.8vmin; }
+.p6 .mface.front { --ps: 12vmin; } .p8 .mface.front, .p10 .mface.front { --ps: 10.5vmin; }
+.en-face { font-size: 5.4vmin; font-weight: 900; color: #2E5FC2; text-align: center; line-height: 1; padding: 0 .6vmin; }
+.p3 .en-face { font-size: 7vmin; } .p8 .en-face, .p10 .en-face { font-size: 4.2vmin; }
+.en-face.s { font-size: 4vmin; } .p8 .en-face.s, .p10 .en-face.s { font-size: 3.2vmin; }
+.gone-row.n8 { grid-template-columns: repeat(4, 19vmin); gap: 1.6vmin 3vmin; --ps: 15.4vmin; padding: 2vmin 4vmin; }
+.simon.p5 { grid-template-columns: repeat(5, 23vmin); gap: 2.6vmin; }
+.simon.p6 { grid-template-columns: repeat(3, 28vmin); }
+.simon.p6 .spad { aspect-ratio: 1.2; }
+
+/* galvosūkiai */
+.sort-boxes.n4 { gap: 2.4vmin; }
+.sort-boxes.n4 .sbox { width: 35vmin; padding: 2.4vmin 1.4vmin; }
+.sort-boxes.n4 .sbox-label { font-size: 3.2vmin; padding: .8vmin 1.4vmin; }
+.turn90 { transform: rotate(90deg); } .turn180 { transform: rotate(180deg); } .turn270 { transform: rotate(270deg); }
+.cut-l { clip-path: inset(0 50% 0 0); } .cut-r { clip-path: inset(0 0 0 50%); } .cut-t { clip-path: inset(0 0 50% 0); } .cut-b { clip-path: inset(50% 0 0 0); }
+.mz-gift { display: flex; align-items: center; justify-content: center; font-size: calc(var(--cell) * .62); line-height: 1; }
+.rb-bat { font-size: calc(var(--rc) * .6); line-height: 1; transition: transform .3s, opacity .3s; }
+.rb-bat.got { transform: scale(1.6); opacity: 0; }
+
+/* kasdienybė */
+.clock-later { display: flex; align-items: center; gap: 3vmin; }
+.clock-now { width: 32vmin; height: 32vmin; border-radius: 50%; }
+.clock-now svg { width: 100%; height: 100%; display: block; }
+.clock-now.q { background: rgba(255, 255, 255, .75); border: .9vmin dashed #5468D4; color: #5468D4; font-size: 16vmin; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.later-arrow { background: #fff; border-radius: 3vmin; padding: 1.4vmin 3vmin; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; color: #5468D4; font-weight: 900; line-height: 1.1; }
+.later-arrow b { font-size: 10vmin; } .later-arrow span { font-size: 4vmin; white-space: nowrap; }
+.choices.clocks .clock-mini { width: 25vmin; height: 25vmin; }
+.note.n20 { background: #4C8FD6; }
+.coin-src .note, .tray .note { font-size: 5.4vmin; padding: 2.4vmin 2vmin; }
+.coin-btn:has(.note) { border-radius: 1.4vmin; }
+
+/* viktorina be paveikslėlių, ženkliukai */
+.quiz-answers.text-only .choice { min-height: 24vmin; }
+.quiz-answers.text-only .quiz-a span { font-size: 5vmin; }
+.pic-q { gap: 4vmin; padding: 2.4vmin 5vmin; }
+.pic-q .pic.big { --ps: 32vmin; }
+.sign-q .pic.big { --ps: 28vmin; }
+.pic-q.fact::before { display: none; }
+.quiz-q .en-card { animation: popIn .3s both; }
+
+/* anglų kalba */
+.en-ear { width: 22vmin; height: 22vmin; border-radius: 50%; background: #fff; font-size: 12vmin; line-height: 1; padding: 0; box-shadow: 0 1.1vmin 0 rgba(0, 0, 0, .13); animation: pulse 1.8s ease-in-out infinite; }
+.en-ear.done { animation: pop .45s; color: #22B573; font-weight: 900; }
+.en-card { background: #fff; border-radius: 4vmin; min-height: 22vmin; padding: 1.4vmin 6vmin; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.12; animation: popIn .3s both; }
+.en-card b { font-size: 10vmin; font-weight: 900; color: #2E5FC2; }
+.en-card span { font-size: 4.6vmin; font-weight: 800; color: var(--muted); }
+.quiz-q .en-card { box-shadow: none; background: none; min-height: 0; padding: 0; }
+.en-q { gap: 3vmin; }
+.en-shapes { display: flex; flex-wrap: wrap; gap: 1vmin; justify-content: center; align-items: center; width: 24vmin; min-height: 20vmin; }
+.en-shapes .shape { width: 11vmin; height: 11vmin; } .en-shapes.n1 .shape { width: 19vmin; height: 19vmin; }
+.en-shapes svg { width: 100%; height: 100%; display: block; }
+.en-figures { gap: 2.2vmin; }
+.en-figures.n6 .choice { padding: 1.6vmin 1.2vmin; } .en-figures.n6 .en-shapes { width: 21vmin; } .en-figures.n6 .en-shapes .shape { width: 9.6vmin; height: 9.6vmin; }
+
+/* mašinų stovėjimo aikštelė */
+.park-wrap { display: flex; align-items: center; justify-content: center; gap: 5vmin; padding-left: 12vmin; }
+.park-board { position: relative; width: 72vmin; height: 72vmin; border-radius: 2vmin; box-shadow: 0 0 0 1.6vmin #59637A, 0 1.6vmin 0 1.6vmin rgba(0, 0, 0, .18); background: #8791A8; touch-action: none;
+  background-image: linear-gradient(rgba(255, 255, 255, .28) .3vmin, transparent .3vmin), linear-gradient(90deg, rgba(255, 255, 255, .28) .3vmin, transparent .3vmin); background-size: 12vmin 12vmin; }
+.park-gate { position: absolute; right: -1.8vmin; top: 33.333%; height: 16.667%; width: 2.2vmin; background: #A9E5BE; transition: background .2s; }
+.park-gate span { position: absolute; left: 2.6vmin; top: 50%; transform: translateY(-50%); font-size: 9vmin; font-weight: 900; line-height: 1; color: #22B573; animation: gateGo 1.2s ease-in-out infinite; }
+@keyframes gateGo { 50% { transform: translate(1.4vmin, -50%); } }
+.park-car { position: absolute; transition: left .16s ease-out, top .16s ease-out; cursor: grab; touch-action: none; }
+.park-car svg { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 .5vmin 0 rgba(0, 0, 0, .22)); }
+.park-car.drag { transition: none; z-index: 3; }
+.park-board.open .park-car.hero { transition: left .55s ease-in; z-index: 4; }
+.park-driver { position: absolute; left: 37%; top: 50%; width: 31%; transform: translate(-50%, -50%); pointer-events: none; }
+.park-arrow { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 7.4vmin; line-height: 1; pointer-events: none; }
+.park-car.tip { z-index: 2; border-radius: 3vmin; box-shadow: 0 0 0 .9vmin #FFC531; }
+.park-side { display: flex; flex-direction: column; gap: 4vmin; margin-left: 5vmin; }
+.btn.park-btn { width: 13vmin; height: 13vmin; font-size: 7vmin; }
+
+@media (orientation: portrait) {
+  .world-grid { grid-template-columns: repeat(3, 1fr); gap: 2vmin; }
+  .world-tile, .world-tile:nth-child(11) { grid-column: auto; }
+  .world-tile:nth-child(13) { grid-column: 2; }
+  .hub { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "head" "grid"; }
+  .hub-guide { position: absolute; left: 6vmin; bottom: 4vmin; margin: 0; }
+  .wt-icon { font-size: 9vmin; } .wt-icon.icon-svg { --ps: 11.25vmin; height: 11.25vmin; }
+  .wt-title { font-size: 3.3vmin; }
+  .start-av { width: 14vmin; }
+  .abc-wrap.solo .abc-grid { flex: none; }
+  .memory-grid.p4 { grid-template-columns: repeat(4, 22vmin); }
+  .game-grid.n14 { grid-template-columns: repeat(3, 1fr); }
+  .n14 .gt-icon { font-size: 10vmin; }
+  .level-row { flex-wrap: wrap; align-content: center; gap: 4vmin 3vmin; }
+  .level-card { width: 29vmin; height: 50vmin; }
+  .choices.three { flex-wrap: nowrap; } .choices.three .choice { min-width: 0; min-height: 50vmin; } .choices.three .objs { --ps: 7vmin; } .sum-text { font-size: 8.4vmin; }
+  .equation { flex-wrap: wrap; justify-content: center; }
+  .sky.tight .lbub { width: 15vmin; height: 15vmin; }
+  .read-card { font-size: 9.6vmin; padding: 1.4vmin 4vmin; }
+  .slots.long .slot { width: 7.6vmin; }
+  .simon.p5, .simon.p6 { grid-template-columns: repeat(2, 36vmin); } .simon.p6 .spad, .simon.p5 .spad { aspect-ratio: 1.15; }
+  .gone-row.n8 { grid-template-columns: repeat(4, 18vmin); gap: 2vmin; padding: 2vmin; }
+  .sort-boxes.n4 { flex-wrap: wrap; } .sort-boxes.n4 .sbox { width: 44vmin; min-height: 34vmin; }
+  .clock-later { gap: 1.6vmin; } .clock-now { width: 28vmin; height: 28vmin; } .later-arrow { padding: 1vmin 1.6vmin; } .later-arrow b { font-size: 8vmin; }
+  .pic-q { flex-direction: column; gap: 2vmin; }
+  .quiz-answers.text-only .choice { min-height: 20vmin; }
+  .park-wrap { flex-direction: column; padding-left: 0; } .park-side { flex-direction: row; margin-left: 0; }
+  .park-board { width: 78vmin; height: 78vmin; background-size: 13vmin 13vmin; }
 }
 
 @media (prefers-reduced-motion: reduce) {
