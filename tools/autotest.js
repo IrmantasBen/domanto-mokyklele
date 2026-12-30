@@ -197,7 +197,7 @@
   const errorsOf = async (bad, fn) => {
     const onErr = e => bad.push('JS: ' + (e.message || e.reason?.message || e.reason)), warn = console.warn;
     addEventListener('error', onErr); addEventListener('unhandledrejection', onErr); console.warn = (...a) => bad.push('warn: ' + a.join(' '));
-    try { await fast(fn); } catch (e) { bad.push('KLAIDA: ' + e.message); }
+    try { await fast(fn); } catch (e) { bad.push('KLAIDA: ' + e.message + ' ' + (e.stack || '').split('\n').slice(2, 4).map(s => s.match(/:\d+:\d+/g)?.pop()).join(' < ')); }
     finally { console.warn = warn; removeEventListener('error', onErr); removeEventListener('unhandledrejection', onErr); }
   };
 
@@ -538,6 +538,143 @@
     return { bad };
   };
 
+  // Augintinis: kiaušinis, išsiritimas, vardas, priežiūra, pirkiniai, augimas, sodas
+  window.__pettest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.pet, st.pets, st.eggs, st.spent, st.stars, st.missions]); await __dm.extra;
+    const P = await import('/js/pet.js'), A = await import('/js/pet-art.js');
+    P.PET_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+    for (const k of A.PET_IDS) for (const c of [0, 1, 2]) for (const s of [1, 2, 3]) if (!/<svg/.test(A.petSVG(k, c, s, { hat: 'crown', neck: 'bell' })) || /undefined|NaN/.test(A.petSVG(k, c, s, { hat: 'crown', neck: 'bell' }) + A.eggSVG(k, c, s))) bad.push('blogas piešinys ' + k + c + s);
+    const tab = c => press($(`.shop-tab[data-cat="${c}"]`)), card = id => $(`.shop-card[data-id="${id}"]`), busy = () => $('.pet-food, .pet-toy');
+    const pay = async price => {
+      const o = $('.overlay.pay:not(.x)'); if (!o) return ok(false, 'nėra mokėjimo ' + price);
+      for (let i = 0, left = price; i < 60 && left > 0; i++) { const v = [10, 5, 1].find(v => v <= left && $(`.coin-add[data-v="${v}"]`, o)); press($(`.coin-add[data-v="${v}"]`, o)); left -= v; await sl(26); }
+      o.classList.add('x'); press($('.next', o)); await sl(40);
+    };
+    const round = () => S.logRound('count', 5, 0, 3);
+    try {
+      await errorsOf(bad, async () => {
+        st.pet = null; st.pets = []; st.eggs = null; st.spent = 0; st.stars = { test: 500 };
+        round(); ok(!st.pet, 'augintinis atsirado pats'); S.takeNotes();
+        __dm.hub(); ok(/Augintinis/.test($('.pet-btn').textContent), 'nėra mygtuko'); press($('.pet-btn')); await sl(30);
+        const eggs = $$('.egg-card').map(b => b.dataset.kind); ok(eggs.length === 3 && new Set(eggs).size === 3, 'kiaušiniai ' + eggs);
+        __dm.hub(); press($('.pet-btn')); await sl(30); ok(String($$('.egg-card').map(b => b.dataset.kind)) === String(eggs), 'kiaušiniai pasikeitė');
+        press($$('.egg-card')[1]); ok(st.pet.kind === eggs[1] && !st.eggs, 'ne tas kiaušinis'); await until(() => $('.egg-warm'));
+        press($('.pet-me')); await sl(60); ok(st.pet.stage === 0, 'išsirito per anksti'); press($('.egg-go')); await sl(20); ok($('.world-grid'), 'nenuvedė žaisti');
+        for (let i = 0; i < 4; i++) { round(); const n = S.takeNotes().filter(x => /🥚/.test(x.html)); ok(n.length === 1 && !!n[0].say === (i === 3), 'kiaušinio žinutė ' + i); }
+        __dm.hub(); ok($('.pet-btn.ready .pet-btn-mark'), 'nerodo, kad laikas ristis'); press($('.pet-btn')); await sl(40); press($('.pet-me'));
+        ok(await until(() => $('.pet-name .name-card')), 'neišsirito'); ok(st.pet.stage === 1, 'stadija ' + st.pet.stage);
+        press($('.pet-name .next')); ok($('.pet-name'), 'priėmė be vardo'); const n0 = $$('.name-card'); ok(n0.length === 6 && new Set(n0.map(x => x.dataset.i)).size === 6, 'vardai'); await sl(260);
+        press(n0[3]); press($('.pet-name .next')); await until(() => !$('.pet-name')); ok(st.pet.name === Number(n0[3].dataset.i) && $('.world-title').textContent === P.NAMES[st.pet.name], 'vardas neišsaugotas');
+        // maistas
+        tab('food'); await sl(20); let q = S.purse(), g = st.pet.g; press(card('apple')); await until(() => busy()); await until(() => !busy()); await sl(30);
+        ok(S.purse() === q - 1 && st.pet.needs.food.v >= 3 && st.pet.g === g + 1, 'obuolys: ' + JSON.stringify([q - S.purse(), st.pet.needs.food.v, st.pet.g - g]));
+        st.pet.needs.food.v = 1; q = S.purse(); await sl(260); press(card('cake')); await pay(4); await until(() => busy()); await until(() => !busy()); await sl(30); ok(S.purse() === q - 4 && st.pet.needs.food.v >= 2 && st.pet.g === g + 1, 'tortas ' + (q - S.purse()));
+        st.pet.needs.food.v = 4; q = S.purse(); press(card('carrot')); await sl(30); ok(S.purse() === q && !busy(), 'sotus vis tiek valgo'); st.stars = { test: st.spent }; tab('toys'); press(card('balloon')); ok(!$('.overlay.pay:not(.x)'), 'parduoda be žvaigždučių'); st.stars = { test: 900 };
+        // žaislai, puošmenos, vietos
+        press(card('ball')); await until(() => busy()); await until(() => !busy()); await sl(30); ok(st.pet.needs.joy.v === 3 && st.pet.g === g + 2, 'kamuolys ' + st.pet.needs.joy.v);
+        for (const id of ['balloon', 'drum', 'train', 'guitar', 'rocket', 'bear']) { press(card(id)); await sl(20); await pay({ balloon: 4, bear: 6, drum: 8, train: 10, guitar: 12, rocket: 14 }[id]); ok(await until(() => busy(), 3000), id + ' nežaidžia'); await until(() => !busy()); await sl(30); ok(st.pet.own.includes('toys:' + id) && card(id).classList.contains('own'), id + ' nenupirktas'); }
+        tab('wear'); for (const c of $$('.shop-card').map(x => x.dataset.id)) { const price = Number(/\d+/.exec(card(c).textContent)[0]); press(card(c)); await sl(20); await pay(price); ok(card(c).classList.contains('on'), c + ' neuždėtas'); } ok(st.pet.wear.hat === 'crown' && st.pet.wear.neck === 'medal', 'apranga ' + JSON.stringify(st.pet.wear));
+        press(card('crown')); ok(!st.pet.wear.hat, 'karūna nenusiima'); q = S.purse(); press(card('party')); ok(st.pet.wear.hat === 'party' && S.purse() === q, 'nuosavas daiktas perkamas vėl');
+        tab('places'); for (const c of $$('.shop-card').map(x => x.dataset.id).slice(1)) { const price = Number(/\d+/.exec(card(c).textContent)[0]); press(card(c)); await sl(20); await pay(price); ok(st.pet.place === c, c + ' nepersikėlė'); }
+        // maudynės
+        st.pet.needs.clean = { t: Date.now() - 50 * 3600e3, v: 4 }; __dm.hub(); ok($('.pet-btn-mark')?.textContent === '🧽', 'nerodo, kad purvinas'); press($('.pet-btn')); await sl(80); ok($('.shop-tab.on').dataset.cat === 'wash' && $$('.dirt').length === 8, 'dėmės ' + $$('.dirt').length);
+        for (let i = 0; i < 40 && $('.dirt'); i++) for (const d of $$('.dirt')) { const r = d.getBoundingClientRect(); if (d.isConnected) ev(d.parentNode, 'pointermove', r.left + r.width / 2, r.top + r.height / 2); } ok(!$('.dirt') && st.pet.needs.clean.v === 4, 'neišsimaudė'); await sl(100);
+        // augimas: ne daugiau kaip 6 raundai per dieną
+        S.takeNotes(); g = st.pet.g; st.pet.day = null; for (let i = 0; i < 9; i++) round(); ok(st.pet.g === g + 6, 'per dieną užaugo ' + (st.pet.g - g)); ok(S.takeNotes().filter(x => /auga|paaugo/.test(x.html)).length === 6, 'augimo žinutės');
+        for (const [s, need] of [[2, 24], [3, 70]]) { st.pet.g = need; __dm.hub(); ok($('.pet-btn-mark')?.textContent === '❗', 'nerodo, kad paaugo'); press($('.pet-btn')); ok(await until(() => st.pet.stage === s), 'neužaugo iki ' + s); await sl(150); }
+        ok(/Užaugo/.test($('.growth').textContent), 'nerodo, kad užaugo'); round(); ok(st.pet.g === 70, 'auga toliau');
+        // sodas ir naujas kiaušinis
+        tab('garden'); await sl(40); ok($('.garden-new.ready') && $$('.garden-card.unknown').length === 8, 'sodas'); q = S.purse(); press($('.garden-new')); await pay(25);
+        ok(st.pets.length === 1 && !st.pet && S.purse() === q - 25, 'neišleistas į sodą'); ok(await until(() => $('.egg-card')), 'nėra naujų kiaušinių'); ok(!$$('.egg-card').some(b => b.dataset.kind === st.pets[0].kind), 'siūlo tą pačią rūšį');
+        press($('.garden-btn')); await sl(40); ok($$('.garden-pet').length === 1 && !$('.garden-new'), 'sodas be kiaušinio'); press($('.garden-pet')); press($(`.garden-card[data-kind="${st.pets[0].kind}"]`)); await sl(260); press($('.btn.home')); await sl(40); ok($('.egg-card'), 'iš sodo negrįžta');
+        st.pets = Array.from({ length: 24 }, (_, i) => ({ kind: A.PET_IDS[i % 8], color: i / 8 | 0, name: i % 12, wear: {} })); st.eggs = null; __dm.hub(); press($('.pet-btn')); await sl(30); ok($$('.egg-card').length === 3, 'surinkus visus nebėra kiaušinių'); P.showGarden(__dm.app); ok(/24 \/ 24/.test($('.world-top').textContent) && $$('.garden-pet').length === 12, 'pilnas sodas');
+      });
+    } finally { $$('.overlay').forEach(o => o.remove()); [st.pet, st.pets, st.eggs, st.spent, st.stars, st.missions] = JSON.parse(saved); S.save(); __dm.hub(); }
+    return { bad: [...new Set(bad)] };
+  };
+
+  // Savaitės misijos: parinkimas, skaičiavimas, dovana, papildomos misijos, tėvų nustatymai
+  window.__missiontest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), keys = ['prize', 'misLevel', 'misRepeat'], saved = JSON.stringify([st.missions, st.won, st.stars, st.pet, keys.map(k => st.settings[k] ?? null)]); await __dm.extra;
+    const M = await import('/js/missions.js'), ids = Object.keys(M.KINDS), ask = window.confirm;
+    M.MISSION_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+    for (const [d, w] of [['2026-12-28', '2026-12-28'], ['2027-01-03', '2026-12-28'], ['2027-01-04', '2027-01-04'], ['2027-03-28', '2027-03-22']]) ok(M.monday(new Date(d + 'T12:00')) === w, 'savaitė ' + d + ' ' + M.monday(new Date(d + 'T12:00')));
+    try {
+      window.confirm = () => true;
+      await errorsOf(bad, async () => {
+        st.pet = null; let last = [], seen = new Set();
+        for (const lvl of [0, 1, 2]) { st.settings.misLevel = lvl; for (let i = 0; i < 150; i++) { const p = M.plan(last); if (p.length !== 3 || new Set(p.map(x => x.k)).size !== 3 || p.some(x => last.some(y => y.k === x.k)) || p.some(x => x.n !== M.KINDS[x.k].n[lvl])) bad.push('planas ' + JSON.stringify(p)); p.forEach(x => seen.add(x.k)); last = p; } }
+        ok(seen.size === ids.length, 'neparenkamos ' + ids.filter(k => !seen.has(k))); st.settings.misLevel = 1;
+        for (const k of ids) {
+          const K = M.KINDS[k]; (K.games || []).forEach(g => { if (!__dm.GAMES[g]) bad.push(k + ': nėra žaidimo ' + g); }); ok(K.games?.length || K.event, k + ' neskaičiuojama');
+          st.missions = { week: M.monday(), list: [{ k, n: 2, have: 0 }], claimed: false, round: 0 }; __dm.hub(); press($('.mis-btn')); await sl(25);
+          press($('.mis-card')); ok($('.mis-card.sel'), k + ' nepasirenka'); await sl(255); press($('.mis-card')); await sl(40); ok(!$('.screen.missions') && !$('.world-grid'), k + ' niekur nenuveda');
+          if (K.games) S.logRound(K.games[0], 1, 0, 3); else S.emit(K.event); S.logRound('nesamas', 5, 0, 3); ok(st.missions.list[0].have === 1, k + ' suskaičiavo ' + st.missions.list[0].have); if (K.games) S.logRound(K.games.at(-1), 9, 0, 3); else S.emit(K.event);
+          const n = S.takeNotes().filter(x => /🎯/.test(x.html)); ok(st.missions.list[0].have === 2 && n.at(-1)?.say === 'mis:all' && M.missionsReady(), k + ' neužsibaigė');
+        }
+        // dovana su prizu
+        st.settings.prize = { text: 'Ledai', icon: '🍦', img: false, voice: false, repeat: false }; st.won = []; await S.mediaPut('prize:img', 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"/>'); st.settings.prize.img = true;
+        st.missions = { week: M.monday(), list: [{ k: 'count', n: 5, have: 0 }, { k: 'draw', n: 1, have: 0 }], claimed: false, round: 0 }; __dm.hub(); press($('.mis-btn')); await until(() => $('.mis-face .pic.photo, .mis-face img')); ok($('.mis-face img') && /Ledai/.test($('.mis-prize').textContent), 'prizas nerodomas'); press($('.mis-gift')); await sl(30); ok(!$('.overlay'), 'dovana atsidarė per anksti');
+        S.logRound('count', 5, 0, 3); ok(!M.missionsReady(), 'per anksti'); S.emit('draw'); ok(await until(() => $('.toast.note')), 'nėra pranešimo'); __dm.hub(); ok($('.mis-btn.ready') && $$('.mis-btn-dots .on').length === 2, 'pradžioje nerodo dovanos');
+        let q = S.purse(); press($('.mis-btn')); await sl(40); press($('.mis-gift')); ok(await until(() => $('.overlay.prize .next')), 'dovana neatsidaro'); ok(S.purse() === q + 30 && st.won.length === 1 && st.won[0].text === 'Ledai' && !st.settings.prize.text && $('.overlay.prize img'), 'prizas ' + JSON.stringify([S.purse() - q, st.won, st.settings.prize]));
+        press($('.overlay.prize .next')); await sl(60); ok($('.mis-more') && /Ledai/.test($('.mis-won')?.textContent), 'nėra papildomų misijų'); S.emit('draw'); ok(st.missions.list[1].have === 1, 'skaičiuoja po dovanos');
+        press($('.mis-more')); await sl(60); ok(st.missions.round === 1 && st.missions.list.length === 3 && !st.missions.claimed && /Papildomos/.test($('.world-title').textContent), 'papildomos misijos'); st.missions.list.forEach(x => { x.have = x.n; }); __dm.hub(); q = S.purse(); press($('.mis-btn')); await sl(40); press($('.mis-gift')); ok(await until(() => $('.overlay.prize .next')), 'papildoma dovana'); ok(S.purse() === q + 30 && st.won.length === 1, 'papildomas prizas'); press($('.overlay.prize .next')); await sl(40);
+        // kita savaitė: naujos arba tos pačios misijos, prizas kartojamas
+        const base = st.missions.base.map(x => x.k); st.missions.week = '2020-01-06'; st.settings.misRepeat = true; ok(String(M.current().list.map(x => x.k)) === String(base) && M.current().list.every(x => !x.have) && !st.missions.claimed, 'nekartoja misijų'); st.settings.misRepeat = false; st.missions.week = '2020-01-06'; ok(M.current().week === M.monday() && M.current().list.length === 3, 'nauja savaitė');
+        st.settings.prize = { text: 'Kinas', icon: '🎬', img: false, voice: false, repeat: true }; st.missions.list.forEach(x => { x.have = x.n; }); __dm.hub(); press($('.mis-btn')); await sl(40); press($('.mis-gift')); await until(() => $('.overlay.prize .next')); ok(st.settings.prize.text === 'Kinas' && st.won.length === 2, 'kartojamas prizas dingo'); press($('.overlay.prize .next')); await sl(40);
+        // tėvų zona
+        st.missions = null; const box = document.body.appendChild(document.createElement('div')), body = box.appendChild(document.createElement('div')); box.style.cssText = 'position:fixed;inset:0;z-index:90;overflow:auto;background:#fff'; const b = t => $$('button', body).find(x => x.textContent.includes(t));
+        M.missionsTab(body); ok($$('.p-line.yes', body).length === 2 && $$('.p-mis', body).length === 3, 'tėvų skirtukas'); b('Atiduota').click(); ok(st.won.filter(w => w.given).length === 1 && $$('.p-line.yes', body).length === 1, 'atiduota');
+        const n1 = st.missions.list[0].n; b('+').click(); ok(st.missions.list[0].n > n1, 'nedidina'); b('−').click(); ok(st.missions.list[0].n === n1, 'nemažina'); b('Pridėti').click(); b('Pridėti').click(); ok(st.missions.list.length === 5 && b('Pridėti').disabled && new Set(st.missions.list.map(x => x.k)).size === 5, 'pridėjimas'); b('🗑').click(); ok(st.missions.list.length === 4, 'trynimas'); b('Parinkti').click(); ok(st.missions.list.length === 3, 'parinkti kitas');
+        const sel = $('.p-mis select', body), to = [...sel.options].find(o => !o.disabled && !o.selected); sel.value = to.value; sel.dispatchEvent(new Event('change')); ok(st.missions.list[0].k === to.value, 'misijos keitimas'); const inp = $('.p-text', body); inp.value = '  Žygis <b>su</b> seneliais '; inp.dispatchEvent(new Event('change')); ok(st.settings.prize.text === 'Žygis <b>su</b> seneliais', 'prizo tekstas');
+        b('🍕').click(); ok(st.settings.prize.icon === '🍕' && $('.p-text', body).value === 'Žygis <b>su</b> seneliais', 'ženkliukas'); while ($('.p-mis', body)) b('🗑').click(); box.remove(); __dm.hub(); press($('.mis-btn')); await sl(40); ok($('.mis-none') && !$('.mis-gift.ready') && $('.mis-what b').textContent.includes('<b>'), 'be misijų');
+      });
+    } finally { window.confirm = ask; $$('.overlay, .toast').forEach(o => o.remove()); let s; [st.missions, st.won, st.stars, st.pet, s] = JSON.parse(saved); keys.forEach((k, i) => { if (s[i] === null) delete st.settings[k]; else st.settings[k] = s[i]; }); S.save(); await S.mediaDel('prize:img'); __dm.hub(); }
+    return { bad: [...new Set(bad)] };
+  };
+
+  // Mano knygelės (reikia mikrofono – tinka ir netikras: naršyklė su --use-fake-device-for-media-stream)
+  window.__booktest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.stars, st.pet, st.missions, st.spent]), had = new Set(await S.mediaKeys()); await __dm.extra;
+    const B = await import('/js/book.js'), mine = async () => (await S.mediaKeys()).filter(k => /^book:/.test(k) && !had.has(k)), click = n => n.click(), books = async () => { __dm.app.go('books'); await sl(150); };
+    B.BOOK_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
+    try {
+      await errorsOf(bad, async () => {
+        st.pet = { kind: 'drakonas', color: 1, stage: 2, g: 30, name: 0, needs: { food: { t: Date.now(), v: 4 }, clean: { t: Date.now(), v: 4 }, joy: { t: Date.now(), v: 4 } }, own: [], wear: {}, place: 'yard', day: null };
+        __dm.app.go('own:stories'); press($('.bk-banner')); await sl(150); click($('.bk-new')); await sl(40); press($('.ok-btn')); ok($$('.bk-pick').length === 9, 'be veikėjų nepraleidžia');
+        let n = 0; for (const t of ['family', 'friends', 'tale', 'animals']) { press($(`.bk-tabs [data-id="${t}"]`)); await sl(10); for (const p of $$('.bk-pick').map(x => x.dataset.p)) { click($(`.bk-pick[data-p="${p}"]`)); n++; ok($(`.bk-pick[data-p="${p}"]`).classList.contains('on'), p + ' nepasirenka'); } } ok(n === 46 && $$('.bk-slot > *').length === 3, 'veikėjai ' + n);
+        press($('.bk-tabs [data-id="family"]')); await sl(10); $$('.bk-slot > *').forEach(() => {}); click($('.bk-pick[data-p="@senelis"]')); click($('.bk-pick[data-p="@mociute"]')); press($('.bk-tabs [data-id="friends"]')); await sl(10); click($('.bk-pick[data-p^="pet:"]')); await sl(260); press($('.ok-btn')); await sl(40);
+        ok($$('.bk-place').length === 21, 'vietos ' + $$('.bk-place').length); click($('.bk-place[data-bg="mountain"]')); await sl(60);
+        const key = (await mine())[0], load = () => S.mediaGet(key); let b = await load(); ok(b && b.pages.length === 5 && B.titleOf(b) === 'Pasaka apie senelį, močiutę ir drakoniuką', 'pavadinimas ' + (b && B.titleOf(b)));
+        // tempimas, dydis, apvertimas, šalinimas
+        const sheet = $('.bp.big'), R = sheet.getBoundingClientRect(), one = $$('.bi', sheet)[0], r = one.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; ok(Math.abs(cx - R.left - R.width * .22) < 3, 'padėtis ' + (cx - R.left) / R.width);
+        ev(one, 'pointerdown', cx, cy); ev(one, 'pointermove', cx + R.width * .2, cy - R.height * .3); ev(one, 'pointerup', cx, cy); ok(Math.abs(one._it.x - 42) < 1 && Math.abs(one._it.y - 36) < 1 && $('.bk-tools.show'), 'tempimas ' + one._it.x + ' ' + one._it.y);
+        const tool = k => press($(`.bk-tools [data-k="${k}"]`)); tool(1); ok(one._it.s === 50, 'didinimas ' + one._it.s); tool(0); ok(one._it.f && one.classList.contains('flip'), 'apvertimas');
+        for (const t of ['heroes', 'things']) { press($(`.bk-tab[data-id="${t}"]`)); await sl(20); for (const x of $$('.bk-tray .bk-pick').slice(0, 12)) click(x); await sl(20); } ok($$('.bi', sheet).length === 20, 'daiktų riba ' + $$('.bi', sheet).length); press($('.bk-tab[data-id="things"]')); await sl(20); for (let i = 0; i < 16; i++) { await sl(255); if (i === 2) break; } ev($$('.bi', sheet).at(-1), 'pointerdown', 0, 0); tool('null'); ok($$('.bi', sheet).length === 19, 'nešalina');
+        // fonas, nuosavas piešinys
+        press($('.bk-tab[data-id="places"]')); await sl(20); ok($$('.bk-tray [data-bg]').length === 21, 'fonai'); click($('.bk-tray [data-bg="space"]')); ok(!$('.bk-tray.open'), 'lentynėlė neužsidaro');
+        const cv = document.createElement('canvas'); cv.width = 160; cv.height = 100; cv.getContext('2d').fillRect(10, 10, 60, 60); const blob = await new Promise(f => cv.toBlob(f)); await S.mediaPut('draw:9999999999999', { blob, thumb: blob, day: S.today() });
+        click($$('.bk-thumb')[1]); await sl(20); press($('.bk-tab[data-id="draws"]')); ok(await until(() => $('.bk-tray img'), 3000), 'nėra piešinių'); click($('.bk-tray .bk-pick')); ok($('.bp.big .bp-draw'), 'piešinys netapo fonu');
+        // balsas trijuose lapuose
+        for (const i of [0, 1, 2]) { click($$('.bk-thumb')[i]); await sl(260); press($('.bk-mic')); ok(await until(() => $('.bk-mic.on'), 4000), 'neįrašinėja ' + i); await sl(1100); press($('.bk-mic')); ok(await until(() => $$('.bk-thumb')[i].querySelector('u'), 4000), 'neįrašyta ' + i); await sl(60); } ok($('.bk-ok.ready'), 'varnelė neparuošta');
+        // lapai: pridėti iki 12, ištrinti (tik paspaudus du kartus)
+        for (let i = 0; i < 9; i++) { click($('.bk-plus')); await sl(15); } ok($$('.bk-thumb:not(.bk-plus)').length === 12, 'lapų ' + $$('.bk-thumb').length); await sl(260); press($('.bk-del')); ok($$('.bk-thumb:not(.bk-plus)').length === 12, 'ištrynė iš karto'); await sl(40); press($('.bk-del.sure')); await sl(30); ok($$('.bk-thumb:not(.bk-plus)').length === 11, 'lapas neištrintas');
+        const q = S.purse(); S.takeNotes(); st.missions = { week: st.missions?.week, list: [{ k: 'book', n: 1, have: 0 }], claimed: false, round: 0 }; st.missions.week = (await import('/js/missions.js')).monday(); press($('.bk-ok')); ok(await until(() => $('.bk-done .next')), 'nesibaigė'); ok(S.purse() === q + 5 && /Misija/.test($('.reward-notes')?.textContent), 'atlygis ' + (S.purse() - q)); await sl(100);
+        b = await load(); ok(b.done && b.pages.length === 11 && b.pages.filter(p => p.voice instanceof Blob).length === 3 && b.pages[1].draw instanceof Blob && b.pages[0].bg === 'space' && b.pages[0].items.some(x => x.f), 'išsaugota ' + JSON.stringify(b.pages.map(p => [p.bg, !!p.voice, p.items.length])));
+        // skaitymas
+        press($('.bk-done .next')); await sl(80); ok($('.bk-sheet.cover') && $$('.bk-dots i').length === 13, 'viršelis'); for (let i = 1; i < 13; i++) { await sl(255); press($('.bk-read .next')); await until(() => $$('.bk-dots i')[i].classList.contains('on'), 3000); ok($$('.bk-sheet').length === 1, 'lapai lieka ' + i); } ok($('.bk-sheet.last'), 'nėra pabaigos');
+        const stage = $('.bk-stage'); ev(stage, 'pointerdown', 100, 100); ev(stage, 'pointerup', 300, 100); await until(() => $$('.bk-dots i')[11].classList.contains('on'), 3000); ok($$('.bk-dots i')[11].classList.contains('on'), 'braukimas atgal'); ev(stage, 'pointerdown', 300, 100); ev(stage, 'pointerup', 100, 100); await until(() => $('.bk-sheet.last'), 3000); await sl(260); press($('.bk-read .next')); ok(await until(() => $$('.bk-dots i')[0].classList.contains('on'), 3000), 'iš pabaigos į pradžią');
+        // taisymas po baigimo žvaigždučių nebeduoda; trynimas – du paspaudimai
+        await sl(100); press($$('.world-top .tool')[0]); await sl(60); ok($('.bk-ok'), 'nėra taisymo'); const q2 = S.purse(); press($('.bk-ok')); await sl(120); ok($('.bk-read') && S.purse() === q2, 'taisymas'); await books(); ok($(`.bk-cover[data-id="${key}"]`), 'nėra lentynoje'); click($(`.bk-cover[data-id="${key}"]`)); await sl(60); press($('.bk-del')); await sl(255); ok(await load(), 'ištrynė iš karto'); press($('.bk-del.sure')); await sl(200); ok(!(await load()) && $('.bk-shelf'), 'neištrinta');
+        // išėjus neužbaigta knygelė lieka su ženkleliu, o įrašas – joje
+        click($('.bk-new')); await sl(40); click($('.bk-pick')); press($('.ok-btn')); await sl(40); click($('.bk-place')); await sl(260); press($('.bk-mic')); await until(() => $('.bk-mic.on'), 4000); await sl(900); press($('.btn.home')); await sl(400); const k2 = (await mine())[0], b2 = await S.mediaGet(k2); ok(b2 && !b2.done && b2.pages[0].voice, 'išėjus įrašas dingo'); await books(); ok($(`.bk-cover[data-id="${k2}"] .bk-mark`), 'nėra ženklelio'); click($(`.bk-cover[data-id="${k2}"]`)); await sl(60); ok($('.bk-mic'), 'nebaigta neatsidaro taisyti');
+        // mikrofonas uždraustas
+        const g = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('x')); await sl(260); press($('.bk-mic')); await sl(80); ok(!$('.bk-mic.on'), 'įrašinėja be mikrofono'); delete navigator.mediaDevices.getUserMedia; if (navigator.mediaDevices.getUserMedia !== g) navigator.mediaDevices.getUserMedia = g;
+      });
+    } finally { __dm.hub(); await sl(300); $$('.overlay').forEach(o => o.remove()); for (const k of [...await mine(), 'draw:9999999999999']) await S.mediaDel(k); [st.stars, st.pet, st.missions, st.spent] = JSON.parse(saved); S.save(); __dm.hub(); }
+    return { bad: [...new Set(bad)] };
+  };
+
   // Trumpas garso įrašas (WAV) – vietoj mikrofono
   const beep = (f, sec = 0.4) => { const n = Math.round(8000 * sec), b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, 9000 * Math.sin(i * f * 6.283 / 8000), true); return new Blob([b], { type: 'audio/wav' }); };
   const photo = (w, h, c) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, w, h); return k.toDataURL('image/jpeg'); };
@@ -581,7 +718,8 @@
   };
 
   window.__parallel = async (n = 4, ids = Object.keys(__dm.GAMES), levels = [1, 2, 3, 4, 5]) => {
-    const src = [...document.scripts].find(s => /autotest/.test(s.src)).src;
+    // failo turinys – iš window.__autotestCode arba iš puslapyje įdėto <script src="…autotest.js">
+    const code = window.__autotestCode || await (await fetch([...document.scripts].find(s => /autotest/.test(s.src)).src)).text();
     document.querySelectorAll('.at-frame').forEach(f => f.remove());
     const frames = await Promise.all(Array.from({ length: n }, async (_, k) => {
       const f = document.createElement('iframe');
@@ -589,8 +727,7 @@
       f.style.cssText = `position:fixed;z-index:999;width:1280px;height:800px;border:0;transform-origin:0 0;transform:scale(.38);left:${(k % 2) * 500}px;top:${Math.floor(k / 2) * 320}px`;
       f.src = location.pathname; document.body.appendChild(f);
       await new Promise(r => (f.onload = r)); while (!f.contentWindow.__dm) await sl(50);
-      const w = f.contentWindow, s = w.document.createElement('script'); s.src = src;
-      await new Promise(r => { s.onload = r; w.document.head.appendChild(s); });
+      const w = f.contentWindow; w.eval(code);
       const st = w.AudioBufferSourceNode.prototype.start;
       w.AudioBufferSourceNode.prototype.start = function (...a) { this.playbackRate.value = SPEED; return st.apply(this, a); };
       w.__autotest(ids.filter((_, i) => i % n === k), levels);

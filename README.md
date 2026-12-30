@@ -20,7 +20,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🔮 Mįslės | 40 mįslių, po 8 kiekviename lygyje |
 | 🏆 Viktorina | 14 temų: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas, Dinozaurai, Pasakos, Sportas, Maistas, Profesijos, Muzika ir menas (po 30 klausimų) |
 | 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
-| 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo |
+| 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo; **Mano knygelės** – vaikas pats kuria pasaką: išsirenka veikėjus ir vietą, sudėlioja lapus (tinka ir savo piešiniai), įrašo savo balsą ir varto knygelę |
 | 🎨 Piešimas | Laisvas piešimas, spalvinimas (75 paveikslėliai penkiuose skyriuose: gyvūnai, transportas, pasakos, raštai, draugai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija (telpa 500 darbelių) |
 | 🎹 Muzikos studija | Pianinas (4 garsai, melodijos įrašymas), Būgnai, Dainelės pagal spalvotus klavišus, Ritmo kartojimas |
 | 👨‍👩‍👦 Šeimos klausimai | Tėvų sukurti klausimai su nuotraukomis ir balsu; kol jų nėra – 8 paruošti apie šeimos narius |
@@ -29,6 +29,8 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 
 - **Dienos nuotykis** – kelias iš 6 trumpų žaidimų (po 4 užduotis) ir judėjimo stotelės, o gale – lobių skrynia (48 lobiai albume). Baigus vieną nuotykį, tą pačią dieną galima pradėti naują – kiek nori kartų. Nebaigtas nuotykis tęsiamas kitą dieną. Dažniau parenkami žaidimai, kurie sekasi sunkiau arba mažai žaisti.
 - **Vedlio namelis** (🏠 arba ⭐ pradžios lange) – už žvaigždutes perkami baldai, puošmenos, žaislai, kepurės, sienos ir maistas vedliui. Mokėdamas vaikas pats suskaičiuoja žvaigždutes, o brangesniam pirkiniui taupo. Lygiai ir surinktų žvaigždučių skaičius nuo pirkinių nesikeičia.
+- **Augintinis** (🥚 pradžios lange) – vaikas išsirenka kiaušinį, iš jo išsirita gyvūnėlis ir auga nuo žaidimų (iki 6 raundų per dieną) bei priežiūros (maitinti, prausti, žaisti). Už žvaigždutes perkamas maistas, žaislai, puošmenos ir vietos. Užaugęs jis iškeliauja į sodą, o vaikas augina naują: iš viso 8 rūšys po 3 spalvas. Augintinis nesuserga ir nedingsta, tik būna alkanas ar išsipurvinęs.
+- **Savaitės misijos** (🎯 pradžios lange) – kiekvieną pirmadienį trys naujos užduotys. Įvykdžius visas, atsidaro dovana: 30 žvaigždučių ir tėvų sugalvotas prizas. Po to galima gauti papildomų misijų už žvaigždutes.
 - **Išmanus kartojimas** – įsimenama, kurias raides, skaičius ir skiemenis vaikas painioja, ir jie parodomi dažniau (ne daugiau kaip pusė raundo).
 - Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis arba kačiukas Murklys. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
@@ -44,6 +46,7 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 
 - **Laikas.** Kiek žaista šiandien ir per savaitę, žaidimo riba (minutėmis arba valandomis), „Užrakinti dabar“, judėjimo pertraukėlės priminimas. Pasibaigus laikui žaidimas užsirakina; atrakina tėvai: 2 s palaikyti spyną, daugybos klausimas ir pasirinkti, kiek dar leisti žaisti.
 - **Ataskaita.** Ką per savaitę išmoko, ką dar painioja, kas sekasi geriausiai ir ką verta pažaisti kartu; raidžių, skaičių ir skiemenų lentelės.
+- **Misijos.** Savaitės misijų keitimas ir sunkumas, prizas (užrašas, ženkliukas, nuotrauka, balsu įrašytas sveikinimas), laimėtų prizų sąrašas.
 - **Klausimai.** Savo klausimų kūrimas: nuotrauka, balsu įrašytas klausimas, 2–4 atsakymai (užrašas, nuotrauka, šeimos narys, balsas). Viskas saugoma tik planšetėje.
 - **Nuotraukos.** Piešti šeimos personažai pakeičiami tikromis nuotraukomis. Nuotraukos saugomos tik planšetėje.
 - **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis.
@@ -64,7 +67,7 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 ```
 app\            – visa programėlė (tai, kas publikuojama)
   js\games\     – žaidimų moduliai
-  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), parent…
+  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), missions, book (knygelės), mic (įrašymas), parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\

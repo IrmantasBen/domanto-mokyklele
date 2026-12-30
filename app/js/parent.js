@@ -8,6 +8,7 @@ import { el } from './ui.js';
 import { avatar, setPhoto } from './art.js';
 import { button, recorder, photoButton } from './parent-kit.js';
 import { questionsTab } from './family.js';
+import { missionsTab } from './missions.js';
 
 // Tėvų įrašai -> AudioBuffer sąrašas pagyrimams
 export async function loadRecordings() {
@@ -34,7 +35,7 @@ export function openParent({ onClose, onLock, onUnlock, tab }) {
   const body = el('div', 'p-body');
   head.append(el('h2', '', '👨‍👩‍👦‍👦 Tėvų zona'), button('p-close', 'Uždaryti ✕', () => onClose()));
   screen.append(head, tabs, body);
-  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['Ataskaita', reportTab], ['Klausimai', questionsTab], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
+  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['Ataskaita', reportTab], ['Misijos', missionsTab], ['Klausimai', questionsTab], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
   const btns = TABS.map(([name, fn], i) => {
     const b = button('p-tab', name, () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); body.innerHTML = ''; fn(body); });
     tabs.appendChild(b);
@@ -226,7 +227,7 @@ function settingsTab(body) {
 
   const voice = audio.hasVoicePack() ? '✅ Lietuviškas balsas įdiegtas' : '⚠️ Balso failai nerasti – rodomi tik užrašai (arba planšetės balsas, jei yra lietuviškas)';
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {
-    if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius, lygius, vedlio namelį ir ataskaitos duomenis? Nuotraukos, įrašai, šeimos klausimai, piešiniai, sukurta melodija ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
+    if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius, lygius, vedlio namelį, augintinius, misijas ir ataskaitos duomenis? Nuotraukos, įrašai, šeimos klausimai, piešiniai, knygelės, prizai, sukurta melodija ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
   });
   const upd = button('p-btn', '🔄 Atnaujinti programėlę', async () => {
     upd.textContent = 'Tikrinama…';

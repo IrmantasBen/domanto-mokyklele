@@ -1,6 +1,6 @@
 // Piešimo studija: laisvas piešimas, spalvinimas ir galerija. Darbeliai saugomi tik planšetėje (IndexedDB).
 import * as audio from './audio.js';
-import { mediaGet, mediaPut, mediaDel, mediaKeys } from './store.js';
+import { mediaGet, mediaPut, mediaDel, mediaKeys, emit } from './store.js';
 import { GAME_INFO, FAMILY_IDS } from './data.js';
 import { el, button, tap, animate, overlay } from './ui.js';
 import { avatar, avatarSVG, photoOf, pic } from './art.js';
@@ -48,7 +48,7 @@ function thumbOf(src, w, h) {
   const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, cv.width, cv.height);
   return webp(cv, 0.8);
 }
-const drawKeys = async () => (await mediaKeys()).filter(k => String(k).startsWith('draw:'));
+export const drawKeys = async () => (await mediaKeys()).filter(k => String(k).startsWith('draw:'));
 async function saveDrawing(cv, node) {
   const full = () => { audio.sfx.bad(); audio.say('draw:full'); };
   if ((await drawKeys()).length >= MAX_SAVED) return full();
@@ -57,6 +57,7 @@ async function saveDrawing(cv, node) {
   try { await mediaPut('draw:' + Date.now(), { blob, thumb }); } catch { return full(); }      // planšetėje nebėra vietos
   audio.sfx.tada(); animate(node, 'pop', 500);
   audio.say('draw:saved');
+  emit('draw');
 }
 
 // ---------- laisvas piešimas ----------

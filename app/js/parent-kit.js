@@ -1,5 +1,6 @@
 // Bendri tėvų zonos įrankiai: mygtukas, balso įrašymas, nuotraukos sumažinimas.
 import { button as baseButton } from './ui.js';
+import { record } from './mic.js';
 
 // Tėvų zona slenkama, todėl mygtukai veikia tik pilnai paspaudus ('click'), o ne vos palietus.
 // Be to, failo pasirinkimo langą naršyklė atidaro tik po 'click'.
@@ -9,31 +10,17 @@ export function button(cls, content, fn) {
   return b;
 }
 
-let active = null;                 // vienu metu įrašinėjama tik viename mygtuke
 // Įrašymo mygtukas: pirmas paspaudimas pradeda, antras (arba praėjus sec) – baigia ir atiduoda onBlob(blob)
 export function recorder(label, sec, onBlob, cls = 'p-btn rec') {
-  let mr = null;
+  let rec = null;
   const btn = button(cls, label, async () => {
-    if (mr) { mr.stop(); return; }
-    active?.stop();
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    if (rec) { rec.stop(); return; }
+    try { rec = await record(sec); }
     catch { alert('Nepavyko įjungti mikrofono. Leiskite naršyklei naudoti mikrofoną.'); return; }
-    const chunks = [];
-    mr = active = new MediaRecorder(stream);
-    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
-    const timer = setTimeout(() => mr?.state === 'recording' && mr.stop(), sec * 1000);
-    mr.onstop = () => {
-      clearTimeout(timer);
-      stream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
-      if (active === mr) active = null;
-      mr = null;
-      btn.innerHTML = label; btn.classList.remove('on');
-      onBlob(blob.size > 1000 ? blob : null);
-    };
-    mr.start();
     btn.innerHTML = cls.includes('small') ? '⏹' : '⏹ Sustabdyti'; btn.classList.add('on');
+    const blob = await rec.done;
+    rec = null; btn.innerHTML = label; btn.classList.remove('on');
+    onBlob(blob);
   });
   return btn;
 }
