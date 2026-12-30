@@ -128,7 +128,8 @@ export async function runGame(screen, game, opts = {}) {
 async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel, nextLevel, short }) {
   audio.sfx.tada();
   confetti();
-  const { card, close } = overlay('reward');
+  const { card, close } = overlay('reward'), notes = store.takeNotes();        // ką raundas davė augintiniui ir misijoms
+  const extra = notes.length ? el('div', 'reward-notes', notes.map(n => `<span>${n.html}</span>`).join('')) : '', spoken = notes.map(n => n.say).filter(Boolean).slice(0, 1);
   const starsRow = el('div', 'reward-stars');
   for (let i = 0; i < 3; i++) {
     const s = el('span', 'rstar' + (i < stars ? ' on' : ''), '★');
@@ -140,8 +141,8 @@ async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel
   const next = button('big next', '✔');
   if (short) {
     row.append(next);
-    card.append(starsRow, row);
-    audio.say(audio.praiseId());
+    card.append(starsRow, extra, row);
+    audio.say(audio.praiseId(), ...spoken);
     return new Promise(resolve => tap(next, () => { audio.stop(); close(); resolve('back'); }));
   }
   const st = el('div', 'reward-sticker' + (isNew ? ' new' : '') + (shiny ? ' shiny' : ''));
@@ -152,13 +153,13 @@ async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel
   card.append(starsRow, st, label);
   if (isNew) card.append(el('div', 'reward-album', albumDone ? `🎁 Albumas „${ALBUMS[album].name}“ pilnas! Dovana laukia albumų lentynoje` : `📒 ${ALBUMS[album].name}: ${n} / ${p.all}`));
   if (newLevel) card.append(el('div', 'reward-unlock', `🔓 Atrakintas ${newLevel} lygis!`));
-  card.append(row);
+  card.append(extra, row);
   let up = null;
   if (nextLevel) {
     up = button('big nextlvl' + (newLevel ? ' fresh' : ''), `<span>${nextLevel}</span><small>➜</small>`);
     row.append(up);
   }
-  audio.say(audio.endId(), newLevel ? 'lvl:new' + newLevel : null, albumDone && !shiny ? 'alb:full' : null);
+  audio.say(audio.endId(), newLevel ? 'lvl:new' + newLevel : null, albumDone && !shiny ? 'alb:full' : null, ...spoken);
   return new Promise(resolve => {
     if (up) tap(up, () => { audio.stop(); close(); resolve('next'); });
     tap(again, () => { audio.stop(); close(); resolve('again'); });

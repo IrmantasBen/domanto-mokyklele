@@ -1,13 +1,14 @@
 // Pasakos, kuriose vaikas renkasi, kas bus toliau (turinys – data/stories.json).
 // Balso frazės: st:<pasaka> (pavadinimas), st:<pasaka>:<scena>, sc:<pasaka>:<scena>:<pasirinkimas>, sq:<pasaka>:<klausimas>.
 import * as audio from './audio.js';
-import { getState, save } from './store.js';
+import { getState, save, emit } from './store.js';
 import { shuffle } from './data.js';
 import { el, button, tap, animate, confetti } from './ui.js';
 import { pic } from './art.js';
 import { mascot } from './mascots.js';
 import { scene } from './story-art.js';
 import { askAloud } from './games/quiz.js';
+import { showBooks } from './book.js';
 
 let loading = null;
 export function loadStories() {
@@ -22,7 +23,8 @@ export async function showStories(app) {
   const top = el('div', 'world-top');
   top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', '🐉 Pasakos'));
   const grid = el('div', 'game-grid n6 story-grid');
-  app.screen.append(top, grid);
+  const mine = button('bk-banner', '<span>📖</span><div><b>Mano knygelės</b><small>Sukurk savo pasaką ir įgarsink ją</small></div><i>✏️</i>', () => { audio.sfx.flip(); showBooks(app); });
+  app.screen.append(top, mine, grid);
   audio.say('wd:stories', 'st:pick');
   const list = await loadStories().catch(() => []);
   if (!app.screen.contains(grid)) return;
@@ -95,6 +97,7 @@ export function openStory(app, story, start = 'start') {
   }
   function finish(id) {
     const st = getState();
+    emit('story');
     if (!found(story.id).includes(id)) { st.stories[story.id] = [...found(story.id), id]; save(); confetti(50); }
     const all = endings(story), got = found(story.id);
     const again = button('big again', '↻', () => { audio.sfx.tap(); visited.clear(); show(start); });

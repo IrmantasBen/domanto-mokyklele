@@ -69,7 +69,7 @@ export function playMoves(app, { count = 5, back = app.hub, only } = {}) {
       }
       alive = false;
       screen._cleanup = null; off();
-      store.addStars('move', 1);
+      store.addStars('move', 1); store.emit('move');
       store.breakDone();
       resolve(true);
     })();

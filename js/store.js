@@ -34,11 +34,31 @@ const defaults = () => ({
   spent: 0,         // kiek žvaigždučių išleista vedlio namelyje
   home: null,       // vedlio namelis (js/home.js)
   song: null,       // vaiko sukurta melodija (js/studio.js)
+  pet: null,        // auginamas augintinis (js/pet.js)
+  pets: [],         // užaugę augintiniai, gyvenantys sode
+  eggs: null,       // kiaušiniai, iš kurių dabar renkamasi
+  missions: null,   // savaitės misijos (js/missions.js)
+  won: [],          // laimėti tėvų prizai { day, text, icon, given }
   settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true, tune: 'saule' },
   visits: 0,
 });
 
 let state = load();
+
+// ---- įvykiai ----
+// Augintinis ir misijos klausosi, kas nuveikta: 'round' ({ game, tasks, stars }), 'adventure', 'move', 'story', 'draw', 'book', 'pet'.
+// Klausytojas gali grąžinti žinutes { html, say }: jas parodo raundo pabaigos langas, o jei jo nėra – trumpas pranešimas viršuje.
+const listeners = new Set();
+let notes = [], noteTimer = null, showNotes = null;
+export const onEvent = fn => { listeners.add(fn); };
+export const setNoteHandler = fn => { showNotes = fn; };
+export function takeNotes() { const n = notes; notes = []; clearTimeout(noteTimer); return n; }
+export function emit(kind, data = {}) {
+  for (const f of listeners) notes.push(...[f(kind, data) || []].flat());
+  save();
+  clearTimeout(noteTimer);
+  if (notes.length) noteTimer = setTimeout(() => { const n = takeNotes(); if (n.length) showNotes?.(n); }, 80);
+}
 
 function load() {
   try {
@@ -123,7 +143,7 @@ export function logRound(game, tasks, mistakes, stars) {
   r[0]++; r[1] += tasks; r[2] += Math.min(mistakes, tasks); r[3] += stars;
   const old = dayAgo(13);
   for (const d in state.log) if (d < old) delete state.log[d];
-  save();
+  emit('round', { game, tasks, stars });
 }
 
 // ---- žaidimo laikas ir užraktas ----
@@ -178,8 +198,8 @@ export const breakDue = () => state.settings.breakEvery > 0 && play().sinceBreak
 export function breakDone() { play().sinceBreak = 0; save(); }
 
 export function resetProgress() {
-  const { settings, play: p, days, mascot, song } = state;       // žaidimo laikas, užraktas ir vaiko melodija nėra pažanga
-  state = { ...defaults(), settings, play: p, days, mascot, song }; save();
+  const { settings, play: p, days, mascot, song, won } = state;       // žaidimo laikas, užraktas, vaiko melodija ir tėvų pažadėti prizai nėra pažanga
+  state = { ...defaults(), settings, play: p, days, mascot, song, won }; save();
 }
 
 // ---- IndexedDB ----

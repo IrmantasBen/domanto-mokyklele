@@ -19,7 +19,7 @@ const SKIP = ['abc'];                                                           
 const CAP = { memory: 3, en_pairs: 3 };                                               // aukščiausias nuotykio lygis
 
 // Kuo mažiau pažengta, tuo didesnis svoris
-function weight(w) {
+export function weight(w) {
   const s = w.games.map(g => { const l = store.unlocked(g); return (l - 1 + store.best(g, l) / 3) / store.MAX_LEVEL; });
   // jei yra sunkiai einančių raidžių, skaičių ar skiemenų – jų skiltis pasitaiko dažniau
   const kind = { letters: 'l', numbers: 'n', reading: 's' }[w.id];
@@ -133,7 +133,7 @@ async function openChest(app, a, node) {
   const missing = TREASURES.map((_, i) => i).filter(i => !st.treasures.includes(i));
   const t = missing.length ? missing[rnd(missing.length)] : rnd(TREASURES.length);
   if (missing.length) st.treasures.push(t);
-  store.save();
+  store.emit('adventure');
   audio.sfx.bell(); animate(node, 'wiggle', 600);
   await wait(650);
   audio.sfx.tada(); confetti();
