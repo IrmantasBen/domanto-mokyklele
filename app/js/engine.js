@@ -2,6 +2,7 @@
 import * as audio from './audio.js';
 import * as store from './store.js';
 import * as learn from './learn.js';
+import * as praise from './praise.js';
 import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.js';
 import { mascot } from './mascots.js';
 import { ALBUMS, STICKERS } from './data.js';
@@ -31,7 +32,7 @@ export async function runGame(screen, game, opts = {}) {
   const tasks = game.tasksFor ? game.tasksFor(level) : Math.min(game.tasks || 5, opts.tasks || 99);
   for (let i = 0; i < tasks; i++) dots.appendChild(el('i'));
 
-  let alive = true, mistakes = 0, done = 0, promptIds = [];
+  let alive = true, mistakes = 0, done = 0, missed = false, promptIds = [];       // missed – šioje užduotyje jau klysta
   let abortResolve;
   const aborted = new Promise(r => (abortResolve = r));
   const offSpeak = audio.onSpeaking(on => m.classList.toggle('talking', on));
@@ -50,17 +51,20 @@ export async function runGame(screen, game, opts = {}) {
     setPrompt(...ids) { promptIds = ids.flat(); },
     // Teisingai: efektas + (pirma pre frazės, pvz. skaičius) + pagyrimas
     async correct(node, pre = []) {
-      audio.sfx.good(); burst(node);
+      const p = praise.forAnswer({ world: game.world, retried: missed }); missed = false;
+      audio.sfx[p.streak ? 'cheer' : 'good'](); burst(node);
       if (node) animate(node, 'pop', 500);
-      await api.say(...pre, audio.praiseId());
+      animate(m, 'joy', 900);
+      if (p.streak) streakBadge(screen, p.streak);
+      await api.say(...pre, p.id);
     },
     wrong(node) {
-      mistakes++;
+      mistakes++; missed = true;
       audio.sfx.bad();
       if (node) animate(node, 'shake', 500);
-      api.say(audio.tryAgainId());
+      api.say(praise.tryAgainId());
     },
-    mistake() { mistakes++; },
+    mistake() { mistakes++; missed = true; },
     step() {
       const d = dots.children[done];
       if (d) { d.classList.add('on'); animate(d, 'pop', 400); }
@@ -124,10 +128,18 @@ export async function runGame(screen, game, opts = {}) {
   return reward(res);
 }
 
+// Ženklelis „5 iš eilės!“
+function streakBadge(screen, n) {
+  screen.querySelector('.streak')?.remove();
+  const b = el('div', 'streak', `🔥 <b>${n}</b> iš eilės!`);
+  screen.appendChild(b); confetti(26);
+  setTimeout(() => b.remove(), 2200);
+}
+
 // Apdovanojimas raundo pabaigoje
 async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel, nextLevel, short }) {
-  audio.sfx.tada();
-  confetti();
+  audio.sfx.tada(stars);
+  confetti(stars >= 3 ? 110 : 80);
   const { card, close } = overlay('reward'), notes = store.takeNotes();        // ką raundas davė augintiniui ir misijoms
   const extra = notes.length ? el('div', 'reward-notes', notes.map(n => `<span>${n.html}</span>`).join('')) : '', spoken = notes.map(n => n.say).filter(Boolean).slice(0, 1);
   const starsRow = el('div', 'reward-stars');
@@ -142,7 +154,7 @@ async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel
   if (short) {
     row.append(next);
     card.append(starsRow, extra, row);
-    audio.say(audio.praiseId(), ...spoken);
+    audio.say(praise.endId(stars, true), ...spoken);
     return new Promise(resolve => tap(next, () => { audio.stop(); close(); resolve('back'); }));
   }
   const st = el('div', 'reward-sticker' + (isNew ? ' new' : '') + (shiny ? ' shiny' : ''));
@@ -159,7 +171,7 @@ async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel
     up = button('big nextlvl' + (newLevel ? ' fresh' : ''), `<span>${nextLevel}</span><small>➜</small>`);
     row.append(up);
   }
-  audio.say(audio.endId(), newLevel ? 'lvl:new' + newLevel : null, albumDone && !shiny ? 'alb:full' : null, ...spoken);
+  audio.say(praise.endId(stars), newLevel ? 'lvl:new' + newLevel : null, albumDone && !shiny ? 'alb:full' : null, ...spoken);
   return new Promise(resolve => {
     if (up) tap(up, () => { audio.stop(); close(); resolve('next'); });
     tap(again, () => { audio.stop(); close(); resolve('again'); });

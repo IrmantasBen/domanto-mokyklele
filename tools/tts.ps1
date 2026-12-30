@@ -2,7 +2,7 @@
 # API raktas: tools\tts-key.txt (viena eilutė). Raktas niekur nespausdinamas.
 # Naudojimas:
 #   .\tts.ps1 -Voices                                         # parodo prieinamus lt-LT balsus
-#   .\tts.ps1 -Text "Labas, Domantai!" -Out test.mp3          # viena frazė
+#   .\tts.ps1 -Text "Labas, Domantai!" -Out test.mp3          # viena frazė (test.ogg – geresnės kokybės, kaip pagyrimai)
 #   .\tts.ps1 -Build                                          # visos frazės: phrases.json -> app\audio\pack.bin + index.json,
 #                                                             # viktorina ir juokeliai (phrases-extra.json) -> extra.bin + extra.json
 #   .\tts.ps1 -Usage                                          # kiek simbolių šį mėnesį jau išsiųsta
@@ -20,7 +20,8 @@ param(
     [int]$MonthlyLimit = 200000,
     [string]$Voice = 'lt-LT-Chirp3-HD-Leda',
     [string]$EnglishVoice = 'en-GB-Chirp3-HD-Leda',    # frazėms, kurių ID prasideda „en:“
-    [double]$Rate = 0.92
+    [double]$Rate = 0.92,
+    [double]$PraiseRate = 1.0                           # pagyrimai – gyvesni ir geresnės kokybės (Opus)
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -31,10 +32,19 @@ if (-not (Test-Path $keyFile)) { throw "Nerastas API rakto failas: $keyFile" }
 $Key = (Get-Content $keyFile -Raw).Trim()
 $Api = 'https://texttospeech.googleapis.com/v1'
 
+# Vedlių balsai (guide-voices.json: vedlys -> balso vardas): jais sakomi prisistatymai mas:<vedlys> ir pagyrimai prm:<vedlys>:<nr.>
+$GuideVoices = @{}
+(ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'guide-voices.json')))).PSObject.Properties | ForEach-Object { $GuideVoices[$_.Name] = "lt-LT-Chirp3-HD-$($_.Value)" }
+function Get-Style([string]$id) {
+    $praise = $id -match '^(ok|okd|end|endp|endk|pr[fhmstw]|en:pr|mas:(?!pick|invite)[a-z]+)(:|$)'
+    $name = if ($id.StartsWith('en:')) { $EnglishVoice } elseif ($id -match '^(?:mas|prm):([a-z]+)' -and $GuideVoices[$Matches[1]]) { $GuideVoices[$Matches[1]] } else { $Voice }
+    @{ Voice = $name; Rate = $(if ($praise) { $PraiseRate } else { $Rate }); HQ = $praise }
+}
+
 # ---- nemokamo limito saugiklis ----
 $FreeChars = 1000000
 if ($MonthlyLimit -gt $FreeChars * 0.9) { throw "MonthlyLimit negali viršyti 90 % nemokamo kiekio ($FreeChars simbolių)." }
-foreach ($v in $Voice, $EnglishVoice) {
+foreach ($v in @($Voice, $EnglishVoice) + @($GuideVoices.Values)) {
     if ($v -notmatch '^(lt-LT|en-GB)-(Chirp3-HD|Standard|Wavenet)-') { throw "Balsas $v neleidžiamas: žinomą nemokamą kiekį turi tik Chirp3-HD, Standard ir Wavenet." }
 }
 $usageFile = Join-Path $PSScriptRoot 'tts-usage.json'
@@ -61,16 +71,16 @@ function Show-Usage {
 }
 if ($Usage) { Show-Usage; return }
 
-function Get-Body([string]$text, [string]$name = $Voice) {
+function Get-Body([string]$text, [string]$name = $Voice, [double]$speed = $Rate, [bool]$hq = $false) {
     @{
         input       = @{ text = $text }
         voice       = @{ languageCode = $name.Substring(0, 5); name = $name }
-        audioConfig = @{ audioEncoding = 'MP3'; speakingRate = $Rate; sampleRateHertz = 24000 }
+        audioConfig = @{ audioEncoding = $(if ($hq) { 'OGG_OPUS' } else { 'MP3' }); speakingRate = $speed; sampleRateHertz = 24000 }
     } | ConvertTo-Json -Depth 5
 }
 
 function Invoke-Tts([string]$text) {
-    $body = Get-Body $text
+    $body = if ($Out -like '*.ogg') { Get-Body $text $Voice $PraiseRate $true } else { Get-Body $text }
     Register-Chars $text.Length
     $resp = Invoke-RestMethod -Method Post -Uri "$Api/text:synthesize" -Headers @{ 'X-Goog-Api-Key' = $Key } `
         -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
@@ -105,7 +115,8 @@ if ($Build) {
     $items = foreach ($set in $sets) {
         $json = [IO.File]::ReadAllText((Join-Path $Root "app\data\$($set.Src)"), [Text.Encoding]::UTF8)
         (ConvertFrom-Json $json).PSObject.Properties | ForEach-Object {
-            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src; Voice = $(if ($_.Name.StartsWith('en:')) { $EnglishVoice } else { $Voice }) }
+            $style = Get-Style $_.Name
+            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src; Voice = $style.Voice; Rate = $style.Rate; HQ = $style.HQ }
         }
     }
 
@@ -113,7 +124,7 @@ if ($Build) {
     $MinBytes = 1500
     $todo = @()
     foreach ($it in $items) {
-        $file = Join-Path $cacheDir ((Get-Hash "$($it.Voice)|$Rate|$($it.Text)") + '.mp3')
+        $file = Join-Path $cacheDir ((Get-Hash "$($it.Voice)|$($it.Rate)|$($it.Text)") + $(if ($it.HQ) { '.ogg' } else { '.mp3' }))
         $it | Add-Member File $file
         if ((Test-Path $file) -and (Get-Item $file).Length -lt $MinBytes) { Remove-Item $file }
         if (-not (Test-Path $file)) { $todo += $it }
@@ -132,7 +143,7 @@ if ($Build) {
             $batch = @($todo[$i..([Math]::Min($i + $Parallel, $todo.Count) - 1)])
             Register-Chars (($batch | ForEach-Object { $_.Text.Length } | Measure-Object -Sum).Sum)
             $tasks = @($batch | ForEach-Object {
-                $content = New-Object Net.Http.StringContent((Get-Body $_.Text $_.Voice), [Text.Encoding]::UTF8, 'application/json')
+                $content = New-Object Net.Http.StringContent((Get-Body $_.Text $_.Voice $_.Rate $_.HQ), [Text.Encoding]::UTF8, 'application/json')
                 $http.PostAsync("$Api/text:synthesize", $content)
             })
             try { [Threading.Tasks.Task]::WaitAll($tasks) } catch { $lastError = $_.Exception.Message }

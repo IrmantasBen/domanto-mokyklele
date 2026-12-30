@@ -203,7 +203,8 @@ function outline(svg) {
   return new XMLSerializer().serializeToString(root);
 }
 const drawn = (set, ids = Object.keys(set)) => ids.map(id => ({ id, svg: () => set[id] }));
-const DRESSED = { giliukas: 'crown', robotas: 'party', dinozauras: 'wizard', masinyte: 'cowboy', suniukas: 'helmet', kaciukas: 'bow' };
+const DRESSED = { giliukas: 'crown', robotas: 'party', dinozauras: 'wizard', masinyte: 'cowboy', suniukas: 'helmet', kaciukas: 'bow',
+  zuikis: 'tophat', lape: 'bow', meskiukas: 'cap', panda: 'party', pingvinas: 'winter', peleda: 'wizard', varle: 'crown', vienaragis: 'crown', drakonas: 'helmet', ateivis: 'cowboy', traktorius: 'cap', herojus: 'crown' };
 // Spalvinimo skyriai: [id, paveikslėlis, pavadinimas, puslapiai]
 const SECTIONS = [
   ['animals', '🐾', 'Gyvūnai', [...drawn(ANIMALS), ...drawn(DRAWN, ['zuvis', 'drugelis'])]],

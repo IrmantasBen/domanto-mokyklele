@@ -21,7 +21,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🏆 Viktorina | 14 temų: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas, Dinozaurai, Pasakos, Sportas, Maistas, Profesijos, Muzika ir menas (po 30 klausimų) |
 | 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
 | 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo; **Mano knygelės** – vaikas pats kuria pasaką: išsirenka veikėjus ir vietą, sudėlioja lapus (tinka ir savo piešiniai), įrašo savo balsą ir varto knygelę |
-| 🎨 Piešimas | Laisvas piešimas, spalvinimas (75 paveikslėliai penkiuose skyriuose: gyvūnai, transportas, pasakos, raštai, draugai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija (telpa 500 darbelių) |
+| 🎨 Piešimas | Laisvas piešimas, spalvinimas (99 paveikslėliai penkiuose skyriuose: gyvūnai, transportas, pasakos, raštai, draugai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija (telpa 500 darbelių) |
 | 🎹 Muzikos studija | Pianinas (4 garsai, melodijos įrašymas), Būgnai, Dainelės pagal spalvotus klavišus, Ritmo kartojimas |
 | 👨‍👩‍👦 Šeimos klausimai | Tėvų sukurti klausimai su nuotraukomis ir balsu; kol jų nėra – 8 paruošti apie šeimos narius |
 | 🤝 Žaidimas dviese | Padalytas ekranas: Skaičiai, Raidės, Paveikslėliai, Poros ir „Kartu“ (pilies statymas); kiekvienas žaidėjas turi savo lygį |
@@ -32,11 +32,12 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 - **Augintinis** (🥚 pradžios lange) – vaikas išsirenka kiaušinį, iš jo išsirita gyvūnėlis ir auga nuo žaidimų (iki 6 raundų per dieną) bei priežiūros (maitinti, prausti, žaisti). Už žvaigždutes perkamas maistas, žaislai, puošmenos ir vietos. Užaugęs jis iškeliauja į sodą, o vaikas augina naują: iš viso 8 rūšys po 3 spalvas. Augintinis nesuserga ir nedingsta, tik būna alkanas ar išsipurvinęs.
 - **Savaitės misijos** (🎯 pradžios lange) – kiekvieną pirmadienį trys naujos užduotys. Įvykdžius visas, atsidaro dovana: 30 žvaigždučių ir tėvų sugalvotas prizas. Po to galima gauti papildomų misijų už žvaigždutes.
 - **Išmanus kartojimas** – įsimenama, kurias raides, skaičius ir skiemenis vaikas painioja, ir jie parodomi dažniau (ne daugiau kaip pusė raundo).
-- Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis arba kačiukas Murklys. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
+- Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis, kačiukas Murklys, zuikutis Šuoliukas, laputė Rudutė, meškiukas Medutis, panda Bambukė, pingvinas Ledukas, pelėda Ūla, varlytė Kvaksė, vienaragė Žvaigždė, drakoniukas Liepsnius, ateiviukas Zigis, traktorius Burzgis arba superherojus Žaibas (iš viso 18). Kiekvienas turi savo garsą, balsą, pagyrimus ir mėgstamą maistą. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
+- **Pagyrimai** – daugiau nei 300: trumpi, su vardu, linksmi palyginimai, pagal žaidimo temą, vedlio balsu, šeimos, po klaidos („Nepasidavei, ir pavyko!“) ir už 3, 5, 10 ir daugiau teisingų atsakymų iš eilės (🔥 ženklelis ir plojimai). Raundo pabaigos žodžiai priklauso nuo žvaigždučių. Nė vienas pagyrimas nesikartoja, kol nenuskamba visi tos rūšies.
 - Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
 - Meniu languose tyliai groja muzika. Vaikas ją renkasi pats (🎵 Muzika pradžios lange): Saulėta diena, Kosmoso kelionė, Lenktynės, Džiunglių būgnai, Ramus vakaras („Žvaigždutės“ melodija) arba Žiemos varpeliai („Jingle Bells“ melodija), arba savo paties sukurtą muzikos studijoje. Žaidimų metu ji nutyla. Visas melodijas sugroja pati planšetė (`app/js/music.js`); abi žinomos melodijos yra senos, jų autorių teisės pasibaigusios.
 - **Naujas namelis** – nupirkus 12 daiktų, vedlys gali kraustytis (🚚) į kitą namelį: medyje, pilyje, po vandeniu, kosmoso stotyje ir kt. (iš viso 9). Ten tuščia, viskas perkama iš naujo, kiekviename yra ir savų ypatingų daiktų. Kepurės keliauja kartu, o senojo namelio nuotrauka lieka. Tėvų zonoje galima nustatyti, kad kraustomasi kas savaitę, dvi ar mėnesį.
-- Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką. **Lipdukų albumai** – 9 (232 lipdukai): vaikas pats pasirenka, kurį pildyti, o iki 3 kartų per dieną gali nusipirkti pakelį su 3 lipdukais už 10 žvaigždučių. Už pilną albumą – 20 žvaigždučių dovana, o surinkus visus renkami tie patys, tik blizgantys.
+- Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką. **Lipdukų albumai** – 10 (256 lipdukai): vaikas pats pasirenka, kurį pildyti, o iki 3 kartų per dieną gali nusipirkti pakelį su 3 lipdukais už 10 žvaigždučių. Už pilną albumą – 20 žvaigždučių dovana, o surinkus visus renkami tie patys, tik blizgantys.
 - Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra, giminaitis Vytis ir darželio draugai Mikas ir Benas.
 - Automobilių ženkliukai yra supaprastinti, nupiešti šiam žaidimui. Markių pavadinimai ir ženklai priklauso jų savininkams.
 
@@ -49,7 +50,7 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 - **Misijos.** Savaitės misijų keitimas ir sunkumas, prizas (užrašas, ženkliukas, nuotrauka, balsu įrašytas sveikinimas), laimėtų prizų sąrašas.
 - **Klausimai.** Savo klausimų kūrimas: nuotrauka, balsu įrašytas klausimas, 2–4 atsakymai (užrašas, nuotrauka, šeimos narys, balsas). Viskas saugoma tik planšetėje.
 - **Nuotraukos.** Piešti šeimos personažai pakeičiami tikromis nuotraukomis. Nuotraukos saugomos tik planšetėje.
-- **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis.
+- **Pagyrimai.** Įrašykite savo balsu, pvz., „Šaunuolis, Domantai!“. Žaidimas kartais juos paleis. Čia pat galima paklausyti, kaip skamba paruošti pagyrimai.
 - **Pažanga.** Žvaigždutės, raundai ir atrakinti lygiai. Lygius galima atrakinti rankiniu būdu (po vieną arba visus).
 - **Nustatymai.** Fono muzika, užrašai prie balso, pažangos ištrynimas.
 
@@ -67,11 +68,12 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 ```
 app\            – visa programėlė (tai, kas publikuojama)
   js\games\     – žaidimų moduliai
-  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), missions, book (knygelės), mic (įrašymas), parent…
+  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), missions, book (knygelės), mic (įrašymas), praise (pagyrimų parinkimas), parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\
   tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB)
+  guide-voices.json – kuriuo balsu kalba kiekvienas vedlys (prisistatymai ir pagyrimai)
   autotest.js   – automatinis žaidėjas: sužaidžia visus žaidimus visuose lygiuose, pereina visas pasakas, nuotykį, laiko užraktą ir kt.
   parking-gen.js – galvosūkių „Išlaisvink mašiną“ generatorius
   make-icons.ps1 – ikonos
@@ -89,7 +91,7 @@ cd tools
 
 **Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt` ir `tools/quiz-2.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`, pasakos – `app/data/stories.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
 
-Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`, namelio, muzikos studijos, tyrinėtojo ir šeimos klausimų – faile `tools/phrases-lab.json`.
+Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`, namelio, muzikos studijos, tyrinėtojo ir šeimos klausimų – faile `tools/phrases-lab.json`, knygelių, augintinio ir misijų – faile `tools/phrases-mine.json`. Pagyrimai – `tools/phrases-praise.json` (trumpi, su vardu ir raundo pabaigos – `app/data/phrases.json`): norint pridėti naują, užtenka įrašyti eilutę su kitu numeriu. Pagyrimai įgarsinami kiek greičiau ir geresnės kokybės („Opus“) formatu.
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 

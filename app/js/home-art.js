@@ -15,8 +15,12 @@ export const HATS = {
   glasses: '<g fill="rgba(40,60,110,.28)" stroke="#E8442E" stroke-width="4"><circle cx="-15" cy="0" r="12.500"/><circle cx="15" cy="0" r="12.500"/></g><path d="M-3 -2 Q0 -5 3 -2 M-27 -3 L-36 -7 M27 -3 L36 -7" stroke="#E8442E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-21 -5 l5 -4 M9 -5 l5 -4" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".9"/>',
 };
 // Kur ant vedlio (120 × 150) dedama: galvos viršus [x, y, dydis] ir akys [x, y, tarpas]
-const HEAD = { giliukas: [60, 30, 1.25], robotas: [60, 27, 1.2], dinozauras: [54, 22, 1.15], masinyte: [60, 26, 1.05], suniukas: [60, 28, 1.15], kaciukas: [60, 32, 1.1] };
-const EYES = { giliukas: [60, 94, 30], robotas: [60, 51, 32], dinozauras: [52, 42, 28], masinyte: [60, 87, 56], suniukas: [60, 50, 32], kaciukas: [60, 57, 34] };
+const HEAD = { giliukas: [60, 30, 1.25], robotas: [60, 27, 1.2], dinozauras: [54, 22, 1.15], masinyte: [60, 26, 1.05], suniukas: [60, 28, 1.15], kaciukas: [60, 32, 1.1],
+  zuikis: [60, 36, 0.85], lape: [60, 30, 1.05], meskiukas: [60, 28, 1.1], panda: [60, 27, 1.1], pingvinas: [60, 22, 1.15], peleda: [60, 29, 1.15], varle: [60, 25, 1.15],
+  vienaragis: [62, 30, 0.95], drakonas: [60, 30, 1.05], ateivis: [60, 24, 1.1], traktorius: [60, 17, 1.15], herojus: [60, 26, 1.2] };
+const EYES = { giliukas: [60, 94, 30], robotas: [60, 51, 32], dinozauras: [52, 42, 28], masinyte: [60, 87, 56], suniukas: [60, 50, 32], kaciukas: [60, 57, 34],
+  zuikis: [60, 60, 32], lape: [60, 53, 36], meskiukas: [60, 53, 32], panda: [60, 56, 38], pingvinas: [60, 53, 30], peleda: [60, 58, 38], varle: [60, 36, 50],
+  vienaragis: [60, 60, 36], drakonas: [60, 50, 34], ateivis: [60, 52, 42], traktorius: [60, 78, 48], herojus: [60, 58, 32] };
 export function hatOn(id, hat) {
   if (!HATS[hat]) return '';
   if (hat === 'glasses') { const [x, y, gap] = EYES[id], k = gap / 30; return `<g transform="translate(${x} ${y}) scale(${Math.min(k, 1.9)} ${Math.min(k, 1.35)})">${HATS.glasses}</g>`; }

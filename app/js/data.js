@@ -185,6 +185,8 @@ export const ALBUMS = [
   { id: 'sport', name: 'Sportas ir žaidimai', icon: '🏀', color: '#F2711C', items: ['🏀', '🏈', '⚾', '🎾', '🏐', '🎱', '🏓', '🏸', '⛸️', '🎿', '🛷', '🥊', '🎳', '🎯', '🏹', '🎣', '🧸', '🧩', '🎮', '🎲', '🏒', '🥌', '🏉', '🥋'] },
   { id: 'party', name: 'Šventė ir menas', icon: '🎪', color: '#A64FE0', items: ['🎸', '🎹', '🎺', '🎻', '🥁', '🎤', '🎧', '🎨', '🎭', '🎪', '🎬', '📷', '🔔', '🎠', '🎡', '🎢', '🎆', '🎉', '🎀', '🎃', '🧙', '🧚', '🧞', '🔮'] },
   { id: 'space', name: 'Kosmosas ir mokslas', icon: '🤖', color: '#3A4AA8', items: ['🌍', '🌕', '🌟', '💫', '☄️', '🌌', '🛰️', '👽', '👾', '🤖', '👨‍🚀', '🔬', '🧪', '🧲', '🔋', '💡', '⚙️', '🔧', '🔨', '⏰', '💻', '📡', '🧬', '🌋'] },
+  { id: 'heroes', name: 'Vedlių šventė', icon: 'm:panda:party', color: '#E0673A', items: ['m:zuikis', 'm:lape', 'm:meskiukas', 'm:panda', 'm:pingvinas', 'm:peleda', 'm:varle', 'm:vienaragis', 'm:drakonas', 'm:ateivis', 'm:traktorius', 'm:herojus',
+    'm:zuikis:tophat', 'm:lape:bow', 'm:meskiukas:cap', 'm:panda:party', 'm:pingvinas:winter', 'm:peleda:wizard', 'm:varle:crown', 'm:vienaragis:party', 'm:drakonas:helmet', 'm:ateivis:cowboy', 'm:traktorius:cap', 'm:herojus:crown'] },
 ];
 export const STICKERS = ALBUMS.flatMap(a => a.items);
 export function albumRange(i) { const from = ALBUMS.slice(0, i).reduce((a, x) => a + x.items.length, 0); return ALBUMS[i].items.map((_, k) => from + k); }

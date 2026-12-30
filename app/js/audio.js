@@ -183,17 +183,9 @@ export async function say(...ids) {
   if (token === seq) { showCaption(''); emitSpeaking(false); }
 }
 
-// ---- pagyrimai ----
+// ---- tėvų įrašyti pagyrimai (kada kuris pagyrimas skamba – js/praise.js) ----
 export function setRecordings(bufs) { recordings = bufs; }
-let okCount = 0;
-export function praiseId() {
-  okCount++;
-  if (recordings.length && Math.random() < 0.35) return pick(recordings);
-  if (okCount % 3 === 0) return 'okd:' + (1 + Math.floor(Math.random() * 4));
-  return 'ok:' + (1 + Math.floor(Math.random() * 8));
-}
-export const tryAgainId = () => 'no:' + (1 + Math.floor(Math.random() * 4));
-export const endId = () => 'end:' + (1 + Math.floor(Math.random() * 3));
+export const getRecordings = () => recordings;
 
 // ---- efektai (sintezuoti, be failų) ----
 function tone(freq, start, dur, type = 'sine', vol = 0.18, slideTo = null) {
@@ -237,17 +229,37 @@ const VOICES = {
 export const INSTRUMENTS = Object.keys(VOICES);
 export const playNote = (inst, freq, dur = 0.7) => VOICES[inst](freq, dur);
 
+// Plojimai: daug trumpų pliaukštelėjimų, kurie pamažu nutyla
+function clapping(start, sec, vol) { for (let t = 0; t < sec; t += 0.035 + Math.random() * 0.05) hiss(start + t, 0.05, 'bandpass', 1000 + Math.random() * 1100, vol * (1 - 0.7 * t / sec)); }
+// Teisingo atsakymo garsiukai – kaskart kitoks
+const GOOD = [
+  () => { tone(784, 0, 0.12, 'triangle'); tone(1047, 0.1, 0.2, 'triangle'); },
+  () => [659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, i === 2 ? 0.24 : 0.1, 'triangle', 0.16)),
+  () => { tone(1047, 0, 0.3, 'sine', 0.15); tone(1568, 0.09, 0.42, 'sine', 0.13); tone(3136, 0.09, 0.16, 'sine', 0.03); },
+  () => { tone(420, 0, 0.12, 'sine', 0.2, 1050); tone(1319, 0.13, 0.22, 'triangle', 0.13); },
+  () => [523, 659, 784, 1047].forEach((f, i) => { tone(f, i * 0.055, 0.14, 'sine', 0.2); tone(f * 4, i * 0.055, 0.04, 'sine', 0.03); }),
+  () => { [784, 988].forEach(f => tone(f, 0, 0.1, 'square', 0.035)); [1047, 1319].forEach(f => tone(f, 0.11, 0.24, 'square', 0.035)); },
+];
+// Raundo pabaigos fanfaros
+const TADA = [
+  () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, i === 3 ? 0.5 : 0.16, 'triangle', 0.16)),
+  () => { [[523, 0, 0.1], [523, 0.13, 0.1], [523, 0.26, 0.1], [698, 0.39, 0.22], [784, 0.6, 0.55]].forEach(([f, t, d]) => { tone(f, t, d, 'triangle', 0.15); tone(f * 1.25, t, d, 'triangle', 0.08); }); },
+  () => { [523, 587, 659, 784, 880, 1047, 1175, 1319].forEach((f, i) => tone(f, i * 0.05, 0.22, 'sine', 0.12)); [1047, 1319, 1568].forEach(f => tone(f, 0.45, 0.7, 'triangle', 0.08)); },
+];
 export const sfx = {
   note(freq, dur = 0.38) { tone(freq, 0, dur, 'triangle', 0.24); tone(freq * 2, 0, dur * 0.6, 'sine', 0.07); },
   tap() { tone(660, 0, 0.08, 'triangle', 0.12); },
   pop() { tone(500, 0, 0.12, 'sine', 0.22, 1200); },
-  good() { tone(784, 0, 0.12, 'triangle'); tone(1047, 0.1, 0.2, 'triangle'); },
+  good() { pick(GOOD)(); },
+  // teisingų atsakymų serija: kylanti melodija ir plojimai
+  cheer() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.07, i === 4 ? 0.4 : 0.12, 'triangle', 0.15)); clapping(0.1, 1.1, 0.14); },
+  clapping(sec = 1.6) { clapping(0, sec, 0.16); },
   laugh() { [0, 1, 2, 3, 4].forEach(i => tone(560 - i * 32, i * 0.14, 0.1, 'triangle', 0.16, 400 - i * 24)); },
   bad() { tone(220, 0, 0.18, 'sawtooth', 0.06, 160); },
   flip() { tone(900, 0, 0.06, 'triangle', 0.1, 600); },
   count(n = 0) { tone(440 * Math.pow(2, Math.min(n, 20) / 12), 0, 0.15, 'triangle', 0.14); },
   sparkle() { [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.06, 0.18, 'sine', 0.08)); },
-  tada() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, i === 3 ? 0.5 : 0.16, 'triangle', 0.16)); },
+  tada(stars = 2) { pick(TADA)(); if (stars >= 3) clapping(0.45, 1.9, 0.15); },
   snap() { tone(1200, 0, 0.05, 'square', 0.06); tone(1800, 0.04, 0.08, 'triangle', 0.08); },
   bell() { [988, 1319].forEach((f, i) => tone(f, i * 0.16, 0.5, 'sine', 0.14)); },
   munch() { hiss(0, 0.09, 'bandpass', 900, 0.3); tone(180, 0, 0.09, 'triangle', 0.12, 120); },
@@ -263,4 +275,16 @@ export const sfx = {
   masinyte() { [0, 0.22].forEach(t => { tone(440, t, 0.15, 'square', 0.06); tone(554, t, 0.15, 'square', 0.05); }); },
   suniukas() { [0, 0.24].forEach(t => tone(620, t, 0.13, 'sawtooth', 0.1, 260)); },
   kaciukas() { tone(620, 0, 0.22, 'triangle', 0.14, 980); tone(980, 0.2, 0.34, 'triangle', 0.14, 520); },
+  zuikis() { [0, 0.2, 0.4].forEach((t, i) => tone(260 + i * 70, t, 0.16, 'sine', 0.22, 620 + i * 120)); },
+  lape() { [0, 0.15, 0.3].forEach(t => tone(980, t, 0.1, 'sawtooth', 0.06, 1500)); tone(1300, 0.46, 0.18, 'triangle', 0.1, 800); },
+  meskiukas() { tone(150, 0, 0.4, 'sawtooth', 0.09, 110); tone(165, 0.42, 0.34, 'sawtooth', 0.09, 125); tone(82, 0, 0.7, 'triangle', 0.16, 70); },
+  panda() { [0, 0.2, 0.4].forEach(t => { hiss(t, 0.09, 'bandpass', 1500, 0.32); tone(240, t, 0.08, 'triangle', 0.1, 150); }); },
+  pingvinas() { [0, 0.22].forEach(t => { tone(330, t, 0.16, 'sawtooth', 0.09, 420); tone(660, t, 0.16, 'square', 0.025, 830); }); tone(420, 0.44, 0.26, 'sawtooth', 0.09, 300); },
+  peleda() { tone(392, 0, 0.2, 'sine', 0.24, 370); tone(370, 0.32, 0.55, 'sine', 0.26, 330); },
+  varle() { [0, 0.34].forEach(t => { for (let i = 0; i < 5; i++) tone(190 + i * 22, t + i * 0.04, 0.04, 'square', 0.08, 150 + i * 22); }); },
+  vienaragis() { [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.06, 0.3, 'sine', 0.08)); tone(900, 0.42, 0.4, 'triangle', 0.07, 1300); },
+  drakonas() { tone(210, 0, 0.3, 'sawtooth', 0.1, 120); hiss(0.18, 0.6, 'bandpass', 700, 0.34); hiss(0.2, 0.5, 'highpass', 2600, 0.09); },
+  ateivis() { [0, 0.16, 0.32, 0.48].forEach((t, i) => tone(i % 2 ? 1250 : 620, t, 0.17, 'sine', 0.14, i % 2 ? 620 : 1250)); },
+  traktorius() { [0, 0.13, 0.26, 0.39, 0.52].forEach(t => { tone(88, t, 0.1, 'sawtooth', 0.16, 62); hiss(t, 0.05, 'bandpass', 420, 0.22); }); tone(370, 0.7, 0.22, 'square', 0.05); tone(466, 0.7, 0.22, 'square', 0.04); },
+  herojus() { [[392, 0, 0.12], [523, 0.13, 0.12], [659, 0.26, 0.12], [784, 0.39, 0.42]].forEach(([f, t, d]) => { tone(f, t, d, 'sawtooth', 0.07); tone(f / 2, t, d, 'triangle', 0.12); }); },
 };

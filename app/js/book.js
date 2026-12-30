@@ -16,7 +16,8 @@ import { record } from './mic.js';
 const MAX_BOOKS = 60, MAX_PAGES = 12, START = 5, MAX_SEC = 60;
 const COVERS = ['#7C5CE6', '#E8505B', '#1E9E9E', '#F2711C', '#3D8BFF', '#C94F7C', '#3BA55D', '#A64FE0'];
 const FAMILY_ACC = { tetis: 'tėtį', mama: 'mamą', domantas: 'Domantą', azuolas: 'Ąžuolą', senelis: 'senelį', mociute: 'močiutę', mikas: 'Miką', benas: 'Beną', vytis: 'Vytį' };
-const MASCOT_ACC = { giliukas: 'Giliuką', robotas: 'robotą', dinozauras: 'dinozaurą', masinyte: 'mašinytę', suniukas: 'šuniuką', kaciukas: 'kačiuką' };
+const MASCOT_ACC = { giliukas: 'Giliuką', robotas: 'robotą', dinozauras: 'dinozaurą', masinyte: 'mašinytę', suniukas: 'šuniuką', kaciukas: 'kačiuką',
+  zuikis: 'zuikutį', lape: 'laputę', meskiukas: 'meškiuką', panda: 'pandą', pingvinas: 'pingviną', peleda: 'pelėdą', varle: 'varlytę', vienaragis: 'vienaragę', drakonas: 'drakoniuką', ateivis: 'ateiviuką', traktorius: 'traktorių', herojus: 'superherojų' };
 const PET_ACC = { drakonas: 'drakoniuką', feniksas: 'ugnies paukštelį', vezlys: 'vėžliuką', krokodilas: 'krokodiliuką', peleda: 'pelėdžiuką', pingvinas: 'pingviniuką', ilgakaklis: 'ilgakaklį', vienaragis: 'vienaragiuką' };
 // [id frazei, paveikslėlis, „pasaka apie…“]
 const TALE = [['princess', '👸', 'princesę'], ['prince', '🤴', 'princą'], ['wizard', '🧙', 'burtininką'], ['fairy', '🧚', 'fėją'], ['mermaid', '🧜‍♀️', 'undinę'], ['genie', '🧞', 'džiną'], ['dragon', '🐉', 'drakoną'], ['unicorn', '🦄', 'vienaragį'],

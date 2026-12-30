@@ -5,6 +5,7 @@ import * as music from './music.js';
 import { sample, shuffle } from './data.js';
 import { el, button, tap, wait, burst, confetti, overlay } from './ui.js';
 import { mascot } from './mascots.js';
+import * as praise from './praise.js';
 
 // n – kiek kartų (skaičiuojama balsu), sec – kiek sekundžių, be jų – reikia atnešti ar padaryti ir paspausti ✔
 const MOVES = [
@@ -64,7 +65,7 @@ export function playMoves(app, { count = 5, back = app.hub, only } = {}) {
         music.stop();
         m.className = 'mascot move-guide';
         audio.sfx.good(); burst(m); dots.children[i].classList.add('on');
-        await audio.say(audio.praiseId());
+        await audio.say(praise.forMove());
         if (!alive) return;
       }
       alive = false;

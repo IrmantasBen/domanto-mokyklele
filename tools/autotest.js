@@ -642,7 +642,7 @@
       await errorsOf(bad, async () => {
         st.pet = { kind: 'drakonas', color: 1, stage: 2, g: 30, name: 0, needs: { food: { t: Date.now(), v: 4 }, clean: { t: Date.now(), v: 4 }, joy: { t: Date.now(), v: 4 } }, own: [], wear: {}, place: 'yard', day: null };
         __dm.app.go('own:stories'); press($('.bk-banner')); await sl(150); click($('.bk-new')); await sl(40); press($('.ok-btn')); ok($$('.bk-pick').length === 9, 'be veikėjų nepraleidžia');
-        let n = 0; for (const t of ['family', 'friends', 'tale', 'animals']) { press($(`.bk-tabs [data-id="${t}"]`)); await sl(10); for (const p of $$('.bk-pick').map(x => x.dataset.p)) { click($(`.bk-pick[data-p="${p}"]`)); n++; ok($(`.bk-pick[data-p="${p}"]`).classList.contains('on'), p + ' nepasirenka'); } } ok(n === 46 && $$('.bk-slot > *').length === 3, 'veikėjai ' + n);
+        let n = 0; for (const t of ['family', 'friends', 'tale', 'animals']) { press($(`.bk-tabs [data-id="${t}"]`)); await sl(10); for (const p of $$('.bk-pick').map(x => x.dataset.p)) { click($(`.bk-pick[data-p="${p}"]`)); n++; ok($(`.bk-pick[data-p="${p}"]`).classList.contains('on'), p + ' nepasirenka'); } } ok(n === 58 && $$('.bk-slot > *').length === 3, 'veikėjai ' + n);
         press($('.bk-tabs [data-id="family"]')); await sl(10); $$('.bk-slot > *').forEach(() => {}); click($('.bk-pick[data-p="@senelis"]')); click($('.bk-pick[data-p="@mociute"]')); press($('.bk-tabs [data-id="friends"]')); await sl(10); click($('.bk-pick[data-p^="pet:"]')); await sl(260); press($('.ok-btn')); await sl(40);
         ok($$('.bk-place').length === 21, 'vietos ' + $$('.bk-place').length); click($('.bk-place[data-bg="mountain"]')); await sl(60);
         const key = (await mine())[0], load = () => S.mediaGet(key); let b = await load(); ok(b && b.pages.length === 5 && B.titleOf(b) === 'Pasaka apie senelį, močiutę ir drakoniuką', 'pavadinimas ' + (b && B.titleOf(b)));
@@ -678,6 +678,55 @@
   // Trumpas garso įrašas (WAV) – vietoj mikrofono
   const beep = (f, sec = 0.4) => { const n = Math.round(8000 * sec), b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, 9000 * Math.sin(i * f * 6.283 / 8000), true); return new Blob([b], { type: 'audio/wav' }); };
   const photo = (w, h, c) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, w, h); return k.toDataURL('image/jpeg'); };
+  // Pagyrimai: balsai (ar negarsu, ar ne tušti), „maišeliai“, serijos, pagyrimas po klaidos, tėvų įrašai, raundo pabaiga; visi vedliai
+  window.__praisetest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), P = __dm.praise, A = __dm.audio, M = await import('/js/mascots.js'), D = await import('/js/data.js'), H = await import('/js/home-art.js'); await __dm.extra;
+    const saved = JSON.stringify([st.said, st.mascot, st.home, st.stars]), kindOf = id => id.replace(/:\d+$/, ''), long = id => !/^okd?:/.test(id);
+    try {
+      await errorsOf(bad, async () => {
+        const ids = P.allIds(), n = P.KINDS.map(k => ids.filter(i => kindOf(i) === k).length), size = k => ids.filter(i => kindOf(i) === k).length;
+        ok(ids.length >= 320, 'pagyrimų tik ' + ids.length); P.KINDS.forEach((k, i) => ok(n[i] >= 3 || /^prw:(family|jokes|stories|duel)$/.test(k), `${k}: tik ${n[i]}`)); M.MASCOTS.forEach(m => ok(size('prm:' + m.id) === 6 && A.hasVoice('mas:' + m.id), 'vedlio balsas ' + m.id));
+        for (const w of new Set(Object.values(__dm.GAMES).map(g => g.world))) ok(size('prw:' + w) >= 3 || w === 'family' || w === 'stories', 'skyrius be pagyrimų ' + w);
+        // kiekvienas įrašas: ne tyla ir protinga trukmė
+        const packs = {}; for (const f of ['index', 'extra']) packs[f] = [await (await fetch(`audio/${f}.json`)).json(), await (await fetch(`audio/${f === 'index' ? 'pack' : f}.bin`)).arrayBuffer()];
+        await Promise.all([...ids, ...Array.from({ length: 12 }, (_, i) => 'no:' + (i + 1)), ...M.MASCOTS.map(m => 'mas:' + m.id)].map(async id => {
+          const [ix, bin] = Object.values(packs).find(p => p[0][id]) || []; if (!ix) return ok(false, 'nėra įrašo ' + id);
+          const b = await A.audioCtx().decodeAudioData(bin.slice(ix[id][0], ix[id][0] + ix[id][1])), d = b.getChannelData(0); let e = 0; for (let i = 0; i < d.length; i += 4) e += d[i] * d[i];
+          const rms = Math.sqrt(e / (d.length / 4)); ok(rms > 0.012 && b.duration > 0.35 && b.duration < 9, `${id}: garsumas ${rms.toFixed(4)}, ${b.duration.toFixed(1)} s`);
+        }));
+        // nepasikartoja, kol nenuskamba visi
+        st.said = {}; for (const k of ['ok', 'prf', 'no', 'endp']) { const all = k === 'no' ? 12 : size(k), a = Array.from({ length: all * 3 }, () => P.draw(k)); for (let r = 0; r < 3; r++) ok(new Set(a.slice(r * all, r * all + all)).size === all, k + ' kartojasi'); ok(a.every((x, i) => x !== a[i + 1]), k + ' du kartus iš eilės'); }
+        ok(P.draw('nera') === null, 'nesama rūšis');
+        // serijos ir ilgi pagyrimai
+        P.resetStreak(); const got = Array.from({ length: 20 }, () => P.forAnswer({ world: 'numbers' })), marks = got.map((g, i) => g.streak && [i + 1, g.streak, kindOf(g.id)].join()).filter(Boolean).join(' ');
+        ok(marks === '3,3,prs:3 5,5,prs:5 10,10,prs:10 15,15,prs:more 20,20,prs:more', 'serijos ' + marks); got.forEach((g, i) => ok(!i || got[i].streak || !(long(got[i].id) && long(got[i - 1].id)), 'du ilgi iš eilės ' + got[i - 1]?.id + ' ' + g.id));
+        const r = P.forAnswer({ world: 'numbers', retried: true }); ok(kindOf(r.id) === 'prt' && !r.streak, 'po klaidos ' + r.id); const after = [1, 2, 3].map(() => P.forAnswer({ world: 'abc' }).streak).join(); ok(after === '0,0,3', 'serija po klaidos ' + after);
+        // temos ir vedlio pagyrimai
+        for (const m of ['lape', 'traktorius']) { st.mascot = m; const kinds = {}; for (let i = 0; i < 400; i++) { P.resetStreak(); const k = kindOf(P.forAnswer({ world: 'english' }).id); kinds[k] = (kinds[k] || 0) + 1; } ok(kinds['prm:' + m] > 40 && kinds['en:pr'] > 60 && kinds['prw:english'] > 25 && kinds.prf > 25 && kinds.prh > 3 && !Object.keys(kinds).some(k => k.startsWith('prm:') && k !== 'prm:' + m || k.startsWith('prw:') && k !== 'prw:english'), JSON.stringify(kinds)); }
+        // tėvų įrašai
+        const buf = () => A.audioCtx().createBuffer(1, 2400, 24000), recs = [buf(), buf(), buf()]; A.setRecordings(recs); let hits = []; for (let i = 0; i < 600; i++) { P.resetStreak(); const x = P.forAnswer({}).id; if (recs.includes(x)) hits.push(recs.indexOf(x)); } A.setRecordings([]);
+        ok(hits.length > 120 && hits.length < 250 && [0, 1, 2].every(i => Math.abs(hits.filter(h => h === i).length - hits.length / 3) < 2), 'tėvų įrašai ' + hits.length);
+        // raundo pabaiga
+        for (const [s, short, re] of [[3, 0, /^endp:/], [2, 0, /^end:/], [1, 0, /^endk:/], [3, 1, /^(prf|okd):/]]) for (let i = 0; i < 12; i++) ok(re.test(P.endId(s, short)), 'pabaiga ' + s);
+        // vedliai: kortelės, prisistatymas, garsas, kepurės, maistas
+        const { CATALOG } = await import('/js/home.js'); st.mascot = 'giliukas'; __dm.hub(); press($('.mas-change')); await sl(120); ok($$('.mas-card').length === M.MASCOTS.length && M.MASCOTS.length === 18, 'kortelių ' + $$('.mas-card').length);
+        const said = []; const off = A.onPhrase(p => p && said.push(p));
+        for (const m of M.MASCOTS) { const c = $(`.mas-card[data-id="${m.id}"]`); said.length = 0; press(c); ok(M.mascotId() === m.id && c.classList.contains('cur') && $$('.cur').length === 1, m.id + ' nepasirinktas'); await sl(90); ok(said[0] === 'mas:' + m.id, m.id + ' prisistatė ' + said[0]); if (m.id === 'panda') { await sl(280); said.length = 0; press(c); await sl(90); ok(/^prm:panda:/.test(said[0]), 'antras paspaudimas ' + said[0]); }
+          for (const h of Object.keys(H.HATS)) { const s = M.mascotSVG(m.id, h), d = new DOMParser().parseFromString(s, 'image/svg+xml'); ok(!d.querySelector('parsererror') && !/NaN|undefined/.test(s) && d.querySelector('.mouth-open') && d.querySelector('.mouth-closed') && d.querySelectorAll('.pupil').length === 2, `${m.id} su ${h}`); } }
+        off(); press($('.mas-done')); await sl(60); ok(__dm.route() === 'hub' && $('.hub-guide .mascot').dataset.id === M.MASCOTS[17].id, 'pradžioje kitas vedlys');
+        for (const m of M.MASCOTS) { st.mascot = m.id; __dm.home('food'); await sl(20); ok($$('.shop-card .fav').length === 1, m.id + ' be mėgstamo maisto'); } ok(CATALOG, 'katalogas');
+        // tėvų zona
+        const { openParent } = await import('/js/parent.js'); openParent({ onClose: __dm.hub, tab: 'Pagyrimai' }); await sl(60); $('.p-hear .p-btn').click(); ok($('.p-heard').textContent.length > 4, 'tėvų zonos pavyzdys'); A.stop();
+      });
+    } finally { [st.said, st.mascot, st.home, st.stars] = JSON.parse(saved); S.save(); $$('.overlay').forEach(o => o.remove()); __dm.hub(); }
+    return { bad: bad.slice(0, 40), badCount: bad.length };
+  };
+  // Serijos ženklelis tikrame raunde
+  window.__streaktest = async () => {
+    const seen = [], mo = new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList?.contains('streak')) seen.push(n.textContent); }))); mo.observe(document.body, { childList: true, subtree: true });
+    __dm.praise.resetStreak(); const said = [], off = __dm.audio.onPhrase(p => p && said.push(p)); const r = await window.__autotest(['clock', 'count'], [1]); mo.disconnect(); off();
+    return { seen, praise: said.filter(x => /^(ok|okd|pr[a-z]|end)/.test(x)), rounds: r.map(x => [x.id, x.ok, x.notes]) };
+  };
   window.__familytest = async () => {
     const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), had = new Set(await S.mediaKeys()), ready = st.settings.famReady; await __dm.extra;
     const F = await import('/js/family.js'), { openParent } = await import('/js/parent.js'), conf = window.confirm; F.FAMILY_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
@@ -733,7 +782,7 @@
       w.__autotest(ids.filter((_, i) => i % n === k), levels);
       return w;
     }));
-    window.__par = () => { const all = frames.flatMap(w => w.__results || []); return { finished: frames.every(w => w.__finished), n: all.length, bad: all.filter(r => !r.ok || r.notes.length) }; };
+    window.__par = () => { const all = frames.flatMap(w => w.__results || []); return { finished: frames.every(w => w.__finished), n: all.length, bad: all.filter(r => !r.ok || r.notes.length), quiet: all.filter(r => r.praise < r.total).map(r => `${r.id}${r.lvl}: ${r.praise}/${r.total}`) }; };
   };
 
   // Vienas sprendėjo žingsnis: atlieka tai, ko šiuo metu prašo ekranas
@@ -777,13 +826,14 @@
         const before = __dm.store.getState().rounds[id] || 0;
         __dm.open(id); await sl(30);
         const r = { id, lvl, total: $$('.dots i').length, ok: false, notes: [] };
-        const t0 = performance.now();
+        const t0 = performance.now(); r.praise = 0;
+        const offPraise = __dm.audio.onPhrase(p => { if (/^(ok|okd|pr[fhmstw]|en:pr):/.test(p || '')) r.praise++; });
         while (performance.now() - t0 < 45000) {
           if ($('.overlay.reward')) { r.ok = true; break; }
           await step(mod, r.notes);
           await sl(40);
         }
-        r.dots = $$('.dots i.on').length; r.ms = Math.round(performance.now() - t0);
+        offPraise(); r.dots = $$('.dots i.on').length; r.ms = Math.round(performance.now() - t0);
         if (r.dots !== r.total) r.notes.push(`taškeliai ${r.dots}/${r.total}`);
         if ((__dm.store.getState().rounds[id] || 0) !== before + (r.ok ? 1 : 0)) r.notes.push('raundas neįskaitytas');
         r.notes = [...new Set([...r.notes, ...errs])];
