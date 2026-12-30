@@ -169,12 +169,31 @@ export const CATEGORIES = {
   birds:   ['🐔', '🦆', '🦉', '🐧', '🦜', '🦢', '🐦', '🦩'],
 };
 
-export const STICKERS = ['🦁', '🐯', '🐻', '🐼', '🦊', '🐸', '🐵', '🦄', '🐲', '🦖', '🦕', '🐙', '🦋', '🐞',
+const FIRST_ALBUM = ['🦁', '🐯', '🐻', '🐼', '🦊', '🐸', '🐵', '🦄', '🐲', '🦖', '🦕', '🐙', '🦋', '🐞',
   '🐢', '🐬', '🦉', '🐧', '🦒', '🦓', '🐘', '🦔', '🐳', '🚀', '🚒', '🚜', '🚂', '🚁', '⛵', '🏎️', '⚽',
   '🎈', '🌈', '⭐', '🍦', '🍩', '🎂', '🎁', '🏆', '👑'];
+// Lipdukų albumai. Lipdukas įsimenamas pagal eilės numerį per visus albumus, todėl naujus albumus dėti tik į galą!
+// „@id“ – šeimos narys, „m:id“ ir „m:id:kepurė“ – vedlys.
+export const ALBUMS = [
+  { id: 'first', name: 'Pirmasis albumas', icon: '🦁', color: '#FFB21F', items: FIRST_ALBUM },
+  { id: 'pals', name: 'Šeima ir draugai', icon: '@domantas', color: '#F2648F', items: ['@tetis', '@mama', '@domantas', '@azuolas', '@senelis', '@mociute', '@vytis', '@mikas', '@benas',
+    'm:giliukas', 'm:robotas', 'm:dinozauras', 'm:masinyte', 'm:suniukas', 'm:kaciukas', 'm:giliukas:crown', 'm:robotas:party', 'm:dinozauras:wizard', 'm:masinyte:helmet', 'm:suniukas:cowboy', 'm:kaciukas:bow', 'm:giliukas:winter', 'm:dinozauras:glasses', 'm:robotas:tophat'] },
+  { id: 'animals', name: 'Gyvūnai', icon: '🐶', color: '#8B5E3C', items: ['🐶', '🐱', '🐭', '🐹', '🐰', '🐮', '🐷', '🐔', '🦆', '🦅', '🦇', '🐺', '🐗', '🐴', '🐝', '🐌', '🦀', '🦑', '🐡', '🦈', '🐊', '🦏', '🐪', '🦌'] },
+  { id: 'cars', name: 'Transportas', icon: '🚓', color: '#3D8BFF', items: ['🚗', '🚕', '🚌', '🚎', '🚓', '🚑', '🚚', '🚛', '🚲', '🛵', '🏍️', '🚄', '🚅', '🚇', '🚋', '🚢', '🚤', '✈️', '🛬', '🚠', '🛸', '🛴', '🚟', '🛶'] },
+  { id: 'food', name: 'Skanumynai', icon: '🍓', color: '#E8505B', items: ['🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍒', '🍑', '🍍', '🥝', '🥕', '🌽', '🥒', '🍄', '🥐', '🧀', '🍕', '🍔', '🌮', '🍪', '🍫', '🍭'] },
+  { id: 'nature', name: 'Gamta', icon: '🌻', color: '#3BA55D', items: ['🌻', '🌹', '🌷', '🌼', '🌸', '🌺', '🌵', '🌴', '🌳', '🌲', '🍀', '🍁', '🍂', '🌾', '🌿', '💐', '☀️', '🌙', '☁️', '❄️', '⚡', '🔥', '💧', '🌊'] },
+  { id: 'sport', name: 'Sportas ir žaidimai', icon: '🏀', color: '#F2711C', items: ['🏀', '🏈', '⚾', '🎾', '🏐', '🎱', '🏓', '🏸', '⛸️', '🎿', '🛷', '🥊', '🎳', '🎯', '🏹', '🎣', '🧸', '🧩', '🎮', '🎲', '🏒', '🥌', '🏉', '🥋'] },
+  { id: 'party', name: 'Šventė ir menas', icon: '🎪', color: '#A64FE0', items: ['🎸', '🎹', '🎺', '🎻', '🥁', '🎤', '🎧', '🎨', '🎭', '🎪', '🎬', '📷', '🔔', '🎠', '🎡', '🎢', '🎆', '🎉', '🎀', '🎃', '🧙', '🧚', '🧞', '🔮'] },
+  { id: 'space', name: 'Kosmosas ir mokslas', icon: '🤖', color: '#3A4AA8', items: ['🌍', '🌕', '🌟', '💫', '☄️', '🌌', '🛰️', '👽', '👾', '🤖', '👨‍🚀', '🔬', '🧪', '🧲', '🔋', '💡', '⚙️', '🔧', '🔨', '⏰', '💻', '📡', '🧬', '🌋'] },
+];
+export const STICKERS = ALBUMS.flatMap(a => a.items);
+export function albumRange(i) { const from = ALBUMS.slice(0, i).reduce((a, x) => a + x.items.length, 0); return ALBUMS[i].items.map((_, k) => from + k); }
+export const albumOf = sticker => ALBUMS.findIndex((_, i) => albumRange(i).includes(sticker));
 
 // Dienos nuotykių lobiai
-export const TREASURES = ['💎', '👑', '🗝️', '🧭', '🔭', '🏺', '💰', '🐚', '🔮', '🎩', '🎖️', '⚓', '📜', '🦴', '🥇', '💍'];
+export const TREASURES = ['💎', '👑', '🗝️', '🧭', '🔭', '🏺', '💰', '🐚', '🔮', '🎩', '🎖️', '⚓', '📜', '🦴', '🥇', '💍',
+  '🛡️', '🧳', '🔱', '🕯️', '📿', '🎐', '🏮', '🗿', '⌛', '🔔', '🐉', '🦚', '🦜', '🐠', '🦞', '🌟',
+  '🌠', '☄️', '🥈', '🥉', '🏅', '🎗️', '📯', '🏯', '🕰️', '⚜️', '🧿', '🎠', '⛲', '🗽', '🦢', '🏰'];
 
 // Viktorinos temos (klausimai – tools/quiz.txt)
 export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas',

@@ -1,5 +1,5 @@
 // Pažanga (localStorage) ir tėvų medija – nuotraukos, įrašai (IndexedDB). Viskas lieka tik planšetėje.
-import { STICKERS } from './data.js';
+import { ALBUMS, STICKERS, albumRange } from './data.js';
 
 const KEY = 'domanto-mokyklele-v1';
 export const MAX_LEVEL = 5;
@@ -15,6 +15,10 @@ const defaults = () => ({
   fiveLevels: true, // pažanga jau perkelta iš 3 lygių versijos
   best: {},         // žaidimas -> { lygis: geriausias žvaigždučių skaičius }
   stickers: [],     // surinkti lipdukai (indeksai STICKERS)
+  shiny: [],        // blizgantys lipdukai – renkami, kai visi albumai pilni
+  album: 0,         // kurį albumą vaikas dabar pildo
+  gifts: [],        // albumai, už kuriuos dovana jau atsiimta
+  packs: null,      // šiandien pirkti lipdukų pakeliai { day, n }
   // žaidimo laikas: sec – šiandien žaista, used – kiek sunaudota nuo ribos nustatymo ar atrakinimo,
   // grant – tėvų papildomai duotas laikas (s), free – šiandien be ribos, locked – užrakinta, sinceBreak – nuo pertraukėlės
   play: { day: today(), sec: 0, used: 0, grant: null, free: false, locked: false, sinceBreak: 0 },
@@ -75,13 +79,29 @@ export function finishRound(game, tasks, mistakes) {
   let newLevel = 0;
   if (stars >= 2 && lvl < MAX_LEVEL && unlocked(game) === lvl) { newLevel = lvl + 1; state.unlocked[game] = newLevel; }
   const nextLevel = lvl < MAX_LEVEL && unlocked(game) > lvl ? lvl + 1 : 0;
-  // naujas lipdukas – pirma nesurinkti, paskui bet kuris
-  const missing = STICKERS.map((_, i) => i).filter(i => !state.stickers.includes(i));
-  const sticker = missing.length ? missing[Math.floor(Math.random() * missing.length)] : Math.floor(Math.random() * STICKERS.length);
-  const isNew = missing.length > 0;
-  if (isNew) state.stickers.push(sticker);
+  const got = giveSticker();
   logRound(game, tasks, mistakes, stars);
-  return { stars, sticker, isNew, newLevel, nextLevel };
+  return { stars, ...got, newLevel, nextLevel };
+}
+
+// ---- lipdukai ----
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const lacking = (i, have) => albumRange(i).filter(x => !have.includes(x));
+export const allCollected = () => ALBUMS.every((_, i) => !lacking(i, state.stickers).length);
+// Pildomas albumas. Kai jis pilnas, pereinama prie kito nepilno; kai pilni visi – renkami blizgantys.
+export function activeAlbum() {
+  const have = allCollected() ? state.shiny : state.stickers;
+  if (ALBUMS[state.album] && lacking(state.album, have).length) return state.album;
+  const next = ALBUMS.findIndex((_, i) => lacking(i, have).length);
+  return next < 0 ? state.album : next;
+}
+export function chooseAlbum(i) { state.album = i; save(); }
+export function giveSticker() {
+  const shiny = allCollected(), have = shiny ? state.shiny : state.stickers, album = activeAlbum(), missing = lacking(album, have);
+  if (!missing.length) return { sticker: pickOne(STICKERS.map((_, i) => i)), isNew: false, shiny: true, album, albumDone: false };       // surinkta viskas
+  const sticker = pickOne(missing);
+  have.push(sticker);
+  return { sticker, isNew: true, shiny, album, albumDone: missing.length === 1 };
 }
 
 // Veikla be lygių ir lipduko (nuotykio stotelė, pasakos klausimai, žaidimas dviese): tik žvaigždutės

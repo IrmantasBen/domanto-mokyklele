@@ -2,8 +2,8 @@
 import * as audio from './audio.js';
 import * as store from './store.js';
 import * as music from './music.js';
-import { WORLDS, STICKERS, TREASURES, GAME_INFO, requiredPhraseIds, rnd } from './data.js';
-import { el, button, tap, animate, overlay, confetti } from './ui.js';
+import { WORLDS, GAME_INFO, requiredPhraseIds, rnd } from './data.js';
+import { el, button, tap, animate, overlay } from './ui.js';
 import { avatar, pic, loadPhotos } from './art.js';
 import { MASCOTS, mascot, mascotId, chooseMascot } from './mascots.js';
 import { specialPic } from './pics.js';
@@ -37,11 +37,12 @@ import { showStories, loadStories } from './stories.js';
 import { showDraw } from './draw.js';
 import { showDuel } from './duel.js';
 import { showMove, playMoves } from './move.js';
-import { showHome, goal, goalBar, itemPic } from './home.js';
+import { showHome, goal, goalBar, itemPic, canMove } from './home.js';
+import { showAlbums, giftReady } from './albums.js';
 import { showStudio, showPiano } from './studio.js';
 import { showFamily } from './family.js';
 
-export const VERSION = '1.7.0';
+export const VERSION = '1.8.0';
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -50,7 +51,7 @@ for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAME
 const OWN_SCREEN = { jokes: () => showJokeMenu(), stories: () => showStories(app), draw: () => showDraw(app), duel: () => showDuel(app), move: () => showMove(app), studio: () => showStudio(app), family: () => showFamily(app) };
 
 const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'time:5', 'time:1', 'break:q', 'mas:pick', 'mas:invite', 'mus:pick', ...MASCOTS.map(m => 'mas:' + m.id),
-  'adv:hi', 'adv:next:1', 'adv:next:2', 'adv:next:3', 'adv:order', 'adv:chest', 'adv:treasure', 'adv:done', 'album', 'count:pick', 'more:q', 'less:q', 'add:q', 'sub:q', 'bal:q', 'bal:back',
+  'adv:hi', 'adv:next:1', 'adv:next:2', 'adv:next:3', 'adv:order', 'adv:chest', 'adv:treasure', 'adv:more', 'adv:new', 'count:pick', 'more:q', 'less:q', 'add:q', 'sub:q', 'bal:q', 'bal:back',
   'abc:q', 'findlow:q', 'first:q', 'tr:q', 'tr:start', 'tr:name', 'tr:family', 'tr:letters', 'tr:digits', 'who:q', 'syl:q', 'word:q',
   'build:q', 'puz:q', 'mem:q', 'pat:q', 'odd:q', 'shadow:q',
   'lvl:pick', 'lvl:locked', 'lvl:new2', 'lvl:new3', 'lvl:new4', 'lvl:new5', 'jk:pick', 'add:q4', 'sub:q4', 'bsk:vytis', 'maze:vytis', 'add:q2', 'add:q3', 'sub:q2', 'sub:q3', 'abc:miss',
@@ -151,7 +152,7 @@ function showHub() {
   const me = el('div', 'me');
   me.append(avatar('domantas', 'me-av'), el('span', 'me-name', 'DOMANTAS'));
   const stars = button('pill stars', `⭐ <b>${store.purse()}</b>`, () => { audio.sfx.tap(); showHome(app); });      // tiek dar galima išleisti namelyje
-  const album = button('pill album-btn', `📒 <b>${store.getState().stickers.length}</b>`, () => showAlbum());
+  const album = button('pill album-btn' + (giftReady() ? ' gift' : ''), `${giftReady() ? '🎁' : '📒'} <b>${store.getState().stickers.length + store.getState().shiny.length}</b>`, () => { audio.sfx.flip(); showAlbums(app); });
   const time = el('div', 'pill time-pill');
   const tune = button('pill tune-btn', '🎵 <b>Muzika</b>', () => { audio.sfx.tap(); showTunes(); });
   tune.hidden = !store.getState().settings.music;                // tėvai gali muziką išjungti
@@ -173,12 +174,14 @@ function showHub() {
     grid.appendChild(t);
   });
 
-  const st = store.getState(), a = st.adventure?.day === store.today() ? st.adventure : null;
+  const st = store.getState(), last = st.adventure;
+  const a = last && (last.day === store.today() || last.done && !last.chest) ? last : null;      // nebaigtas nuotykis tęsiamas ir kitą dieną
   const adv = button('adv-btn' + (a?.chest ? ' done' : ''), '', () => { audio.sfx.tap(); showAdventure(app); });
-  adv.append(el('span', 'adv-btn-icon', a?.chest ? '💎' : '🗺️'), el('b', '', 'Dienos nuotykis'),
-    el('span', 'adv-btn-dots', [0, 1, 2, 3, 4].map(i => `<i class="${i < (a?.done || 0) ? 'on' : ''}"></i>`).join('')));
+  adv.append(el('span', 'adv-btn-icon', '🗺️'), el('b', '', a?.chest ? 'Naujas nuotykis' : 'Dienos nuotykis'),
+    a?.chest ? el('span', 'adv-btn-n', `💎 <b>${a.n || 1}</b>`) : el('span', 'adv-btn-dots', (a?.stops || [1, 2, 3, 4, 5, 6, 7]).map((_, i) => `<i class="${i < (a?.done || 0) ? 'on' : ''}"></i>`).join('')));
 
-  const dream = goal(), house = button('house-btn', '', () => { audio.sfx.tap(); showHome(app, dream?.item.cat); });
+  const dream = goal(), house = button('house-btn', '', () => { audio.sfx.tap(); showHome(app, canMove() ? 'move' : dream?.item.cat); });
+  if (canMove()) house.appendChild(el('span', 'house-move', '🚚'));
   house.append(el('span', 'house-icon', '🏠'), el('b', '', 'Namelis'));
   if (dream) {                                                 // kam taupoma ir kiek jau sutaupyta
     const d = el('span', 'dream' + (dream.have >= dream.need ? ' ready' : ''));
@@ -404,28 +407,6 @@ async function showJokes(set) {
   buildJokes(screen, set, list, { onBack: goBack, canGoOn: () => { if (blocked()) { showRest(); return false; } return true; } });
 }
 
-// ---------- albumas: lipdukai ir nuotykių lobiai ----------
-function showAlbum(gems = false) {
-  if (!enter('album', 'album')) return;
-  const st = store.getState(), items = gems ? TREASURES : STICKERS, owned = new Set(gems ? st.treasures : st.stickers);
-  const top = el('div', 'world-top');
-  top.append(button('round home', '<span>⬅</span>', goBack));
-  [['📒 Lipdukai', st.stickers.length, STICKERS.length], ['💎 Lobiai', st.treasures.length, TREASURES.length]].forEach(([name, n, all], i) => {
-    const on = gems === !!i;
-    top.append(button('pill album-tab' + (on ? ' on' : ''), `${name} <b>${n} / ${all}</b>`, () => { if (!on) { audio.sfx.flip(); showAlbum(!!i); } }));
-  });
-  const grid = el('div', 'album-grid' + (gems ? ' gems' : ''));
-  items.forEach((s, i) => {
-    const has = owned.has(i);
-    const c = el('button', 'sticker' + (has ? ' has' : ''), has ? s : '?');
-    c.style.animationDelay = i * 0.02 + 's';
-    if (has) tap(c, () => { audio.sfx.sparkle(); animate(c, 'wiggle', 600); });
-    grid.appendChild(c);
-  });
-  screen.append(top, grid);
-  if (!gems) audio.say('album');
-  if (owned.size === items.length) confetti();
-}
 
 // ---------- poilsio ekranas ----------
 // Atrakinti gali tik tėvai: palaikyti spyną 2 s, atsakyti į daugybos klausimą ir pasirinkti, kiek dar leisti žaisti
@@ -484,7 +465,7 @@ addEventListener('pointerdown', () => { lastTouch = Date.now(); }, { capture: tr
 audio.onSpeaking(on => { speaking = on; if (!on) quietSince = Date.now(); });
 
 function tick() {
-  const now = Date.now(), dt = Math.min(2, (now - lastTick) / 1000);
+  const now = Date.now(), dt = Math.max(0, Math.min(2, (now - lastTick) / 1000));
   lastTick = now;
   // neskaičiuojama: išjungtas ekranas, tėvų langai, poilsis ir kai planšetė 3 min. niekieno neliečiama
   if (document.visibilityState !== 'visible' || ['start', 'parent', 'rest'].includes(route) || document.querySelector('.overlay.gate')) return;
@@ -550,7 +531,7 @@ async function boot() {
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);
-  window.__dm = { GAMES, missing, VERSION, store, audio, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
+  window.__dm = { GAMES, missing, VERSION, store, audio, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, album: () => showAlbums(app), jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
   showStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,13 +1,15 @@
 // Vedlio namelis: už surinktas žvaigždutes perkami baldai, žaislai, kepurės ir maistas.
 // Mokantis pačiam reikia suskaičiuoti žvaigždutes, o brangesniam daiktui – pataupyti (svajonė).
-// Frazės: hm:<id> – daikto pavadinimas, home:* – visa kita.
+// Įrengus namelį, galima kraustytis į naują: jis tuščias, viskas perkama iš naujo, o senojo nuotrauka lieka albume.
+// Frazės: hm:<id> – daikto pavadinimas, house:<id> – namelio pavadinimas, home:* – visa kita.
 import * as audio from './audio.js';
 import * as store from './store.js';
-import { FAMILY, FAMILY_IDS, rnd } from './data.js';
+import { FAMILY, FAMILY_IDS, rnd, shuffle } from './data.js';
 import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.js';
 import { avatar, pic } from './art.js';
-import { mascot, mascotId } from './mascots.js';
-import { paintRoom, wallCard } from './home-art.js';
+import { mascot, mascotId, mascotSVG } from './mascots.js';
+import { paintRoom, wallCard, HOUSES, houseOf } from './home-art.js';
+import { payStars } from './pay.js';
 
 // [id, paveikslėlis, kaina, dydis (kambario dalis), x, y (apačios vidurys, %), ką daro palietus]
 const ITEMS = {
@@ -19,18 +21,53 @@ const ITEMS = {
     ['guitar', '🎸', 10, 22, 92, 92, 'guitar'], ['train', '🚂', 10, 20, 44, 96, 'ride'], ['rocket', '🚀', 12, 24, 80, 74, 'launch'], ['castle', '🏰', 20, 38, 34, 76, 'sparkle']],
   hats: [['bow', 5], ['party', 5], ['cap', 6], ['glasses', 7], ['winter', 8], ['cowboy', 10], ['helmet', 12], ['tophat', 12], ['wizard', 15], ['crown', 25]].map(([id, c]) => [id, 'hat:' + id, c]),
   food: [['apple', '🍎', 1], ['carrot', '🥕', 1], ['leaves', 'home:leaves', 1], ['fish', '🐟', 2], ['bone', 'home:bone', 2], ['honey', '🍯', 2], ['battery', 'home:battery', 2], ['fuel', 'home:fuel', 2], ['icecream', '🍦', 3], ['cake', '🎂', 4]],
-  walls: [['stripes', '', 0], ['hearts', '', 8], ['clouds', '', 10], ['jungle', '', 12], ['sea', '', 12], ['space', '', 15]],
+  special: [['x-cat', '🐈', 14, 22, 26, 96, 'jump'], ['x-dog', '🐕', 16, 26, 74, 97, 'jump'], ['x-owl', '🦉', 12, 18, 20, 40, 'jump'], ['x-squirrel', '🐿️', 12, 20, 66, 95, 'jump'], ['x-mushroom', '🍄', 8, 18, 30, 94, 'wiggle'],
+    ['x-dragon', '🐉', 20, 40, 78, 92, 'roar'], ['x-horse', '🐎', 16, 32, 28, 94, 'ride'], ['x-shield', '🛡️', 10, 20, 20, 44, 'ring'], ['x-dolphin', '🐬', 18, 30, 24, 52, 'jump'], ['x-octopus', '🐙', 14, 26, 76, 95, 'jump'], ['x-anchor', '⚓', 10, 24, 92, 92, 'ring'],
+    ['x-ufo', '🛸', 20, 30, 24, 36, 'launch'], ['x-globe', '🌍', 14, 24, 78, 44, 'wiggle'], ['x-robot', '🤖', 16, 26, 74, 95, 'beep'], ['x-snowman', '⛄', 12, 30, 24, 94, 'jump'], ['x-penguin', '🐧', 14, 22, 70, 96, 'jump'], ['x-tree', '🎄', 20, 46, 88, 86, 'sparkle'],
+    ['x-monkey', '🐒', 14, 26, 26, 94, 'jump'], ['x-parrot', '🦜', 12, 20, 74, 42, 'fly'], ['x-palm', '🌴', 10, 46, 92, 84, 'wiggle'], ['x-lolly', '🍭', 10, 26, 22, 92, 'wiggle'], ['x-donut', '🍩', 12, 20, 70, 95, 'jump'], ['x-wheel', '🎡', 22, 44, 86, 84, 'sparkle'],
+    ['x-map', '🗺️', 10, 28, 24, 42, 'wiggle'], ['x-telescope', '🔭', 16, 30, 78, 90, 'sparkle'], ['x-crab', '🦀', 12, 18, 34, 97, 'ride']],
+  walls: [...HOUSES.filter(x => x.wall !== 'stripes').map(x => [x.wall, '', 0]), ['stripes', '', 0], ['hearts', '', 8], ['clouds', '', 10], ['jungle', '', 12], ['sea', '', 12], ['space', '', 15]],
 };
-const CATS = [['furniture', '🛋️'], ['decor', '🖼️'], ['toys', '🧸'], ['hats', '🎩'], ['food', '🍽️'], ['walls', '🎨']];
+const CATS = [['furniture', '🛋️'], ['decor', '🖼️'], ['toys', '🧸'], ['special', '✨'], ['hats', '🎩'], ['food', '🍽️'], ['walls', '🎨'], ['move', '🚚']];
+const WALL = ['clock', 'frame', 'garland', 'window', 'x-shield', 'x-globe', 'x-map'], AIR = ['balloon', 'rocket', 'x-owl', 'x-dolphin', 'x-ufo', 'x-parrot'];
+const NEED = 12, PAST = 24;                                   // kiek daiktų nusipirkus galima kraustytis; kiek senų namelių nuotraukų laikoma
 export const CATALOG = {};
-for (const cat in ITEMS) for (const [id, p, price, w, x, y, act] of ITEMS[cat]) CATALOG[id] = { id, cat, p, price, w, x, y, act, wall: ['clock', 'frame', 'garland', 'window'].includes(id), air: ['balloon', 'rocket'].includes(id) };
+for (const cat in ITEMS) for (const [id, p, price, w, x, y, act] of ITEMS[cat]) CATALOG[id] = { id, cat, p, price, w, x, y, act, wall: WALL.includes(id), air: AIR.includes(id) };
 const FAVOURITE = { giliukas: 'honey', robotas: 'battery', dinozauras: 'leaves', masinyte: 'fuel', suniukas: 'bone', kaciukas: 'fish' };
 const FLOOR = 68, FULL = 5, HUNGER = 4 * 3600e3;            // nuo kur prasideda grindys (%), kiek širdelių telpa, kas kiek laiko viena dingsta
 
 function home() {
   const st = store.getState();
   if (!st.home) st.home = { own: ['rug', 'stripes'], at: { rug: [50, 99] }, hat: null, wall: 'stripes', goal: null, frame: 'domantas', food: { t: Date.now(), v: 3 } };
-  return st.home;
+  const h = st.home;
+  h.house ||= 'first'; h.since ||= store.today(); h.past ||= [];      // iki 1.8.0 namelis buvo vienas
+  return h;
+}
+// Kiek daiktų nupirkta šiame namelyje (kepurės keliauja kartu, todėl neskaičiuojamos)
+const bought = h => h.own.filter(id => id !== 'rug' && CATALOG[id].price > 0 && CATALOG[id].cat !== 'hats').length;
+export const canMove = () => !!store.getState().home && bought(home()) >= NEED;
+// Tėvai gali nustatyti, kad kraustomasi kas savaitę, dvi ar mėnesį
+function moveDue(h) {
+  const days = store.getState().settings.homeDays;
+  if (!days || h.since > store.dayAgo(days)) return false;
+  if (bought(h)) return true;
+  h.since = store.today(); store.save();
+  return false;
+}
+// Seno namelio nuotrauka: tas pats kambarys, tik nejudantis
+function photo(p) {
+  const room = el('div', 'room mini');
+  paintRoom(room, p.wall);
+  const put = (n, x, y, z) => { n.style.left = x + '%'; n.style.top = y + '%'; n.style.zIndex = z; room.appendChild(n); };
+  for (const id in p.at) {
+    const it = CATALOG[id], n = el('div', 'ri');
+    if (!it) continue;
+    n.dataset.id = id; n.style.setProperty('--ps', it.w + 'cqmin'); n.appendChild(pic(it.p));
+    if (id === 'frame') { const f = el('div', 'ri-photo'); f.appendChild(avatar(p.frame)); n.appendChild(f); }
+    put(n, ...p.at[id], it.wall ? 10 : id === 'rug' ? 20 : 100 + Math.round(p.at[id][1]));
+  }
+  put(el('div', 'ri-me', mascotSVG(p.mascot, p.hat)), 50, 90, 190);
+  return room;
 }
 function fullness(h = home()) {
   const gone = Math.floor((Date.now() - h.food.t) / HUNGER);
@@ -50,7 +87,7 @@ export function showHome(app, cat = 'furniture') {
   const { screen } = app, h = home();
   let alive = true, asleep = false;
   const top = el('div', 'world-top'), dream = el('div', 'dream'), hearts = el('div', 'pill hearts'), money = el('div', 'pill stars');
-  top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', '🏠 Namelis'), dream, hearts, money);
+  top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', `${houseOf(h.house).icon} ${houseOf(h.house).name}`), dream, hearts, money);
   const room = el('div', 'room'), dusk = el('div', 'dusk'), shop = el('div', 'home-shop'), tabs = el('div', 'shop-tabs'), row = el('div', 'shop-row');
   shop.append(tabs, row);
   screen.append(top, room, shop);
@@ -131,6 +168,7 @@ export function showHome(app, cat = 'furniture') {
     else if (act === 'fire') { n.classList.toggle('on'); S.flip(); }
     else if (act === 'drum') { ['kick', 'snare', 'kick', 'kick', 'snare'].forEach((d, i) => setTimeout(() => alive && audio.drum(d), i * 170)); fx('hop', 850); }
     else if (act === 'guitar') { [262, 330, 392, 523].forEach((f, i) => setTimeout(() => alive && S.note(f, 0.6), i * 110)); fx('wiggle', 600); }
+    else if (act === 'beep') { S.robotas(); fx('hop', 850); }
     else if (act === 'roar') { S.dinozauras(); fx('hop', 850); }
     else if (act === 'ride') { S.masinyte(); fx('ride', 2200); }
     else if (act === 'launch') { S.pop(); setTimeout(() => alive && S.sparkle(), 500); fx('launch', 2200); }
@@ -163,7 +201,10 @@ export function showHome(app, cat = 'furniture') {
     tabs.querySelectorAll('.shop-tab').forEach(b => b.classList.toggle('on', b.dataset.cat === id));
     row.innerHTML = '';
     row.className = 'shop-row ' + id;
-    for (const it of Object.values(CATALOG).filter(x => x.cat === id)) {
+    tabs.querySelector('[data-cat="move"]').classList.toggle('ready', bought(h) >= NEED);
+    if (id === 'move') { moveTab(); return; }
+    const here = houseOf(h.house), shown = x => x.cat === id && (id === 'special' ? here.special.includes(x.id) : id !== 'walls' || !x.id.startsWith('w-') || x.id === here.wall);
+    for (const it of Object.values(CATALOG).filter(shown)) {
       const own = h.own.includes(it.id), on = it.id in h.at || h.hat === it.id && id === 'hats' || h.wall === it.id && id === 'walls';
       const c = button('shop-card' + (own ? ' own' : store.purse() < it.price ? ' far' : '') + (on ? ' on' : '') + (h.goal === it.id ? ' goal' : ''), itemPic(it), () => choose(it, c));
       c.dataset.id = it.id;
@@ -193,39 +234,52 @@ export function showHome(app, cat = 'furniture') {
     pay(it, node);
   }
 
-  // Mokėjimas: vaikas pats sudeda tiek žvaigždučių, kiek kainuoja
-  function pay(it) {
-    const { o, card, close } = overlay('pay');
-    o.dataset.price = it.price;
-    const what = el('div', 'pay-what'), tray = el('div', 'pay-tray'), sum = el('b', 'pay-sum', '0'), src = el('div', 'pay-src');
-    what.append(itemPic(it), el('b', '', `${it.price} ⭐`));
-    const coins = it.price <= 5 ? [1] : it.price <= 10 ? [1, 5] : [1, 5, 10];
-    const total = () => [...tray.children].reduce((a, c) => a + Number(c.dataset.v), 0);
-    const face = v => `<span class="sc v${v}">${'<i>★</i>'.repeat(v)}</span>`;
-    const changed = () => { const t = total(); sum.textContent = t; sum.className = 'pay-sum' + (t === it.price ? ' ok' : t > it.price ? ' over' : ''); yes.classList.toggle('ready', t === it.price); };
-    coins.forEach(v => {
-      const b = button('coin-add', face(v), () => {
-        if (total() + v > 60) return;
-        const c = button('coin-in', face(v), () => { c.remove(); audio.sfx.flip(); changed(); audio.say('n:' + total()); });
-        c.dataset.v = v; tray.appendChild(c);
-        const t = total(); audio.sfx.count(Math.min(t, 20)); changed();
-        audio.say(t > it.price ? 'home:over' : t <= 50 ? 'n:' + t : null);
-      });
-      b.dataset.v = v; src.appendChild(b);
+  // ---------- kraustymasis ----------
+  function moveTab() {
+    const n = Math.min(bought(h), NEED), ready = n >= NEED;
+    const go = button('move-card' + (ready ? ' ready' : ''), '<span>🚚</span>', () => {
+      if (!ready) { audio.sfx.bad(); animate(go, 'shake', 500); audio.say('home:move:need'); return; }
+      audio.sfx.tap(); chooseHouse(false);
     });
-    const yes = button('big next', '✔', () => {
-      const t = total();
-      if (t !== it.price) { audio.sfx.bad(); animate(sum, 'shake', 500); audio.say(t < it.price ? 'home:less' : 'home:over'); return; }
-      audio.stop(); close(); bought(it);
-    });
-    const row2 = el('div', 'reward-buttons');
-    row2.append(button('big no', '✕', () => { audio.stop(); close(); }), yes);
-    const mid = el('div', 'pay-mid'); mid.append(tray, sum);
-    card.append(what, mid, src, row2);
-    changed();
-    audio.say('hm:' + it.id, 'home:price', 'n:' + it.price);
+    go.append(el('b', '', ready ? 'Kraustomės!' : 'Naujas namelis'), el('span', 'goal-bar', `<i style="width:${100 * n / NEED}%"></i><b>${n} / ${NEED}</b>`));
+    row.appendChild(go);
+    const list = el('div', 'past-row');
+    [...h.past].reverse().forEach(p => { const b = button('past-card', photo(p)); b.addEventListener('click', () => { audio.sfx.flip(); openPhoto(p); }); list.appendChild(b); });
+    if (!h.past.length) list.appendChild(el('p', 'past-none', '📷'));
+    row.appendChild(list);
   }
-  function bought(it) {
+  function openPhoto(p) {
+    const { card, close } = overlay('house-photo');
+    card.append(photo(p), el('div', 'reward-label', `${houseOf(p.house).icon} ${houseOf(p.house).name}`), button('big next', '✔', () => { audio.stop(); close(); }));
+    audio.say('house:' + p.house);
+  }
+  function chooseHouse(forced) {
+    const { card, close } = overlay('move'), cards = el('div', 'move-cards'), seen = [h.house, ...h.past.map(p => p.house)];
+    const others = shuffle(HOUSES.filter(x => x.id !== h.house)), pool = [...others.filter(x => !seen.includes(x.id)), ...others.filter(x => seen.includes(x.id))].slice(0, 3);
+    pool.forEach(x => {
+      const b = button('move-house', wallCard(x.wall), () => { audio.stop(); close(); moveTo(x); });
+      b.dataset.id = x.id; b.append(el('span', '', x.icon), el('b', '', x.name)); cards.appendChild(b);
+    });
+    card.append(el('div', 'reward-label', 'Kur kraustysimės?'), cards);
+    if (!forced) card.append(button('big no', '✕', () => { audio.stop(); close(); }));
+    audio.say(forced ? 'home:time' : null, 'home:move:pick');
+  }
+  async function moveTo(x) {
+    h.past.push({ house: h.house, wall: h.wall, at: h.at, frame: h.frame, hat: h.hat, mascot: mascotId(), day: store.today() });
+    h.past = h.past.slice(-PAST);
+    Object.assign(h, { house: x.id, wall: x.wall, own: [...h.own.filter(id => CATALOG[id].cat === 'hats'), ...new Set(['rug', 'stripes', x.wall])], at: { rug: [50, 99] }, goal: null, since: store.today() });
+    store.save();
+    const truck = el('div', 'move-truck', '<span>🚚</span>');
+    screen.appendChild(truck); audio.sfx.masinyte();
+    await wait(1700);
+    if (!alive) return;
+    showHome(app); confetti(); audio.sfx.tada();
+    app.later(() => audio.say('house:' + x.id, 'home:moved'), 700);
+  }
+
+  // Mokėjimas: vaikas pats sudeda tiek žvaigždučių, kiek kainuoja
+  const pay = it => payStars({ node: itemPic(it), price: it.price, say: ['hm:' + it.id], onPaid: () => paid(it) });
+  function paid(it) {
     store.spend(it.price);
     if (h.goal === it.id) h.goal = null;
     if (it.cat === 'food') { feed(it); return; }
@@ -262,7 +316,8 @@ export function showHome(app, cat = 'furniture') {
 
   screen._cleanup = () => { alive = false; clearInterval(stroll); off(); };
   draw(); openTab(cat); status(); store.save();
+  if (moveDue(h)) { app.later(() => chooseHouse(true), 500); return; }
   const g = goal();
-  app.later(() => audio.say(g && g.have >= g.need ? 'home:goalok' : fullness(h) <= 1 ? 'home:hungry' : 'home:hi:' + (1 + rnd(3))), 350);
+  app.later(() => audio.say(bought(h) >= NEED ? 'home:canmove' : g && g.have >= g.need ? 'home:goalok' : fullness(h) <= 1 ? 'home:hungry' : 'home:hi:' + (1 + rnd(3))), 350);
 }
-export const HOME_PHRASES = ['home:goalok', 'home:save', 'home:full', 'home:hungry', 'home:night', 'home:morning', 'home:hi:1', 'home:hi:2', 'home:hi:3', 'home:price', 'home:less', 'home:over', 'home:bought:1', 'home:bought:2', 'home:hat', 'home:fav', 'home:yum:1', 'home:yum:2', ...Object.keys(CATALOG).map(id => 'hm:' + id)];
+export const HOME_PHRASES = [...HOUSES.map(x => 'house:' + x.id), 'home:canmove', 'home:move:need', 'home:move:pick', 'home:moved', 'home:time', 'home:goalok', 'home:save', 'home:full', 'home:hungry', 'home:night', 'home:morning', 'home:hi:1', 'home:hi:2', 'home:hi:3', 'home:price', 'home:less', 'home:over', 'home:bought:1', 'home:bought:2', 'home:hat', 'home:fav', 'home:yum:1', 'home:yum:2', ...Object.keys(CATALOG).map(id => 'hm:' + id)];
