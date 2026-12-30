@@ -1617,3 +1617,13 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
 }
 @media (orientation: landscape) { .alb-shelf { grid-template-columns: repeat(6, 1fr); gap: 2.6vmin 2vmin; align-content: safe center; } .alb-cover > b { font-size: 3.2vmin; } }
 .clock-face.right { pointer-events: none; }
+
+/* ===== 1.11.0: naujos versijos mygtukas ===== */
+.btn.update-btn { background: linear-gradient(#FF8AC0, #E8478F); color: #fff; border-radius: 99vmin; padding: 1.5vmin 3.4vmin; font-size: 3.5vmin; line-height: 1.1; white-space: nowrap; flex: none; box-shadow: 0 .9vmin 0 #B52C6B, 0 1.6vmin 3vmin rgba(0, 0, 0, .18); animation: pulse 1.8s ease-in-out infinite; }
+.update-btn b { font-weight: 900; }
+@media (orientation: landscape) { .start .update-btn { position: absolute; left: 3.4vmin; top: 2.4vmin; font-size: 3.2vmin; } }
+/* kol mygtukas rodomas, juosta sutraukiama, kad užraktas tėvams liktų ekrane */
+.hub-head.upd { gap: 1.2vmin; } .hub-head.upd .me-name, .hub-head.upd .tune-btn b { display: none; } .hub-head.upd .me { padding-right: .7vmin; }
+.hub-head.upd .update-btn { font-size: 3vmin; padding: 1.4vmin 2.4vmin; margin: 0 1vmin; }
+.upd-note:empty { display: none; } .upd-note { font-weight: 700; }
+@media (max-aspect-ratio: 14/9) { .hub-head .me-name, .hub-head .tune-btn b { display: none; } .hub-head .me { padding-right: .7vmin; } .hub-head.upd { flex-wrap: wrap; } .hub-head.upd .update-btn { order: 9; margin: 0 auto; padding: 1.5vmin 3.4vmin; font-size: 3.8vmin; animation: none; } }
