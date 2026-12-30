@@ -4,7 +4,8 @@ import * as store from './store.js';
 import * as learn from './learn.js';
 import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.js';
 import { mascot } from './mascots.js';
-import { STICKERS } from './data.js';
+import { ALBUMS, STICKERS } from './data.js';
+import { stickerFace, progress } from './albums.js';
 
 // Paleidžia žaidimą ekrane `screen`. Grąžina 'again' | 'next' | 'back' | 'abort'.
 // opts (nuotykiui ir pasakoms): level, tasks – kitas lygis ar trumpesnis raundas; short – be lygių atrakinimo ir lipduko
@@ -124,7 +125,7 @@ export async function runGame(screen, game, opts = {}) {
 }
 
 // Apdovanojimas raundo pabaigoje
-async function reward({ stars, sticker, isNew, newLevel, nextLevel, short }) {
+async function reward({ stars, sticker, isNew, shiny, album, albumDone, newLevel, nextLevel, short }) {
   audio.sfx.tada();
   confetti();
   const { card, close } = overlay('reward');
@@ -143,10 +144,13 @@ async function reward({ stars, sticker, isNew, newLevel, nextLevel, short }) {
     audio.say(audio.praiseId());
     return new Promise(resolve => tap(next, () => { audio.stop(); close(); resolve('back'); }));
   }
-  const st = el('div', 'reward-sticker' + (isNew ? ' new' : ''), STICKERS[sticker]);
-  const label = el('div', 'reward-label', isNew ? 'Naujas lipdukas!' : 'Lipdukas!');
+  const st = el('div', 'reward-sticker' + (isNew ? ' new' : '') + (shiny ? ' shiny' : ''));
+  st.appendChild(stickerFace(STICKERS[sticker]));
+  const p = progress(album), n = shiny ? p.shiny : p.n;
+  const label = el('div', 'reward-label', shiny ? '✨ Blizgantis lipdukas!' : isNew ? 'Naujas lipdukas!' : 'Lipdukas!');
   row.append(again, next);
   card.append(starsRow, st, label);
+  if (isNew) card.append(el('div', 'reward-album', albumDone ? `🎁 Albumas „${ALBUMS[album].name}“ pilnas! Dovana laukia albumų lentynoje` : `📒 ${ALBUMS[album].name}: ${n} / ${p.all}`));
   if (newLevel) card.append(el('div', 'reward-unlock', `🔓 Atrakintas ${newLevel} lygis!`));
   card.append(row);
   let up = null;
@@ -154,7 +158,7 @@ async function reward({ stars, sticker, isNew, newLevel, nextLevel, short }) {
     up = button('big nextlvl' + (newLevel ? ' fresh' : ''), `<span>${nextLevel}</span><small>➜</small>`);
     row.append(up);
   }
-  audio.say(audio.endId(), newLevel ? 'lvl:new' + newLevel : null);
+  audio.say(audio.endId(), newLevel ? 'lvl:new' + newLevel : null, albumDone && !shiny ? 'alb:full' : null);
   return new Promise(resolve => {
     if (up) tap(up, () => { audio.stop(); close(); resolve('next'); });
     tap(again, () => { audio.stop(); close(); resolve('again'); });

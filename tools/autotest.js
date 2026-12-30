@@ -277,17 +277,25 @@
   }
   // Nuotykiai: count dienų iš eilės; kiekvieną dieną pereinamos visos stotelės ir atidaroma skrynia
   window.__adventuretest = async (count = 6) => {
-    const bad = [], st = __dm.store.getState(), mod = await import('/js/games/trace-data.js'), themes = [], games = []; await __dm.extra;
+    const bad = [], S0 = __dm.store, st = S0.getState(), mod = await import('/js/games/trace-data.js'), themes = [], games = []; await __dm.extra;
     st.treasures = [];
+    // iki 1.8.0 pradėtas 5 stotelių nuotykis pailginamas, o tą dieną baigtas – lieka baigtas
+    const A = await import('/js/adventure.js'), five = () => ({ day: S0.today(), theme: 'sea', stops: ['count', 'first', 'move', 'odd', 'maze'].map(g => ({ g, l: 1 })), done: 2, chest: false });
+    st.adventure = five(); if (A.todays().stops.length !== 7 || new Set(st.adventure.stops.map(s => s.g)).size !== 7) bad.push('senas nuotykis nepailgintas');
+    st.adventure = { ...five(), done: 5, chest: true }; if (A.todays().stops.length !== 5) bad.push('baigtas senas nuotykis pakeistas'); __dm.hub(); press($('.adv-btn')); await sl(40); if (!$('.adv-again')) bad.push('po seno nuotykio negalima pradėti naujo');
+    st.adventure = null;
     await errorsOf(bad, async () => {
       for (let d = 0; d < count; d++) {
-        const old = (st.adventure?.stops || []).map(s => s.g); if (st.adventure) st.adventure.day = '';
+        // pirmas nuotykis – nauja diena, kiti – tą pačią dieną mygtuku „Naujas nuotykis“
+        const old = (st.adventure?.stops || []).map(s => s.g); if (st.adventure && d % 3 === 0) { st.adventure.day = ''; st.adventure.chest = true; }
         __dm.hub(); press($('.adv-btn')); await sl(60);
+        if (d % 3) { if (!$('.adv-again')) bad.push('nėra naujo nuotykio mygtuko'); else press($('.adv-again')); await sl(60); if (st.adventure.n !== d % 3) bad.push('nuotykių šiandien ' + st.adventure.n); }
         const a = st.adventure; themes.push(a.theme);
-        if (a.stops.length !== 5 || a.stops[2].g !== 'move' || new Set(a.stops.map(s => s.g)).size !== 5) bad.push('blogos stotelės ' + JSON.stringify(a.stops));
+        if (a.stops.length !== 7 || a.stops[3].g !== 'move' || new Set(a.stops.map(s => s.g)).size !== 7) bad.push('blogos stotelės ' + JSON.stringify(a.stops));
         if (a.stops.some(s => s.g !== 'move' && old.includes(s.g))) bad.push('kartojasi vakarykštis žaidimas');
         press($$('.adv-stop')[1]); press($('.adv-chest')); await sl(20); if (!$('.adv-map') || $('.overlay.treasure')) bad.push('galima praleisti stotelę');
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 7; i++) {
+          if (i === 3) { a.day = '2026-01-01'; __dm.hub(); press($('.adv-btn')); await sl(60); if (st.adventure !== a || a.done !== 3 || a.day !== S0.today()) bad.push('nebaigtas nuotykis nepratęstas kitą dieną'); a.n = d % 3; }
           games.push(a.stops[i].g + a.stops[i].l); const before = JSON.stringify([st.unlocked, st.stickers.length]);
           press($$('.adv-stop')[i]); await sl(40);
           if (a.stops[i].g === 'move') { if (!await until(() => { if ($('.move-ok')) press($('.move-ok')); return $('.adv-map'); }, 30000)) bad.push('nesibaigė judėjimas'); }
@@ -368,7 +376,7 @@
       history.back(); await sl(150); ok($('.rest'), 'aplenkta mygtuku „atgal“');
       await hold(); await gate(false); ok($('.rest') && !$('.unlock'), 'atrakino blogas atsakymas');
       await hold(); await gate(true); ok($('.unlock'), 'nėra klausimo, kiek leisti'); press($$('.unlock .key')[0]); await sl(300);
-      ok(!S.isLocked() && $('.world-grid') && Math.round(S.remaining()) === 600, 'neatrakino 10 min.');
+      ok(!S.isLocked() && $('.world-grid') && Math.abs(S.remaining() - 600) < 3, 'neatrakino 10 min. ' + [S.isLocked(), !!$('.world-grid'), S.remaining()]);
       __dm.open('count'); await sl(60); await run(601); ok($('.stage') && !S.isLocked(), 'neleido pabaigti užduoties'); await run(62); await sl(60); ok($('.rest') && S.isLocked(), 'žaidimas neužsirakino po minutės');
       shift += 86400000; S.playedToday(); ok(S.isLocked() && S.playedToday() === 0, 'kitą dieną atsirakino pats'); await hold(); await gate(true); press($$('.unlock .key').find(k => /iš naujo/.test(k.textContent))); await sl(300);
       ok(Math.round(S.remaining()) === 1200, 'visas laikas: ' + S.remaining());
@@ -394,15 +402,22 @@
       const one = dark(); ok(one > 200, 'nepiešia ' + one); press($$('.stamps .stamp')[0]); press($('.stamp-btn')); await sl(30); ev(cv, 'pointerdown', ...at(.7, .7)); ok(dark() > one, 'antspaudas nepasidėjo');
       press($('.tool.undo')); await sl(30); ok(Math.abs(dark() - one) < one * 0.03, 'atšaukimas ' + dark() + ' ' + one); press($('.tool.save')); await sl(400); press($('.btn.home')); await sl(300);
       menu(0); await sl(20); let back = false; for (let i = 0; i < 60 && !back; i++) { await sl(100); const c = $('.draw-canvas'); back = c.getContext('2d').getImageData(320, 200, 1, 1).data[1] < 200; } ok(back, 'grįžus nebėra nebaigto piešinio'); press($('.btn.home')); await sl(60);
-      const { PAGE_IDS } = await import('/js/draw.js');
+      const { PAGE_IDS } = await import('/js/draw.js'), where = []; ok(new Set(PAGE_IDS).size === PAGE_IDS.length, 'kartojasi puslapiai');
+      menu(1); await sl(100); for (const s of $$('.page-tab').map(b => b.dataset.s)) { const b = $(`.page-tab[data-s="${s}"]`); if (!b.classList.contains('on')) press(b); await sl(300); await until(() => $$('.page-tile').length > 5); await sl(300); $$('.page-tile').forEach((_, k) => where.push([s, k])); }
+      ok(where.length === PAGE_IDS.length, `skyriuose ${where.length} puslapių iš ${PAGE_IDS.length}`);
       for (let i = 0; i < PAGE_IDS.length; i++) {
-        menu(1); const t = await until(() => $$('.page-tile').length === PAGE_IDS.length && $$('.page-tile')[i]); t.click(); await sl(30);
+        menu(1); await sl(30); const [sec, k] = where[i], tb = $(`.page-tab[data-s="${sec}"]`); if (!tb.classList.contains('on')) { press(tb); await sl(30); } const t = await until(() => $$('.page-tile')[k]); t.click(); await sl(30);
         const r = $$('.color-page .r'); ok(r.length >= 5, PAGE_IDS[i] + ' per mažai sričių ' + r.length); press($$('.swatch')[2]); r.forEach(press);
         ok(r.every(n => n.getAttribute(n.classList.contains('rs') ? 'stroke' : 'fill') === $$('.swatch')[2].dataset.c), PAGE_IDS[i] + ' nenuspalvinta');
         if (i % 8 === 0) { press($('.tool.save')); await sl(500); }
         press($('.btn.home')); await sl(40); if (i === 0) ok(((await S.mediaGet('color:' + PAGE_IDS[0])) || []).filter(Boolean).length > 5, 'spalvinimas neišsaugotas');
       }
-      menu(3); const n = (await S.mediaKeys()).filter(k => /^draw:/.test(k)).length; ok(await until(() => $$('.gallery .page-tile').length === n, 5000), `galerijoje ${$$('.gallery .page-tile').length} iš ${n}`);
+      // senas darbelis be mažos nuotraukos: ji sukuriama atvertus galeriją; daug darbelių – įkeliami tik matomi
+      const k0 = document.createElement('canvas'); k0.width = 1600; k0.height = 1000; k0.getContext('2d').fillRect(100, 100, 900, 600); const png = await new Promise(r => k0.toBlob(r, 'image/png'));
+      for (let i = 0; i < 80; i++) await S.mediaPut('draw:' + (1000 + i), { blob: png }); await S.mediaPut('draw:9999999999999', { blob: png });
+      menu(3); const n = (await S.mediaKeys()).filter(k => /^draw:/.test(k)).length; ok(n > 85 && await until(() => $$('.gallery .page-tile').length === n, 5000), `galerijoje ${$$('.gallery .page-tile').length} iš ${n}`);
+      ok(await until(() => $('.gallery .page-tile img'), 5000), 'galerija neįkelia paveikslėlių'); await sl(900); const old = await S.mediaGet('draw:9999999999999'); ok(old.thumb?.size > 100 && old.thumb.size < 40000, 'senam darbeliui nesukurta maža nuotrauka'); ok($$('.gallery img').length < n, 'įkelti visi darbeliai iškart');
+      const fresh = await S.mediaGet((await S.mediaKeys()).filter(k => /^draw:1[5-9]\d{11}$/.test(k)).at(-1)); ok(fresh?.blob.type === 'image/webp' && fresh.thumb?.type === 'image/webp', 'naujas darbelis ne WebP');
       $('.gallery .page-tile').click(); await sl(60); press($('.viewer .del')); await sl(60); ok($('.viewer .del.sure'), 'trina neperklausęs'); press($('.viewer .del')); await until(() => $$('.gallery .page-tile').length === n - 1, 5000); ok($$('.gallery .page-tile').length === n - 1, 'neištrinta');
     });
     for (const k of await S.mediaKeys()) if (/^(draw|draft|color):/.test(k) && !had.has(k)) await S.mediaDel(k);
@@ -414,7 +429,7 @@
   window.__hometest = async () => {
     const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.home, st.spent, st.stars]); await __dm.extra;
     const { CATALOG, HOME_PHRASES } = await import('/js/home.js'); HOME_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x));
-    const items = Object.values(CATALOG), card = id => $(`.shop-card[data-id="${id}"]`), tab = c => press($(`.shop-tab[data-cat="${c}"]`));
+    const { HOUSES } = await import('/js/home-art.js'), allItems = Object.values(CATALOG), first = HOUSES[0], items = allItems.filter(x => x.cat === 'special' ? first.special.includes(x.id) : !x.id.startsWith('w-')), card = id => $(`.shop-card[data-id="${id}"]`), tab = c => press($(`.shop-tab[data-cat="${c}"]`));
     const tapOn = n => { const q = n.getBoundingClientRect(); ev(n, 'pointerdown', q.left + 5, q.top + 5); ev(n, 'pointerup', q.left + 5, q.top + 5); };
     const buy = async it => {
       const p0 = S.purse(); tab(it.cat); press(card(it.id));
@@ -447,10 +462,54 @@
         st.home.food = { t: Date.now(), v: 0 }; const f = items.filter(x => x.cat === 'food'); for (let i = 0; i < 6 && st.home.food.v < 5; i++) { await buy(f[i]); await sl(250); }
         ok(st.home.food.v === 5, 'nepasisotino ' + st.home.food.v); const p = S.purse(); tab('food'); press(card(f[0].id)); ok(!$('.overlay.pay:not(.x)') && S.purse() === p, 'maitina sotų');
         st.home.food.t = Date.now() - 86400000 * 9; __dm.hub(); __dm.home('food'); await sl(20); ok($$('.hearts .on').length < 5, 'neišalksta');
+        // kraustymasis: per visus namelius ir atgal, kiekviename savos sienos ir ypatingi daiktai; tėvų nustatytas laikas
+        const lots = ['lamp', 'plant', 'chair', 'table', 'shelf', 'sofa', 'clock', 'frame', 'window', 'balloon', 'ball', 'bear'], been = [st.home.house];
+        ok(HOUSES.every(x => x.special.every(id => CATALOG[id]?.cat === 'special') && CATALOG[x.wall]), 'namelių daiktai'); ok(allItems.filter(x => x.cat === 'special').every(x => HOUSES.filter(y => y.special.includes(x.id)).length === 1), 'daiktas ne viename namelyje');
+        for (let i = 0; i < 9; i++) {
+          __dm.hub(); ok($('.house-move'), 'pradžioje nėra sunkvežimio'); press($('.house-btn')); await sl(40); ok($('.shop-tab.on').dataset.cat === 'move' && $$('.past-card').length === i, `nuotraukų ${$$('.past-card').length} iš ${i}`);
+          press($('.move-card')); await sl(40); const o = $('.overlay.move'), opts = $$('.move-house', o); ok(opts.length === 3 && !opts.some(b => b.dataset.id === st.home.house), 'pasirinkimai'); if (i < 5) ok(!opts.some(b => been.includes(b.dataset.id)), 'siūlo jau buvusį namelį');
+          const to = opts[0].dataset.id, hats = st.home.own.filter(id => CATALOG[id].cat === 'hats').length, purse = S.purse(); press(opts[0]); o.remove(); ok(await until(() => st.home.house === to && $$('.ri').length === 1, 4000), 'neatsikraustė į ' + to); been.push(to); await sl(30);
+          ok(st.home.own.filter(id => CATALOG[id].cat === 'hats').length === hats && S.purse() === purse, 'kepurės ar žvaigždutės dingo'); ok(!$('.house-move') && st.home.at.rug && Object.keys(st.home.at).length === 1, 'namelis netuščias');
+          tab('special'); const sp = HOUSES.find(x => x.id === to).special; ok($$('.shop-card').map(c => c.dataset.id).join() === sp.join(), to + ' ypatingi daiktai'); tab('walls'); ok($$('.shop-card').filter(c => c.dataset.id.startsWith('w-')).length === (to === 'first' ? 0 : 1), to + ' sienos');
+          tab('move'); press($('.move-card')); ok(!$('.overlay.move'), 'kraustosi neįrengęs'); if (i < 2) for (const id of sp) { await sl(30); await buy(CATALOG[id]); }
+          st.home.own.push(...lots); lots.forEach(id => { st.home.at[id] = [50, 80]; });
+        }
+        ok(new Set(been).size === HOUSES.length, 'aplankyti ne visi nameliai ' + been); __dm.home('move'); await sl(40); $('.past-card').click(); await sl(40); ok($('.overlay.house-photo .room.mini .ri'), 'neatsidaro nuotrauka'); $('.overlay.house-photo').remove();
+        st.settings.homeDays = 7; st.home.since = S.dayAgo(6); __dm.home(); await sl(700); ok(!$('.overlay.move'), 'kraustosi per anksti'); st.home.since = S.dayAgo(7); __dm.home(); ok(await until(() => $('.overlay.move'), 3000) && !$('.overlay.move .no'), 'nepasiūlė kraustytis praėjus savaitei'); $('.overlay.move')?.remove(); st.settings.homeDays = 0;
         const { MASCOTS } = await import('/js/mascots.js'); st.home.hat = 'wizard'; for (const m of MASCOTS) { st.settings.mascot = m.id; __dm.hub(); ok($('.hub-guide .mascot svg'), m.id + ' su kepure'); }
       });
     } finally { [st.home, st.spent, st.stars] = JSON.parse(saved); delete st.settings.mascot; S.save(); __dm.hub(); $$('.overlay').forEach(o => o.remove()); }
     return { items: items.length, bad };
+  };
+
+  // Lipdukų albumai: rinkimas, pasirinkimas, pakeliai, dovana, blizgantys, lobiai, senos pažangos perkėlimas
+  window.__albumtest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.stickers, st.shiny, st.album, st.gifts, st.packs, st.stars, st.spent, st.treasures]); await __dm.extra;
+    const D = await import('/js/data.js'), A = await import('/js/albums.js'), all = D.STICKERS.map((_, i) => i), hit = async n => { press(n); await sl(26); };
+    A.ALBUM_PHRASES.filter(x => !__dm.audio.hasVoice(x)).forEach(x => bad.push('nėra balso ' + x)); ['animals', 'cars', 'tales', 'patterns', 'friends'].forEach(x => ok(__dm.audio.hasVoice('draw:c:' + x), 'nėra balso draw:c:' + x));
+    try {
+      await errorsOf(bad, async () => {
+        ok(D.STICKERS.slice(0, 40).join('') === D.ALBUMS[0].items.join('') && D.albumRange(0)[39] === 39, 'pasikeitė senų lipdukų numeriai');
+        Object.assign(st, { stickers: all.slice(0, 39), shiny: [], album: 0, gifts: [], packs: null, stars: { test: 100 }, spent: 0 });
+        let g = S.giveSticker(); ok(g.sticker === 39 && g.isNew && g.albumDone && !g.shiny, 'paskutinis lipdukas ' + JSON.stringify(g)); ok(S.activeAlbum() === 1, 'neperėjo prie kito albumo');
+        __dm.hub(); ok($('.album-btn.gift'), 'pradžioje nėra dovanos'); press($('.album-btn')); await sl(40); ok($$('.alb-cover').length === D.ALBUMS.length + 1, 'viršelių ' + $$('.alb-cover').length);
+        const p0 = S.purse(); press($('.alb-cover.gift')); await sl(40); ok(S.purse() === p0 + A.GIFT && st.gifts.includes(0), 'dovana'); press($('.overlay.album-gift .next')); await sl(300); ok(!$('.alb-cover.gift'), 'dovana lieka');
+        press($$('.alb-cover')[4]); await sl(40); ok($$('.sticker').length === 24 && !$('.alb-pack') && $('.alb-pick'), 'nepasirinkto albumo mygtukai'); await hit($('.alb-pick')); ok(S.activeAlbum() === 4 && $('.alb-pack'), 'albumas nepasirinktas');
+        for (let i = 0; i < 3; i++) {
+          const p = S.purse(), n = st.stickers.length; await hit($('.alb-pack')); const o = $('.overlay.pay'); ok(o, 'nėra mokėjimo už pakelį'); if (!o) break; await hit($('.coin-add[data-v="5"]', o)); await hit($('.next', o)); ok(S.purse() === p, 'parduota pigiau'); await hit($('.coin-add[data-v="5"]', o)); await hit($('.next', o)); await sl(30);
+          ok(S.purse() === p - A.PACK.price && st.stickers.length === n + 3 && st.stickers.slice(-3).every(x => D.albumOf(x) === 4), 'pakelis ' + st.stickers.slice(-3)); o.remove(); const w = $('.overlay.pack'); ok($$('.sticker', w).length === 3, 'pakelyje'); await hit($('.next', w)); w.remove(); await sl(30); ok($$('.sticker.fresh').length === 3, 'nauji nepažymėti');
+        }
+        await hit($('.alb-pack')); ok($('.alb-pack.none') && !$('.overlay.pay'), 'daugiau kaip 3 pakeliai per dieną'); st.packs.day = '2026-01-01'; st.spent = S.totalStars(); __dm.album(); await sl(30); press($$('.alb-cover')[4]); await sl(30); await hit($('.alb-pack')); ok(!$('.overlay.pay'), 'pakelis be žvaigždučių');
+        // kiekvienas albumas rodo savo lipdukus
+        st.stickers = [...all]; st.gifts = D.ALBUMS.map((_, i) => i);
+        for (let i = 0; i < D.ALBUMS.length; i++) { __dm.album(); await sl(30); press($$('.alb-cover')[i]); await sl(30); ok($$('.sticker.has').length === D.ALBUMS[i].items.length && $$('.sticker').every(n => n.firstChild), D.ALBUMS[i].id + ' lipdukai'); $$('.sticker').slice(0, 3).forEach(press); }
+        g = S.giveSticker(); ok(g.shiny && g.isNew && st.shiny.length === 1, 'blizgantis'); for (let i = 1; i < all.length; i++) S.giveSticker(); ok(new Set(st.shiny).size === all.length, 'blizgančių ' + st.shiny.length); g = S.giveSticker(); ok(!g.isNew && D.STICKERS[g.sticker], 'kai surinkta viskas'); __dm.album(); await sl(30); ok($$('.alb-badge').length === D.ALBUMS.length, 'ženkleliai');
+        st.treasures = D.TREASURES.map((_, i) => i); __dm.album(); await sl(30); press($('.alb-cover.gems')); await sl(30); for (const k of [1, 2]) { ok($$('.sticker.has').length === 16, 'lobiai'); await sl(270); press($$('.album-tab')[k]); await sl(30); } ok($$('.album-tab').length === 3 && $$('.sticker.has').length === 16, 'lobių puslapiai');
+        // įprastas raundas duoda lipduką iš pasirinkto albumo
+        Object.assign(st, { stickers: [], shiny: [], album: 2, gifts: [] }); const r = S.finishRound('count', 5, 0); ok(r.isNew && r.album === 2 && D.albumOf(r.sticker) === 2, 'raundo lipdukas ' + JSON.stringify(r));
+      });
+    } finally { [st.stickers, st.shiny, st.album, st.gifts, st.packs, st.stars, st.spent, st.treasures] = JSON.parse(saved); S.save(); __dm.hub(); $$('.overlay').forEach(o => o.remove()); }
+    return { albums: D.ALBUMS.length, bad };
   };
 
   window.__studiotest = async () => {

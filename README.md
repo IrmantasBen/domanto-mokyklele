@@ -21,19 +21,20 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🏆 Viktorina | 14 temų: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas, Dinozaurai, Pasakos, Sportas, Maistas, Profesijos, Muzika ir menas (po 30 klausimų) |
 | 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
 | 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo |
-| 🎨 Piešimas | Laisvas piešimas, spalvinimas (23 paveikslėliai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija |
+| 🎨 Piešimas | Laisvas piešimas, spalvinimas (75 paveikslėliai penkiuose skyriuose: gyvūnai, transportas, pasakos, raštai, draugai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija (telpa 500 darbelių) |
 | 🎹 Muzikos studija | Pianinas (4 garsai, melodijos įrašymas), Būgnai, Dainelės pagal spalvotus klavišus, Ritmo kartojimas |
 | 👨‍👩‍👦 Šeimos klausimai | Tėvų sukurti klausimai su nuotraukomis ir balsu; kol jų nėra – 8 paruošti apie šeimos narius |
 | 🤝 Žaidimas dviese | Padalytas ekranas: Skaičiai, Raidės, Paveikslėliai, Poros ir „Kartu“ (pilies statymas); kiekvienas žaidėjas turi savo lygį |
 | 🤸 Judėjimas | Pertraukėlė iš 5 pratimų, vedlys rodo ir skaičiuoja |
 
-- **Dienos nuotykis** – kasdien naujas kelias iš 4 trumpų žaidimų ir judėjimo stotelės, o gale – lobių skrynia (16 lobių albume). Dažniau parenkami žaidimai, kurie sekasi sunkiau arba mažai žaisti.
+- **Dienos nuotykis** – kelias iš 6 trumpų žaidimų (po 4 užduotis) ir judėjimo stotelės, o gale – lobių skrynia (48 lobiai albume). Baigus vieną nuotykį, tą pačią dieną galima pradėti naują – kiek nori kartų. Nebaigtas nuotykis tęsiamas kitą dieną. Dažniau parenkami žaidimai, kurie sekasi sunkiau arba mažai žaisti.
 - **Vedlio namelis** (🏠 arba ⭐ pradžios lange) – už žvaigždutes perkami baldai, puošmenos, žaislai, kepurės, sienos ir maistas vedliui. Mokėdamas vaikas pats suskaičiuoja žvaigždutes, o brangesniam pirkiniui taupo. Lygiai ir surinktų žvaigždučių skaičius nuo pirkinių nesikeičia.
 - **Išmanus kartojimas** – įsimenama, kurias raides, skaičius ir skiemenis vaikas painioja, ir jie parodomi dažniau (ne daugiau kaip pusė raundo).
 - Vedlį vaikas renkasi pats (🔄 prie personažo pradžios lange): Giliukas, robotas Bipas, dinozauras Riaumis, mašinytė Žybtė, šuniukas Amsis arba kačiukas Murklys. Visas užduotis vedlys pasako balsu, todėl vaikui skaityti nereikia.
 - Kiekvienas žaidimas turi 5 vis sunkesnius lygius, kuriuos vaikas renkasi pats. Kitas lygis atsirakina, kai šis įveiktas bent 2 žvaigždutėmis.
 - Meniu languose tyliai groja muzika. Vaikas ją renkasi pats (🎵 Muzika pradžios lange): Saulėta diena, Kosmoso kelionė, Lenktynės, Džiunglių būgnai, Ramus vakaras („Žvaigždutės“ melodija) arba Žiemos varpeliai („Jingle Bells“ melodija), arba savo paties sukurtą muzikos studijoje. Žaidimų metu ji nutyla. Visas melodijas sugroja pati planšetė (`app/js/music.js`); abi žinomos melodijos yra senos, jų autorių teisės pasibaigusios.
-- Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką į albumą (iš viso 40 lipdukų).
+- **Naujas namelis** – nupirkus 12 daiktų, vedlys gali kraustytis (🚚) į kitą namelį: medyje, pilyje, po vandeniu, kosmoso stotyje ir kt. (iš viso 9). Ten tuščia, viskas perkama iš naujo, kiekviename yra ir savų ypatingų daiktų. Kepurės keliauja kartu, o senojo namelio nuotrauka lieka. Tėvų zonoje galima nustatyti, kad kraustomasi kas savaitę, dvi ar mėnesį.
+- Už kiekvieną raundą vaikas gauna žvaigždutes ir lipduką. **Lipdukų albumai** – 9 (232 lipdukai): vaikas pats pasirenka, kurį pildyti, o iki 3 kartų per dieną gali nusipirkti pakelį su 3 lipdukais už 10 žvaigždučių. Už pilną albumą – 20 žvaigždučių dovana, o surinkus visus renkami tie patys, tik blizgantys.
 - Žaidimuose dalyvauja: tėtis Irmantas, mama Simona, Domantas, Ąžuolas, senelis Danas, močiutė Sandra, giminaitis Vytis ir darželio draugai Mikas ir Benas.
 - Automobilių ženkliukai yra supaprastinti, nupiešti šiam žaidimui. Markių pavadinimai ir ženklai priklauso jų savininkams.
 

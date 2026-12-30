@@ -187,7 +187,7 @@ function reportTab(body) {
 // ---- pažanga ----
 function progressTab(body) {
   const s = store.getState();
-  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} (namelyje išleista ${s.spent}) · Lipdukų: ${s.stickers.length} · Nuotykių: ${s.adventures}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
+  body.appendChild(el('p', 'p-note', `Iš viso žvaigždučių: ${store.totalStars()} (namelyje išleista ${s.spent}) · Lipdukų: ${s.stickers.length + s.shiny.length} · Nuotykių: ${s.adventures}. Kitas lygis atsirakina, kai vaikas gauna bent 2 žvaigždutes. Mygtukais − ir + galite atrakinti ar užrakinti patys (skaičius – aukščiausias atrakintas lygis).`));
   body.appendChild(button('p-btn', '🔓 Atrakinti visus lygius', () => {
     WORLDS.forEach(w => w.games.forEach(g => store.setLevel(g, store.MAX_LEVEL))); body.innerHTML = ''; progressTab(body);
   }));
@@ -221,6 +221,9 @@ function settingsTab(body) {
   mchk.addEventListener('change', () => { s.settings.music = mchk.checked; store.save(); music.setEnabled(mchk.checked); });
   mus.append(el('span', '', 'Fono muzika meniu languose (melodiją vaikas renkasi pradžios lange, mygtuku „🎵 Muzika“)'), mchk);
 
+  const homes = choice('Vedlio namelis: kada kraustytis į naują (daiktai perkami iš naujo)', [[0, 'kai įrengtas ir vaikas nori'], [7, 'kas savaitę'], [14, 'kas 2 savaites'], [30, 'kas mėnesį']], s.settings.homeDays || 0,
+    v => { s.settings.homeDays = v; if (s.home) s.home.since = store.today(); store.save(); });
+
   const voice = audio.hasVoicePack() ? '✅ Lietuviškas balsas įdiegtas' : '⚠️ Balso failai nerasti – rodomi tik užrašai (arba planšetės balsas, jei yra lietuviškas)';
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {
     if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius, lygius, vedlio namelį ir ataskaitos duomenis? Nuotraukos, įrašai, šeimos klausimai, piešiniai, sukurta melodija ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
@@ -239,6 +242,6 @@ function settingsTab(body) {
     } catch {}
     location.reload();
   });
-  body.append(mus, cap, el('p', 'p-note', voice), upd, reset,
+  body.append(mus, cap, homes, el('p', 'p-note', voice), upd, reset,
     el('p', 'p-note small', `Versija ${window.__dm?.VERSION || ''} · Visi duomenys saugomi tik šioje planšetėje.`));
 }

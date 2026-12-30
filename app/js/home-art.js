@@ -66,6 +66,30 @@ export const WALLS = {
   sea: ['#7CCBF2', tile(120, 90, fish(28, 24, 1, '#FF8A3D') + fish(84, 58, -1, '#FFE04A') + '<g fill="#fff" opacity=".6"><circle cx="58" cy="20" r="3"/><circle cx="64" cy="12" r="2"/><circle cx="24" cy="66" r="3"/><circle cx="110" cy="26" r="2.500"/></g>'), 46, '#F3DDA2', '#E8CB84'],
   space: ['#252E6B', tile(140, 100, star(20, 20, 1.2) + star(70, 60, 0.9, '#fff') + star(120, 24, 0.8, '#fff') + star(44, 84, 0.7, '#fff') + '<circle cx="100" cy="74" r="11" fill="#F0A25B"/><ellipse cx="100" cy="74" rx="19" ry="4" fill="none" stroke="#FFE0B0" stroke-width="2.600"/><circle cx="56" cy="22" r="6" fill="#7FD3C8"/>'), 52, '#8E9AB0', '#7C88A0'],
 };
+// Sienos, kurios būna tik savo namelyje (nemokamos)
+Object.assign(WALLS, {
+  'w-tree': ['#C98F54', tile(48, 90, '<path d="M0 0V90M24 0V90" stroke="#A8713B" stroke-width="2.4"/><path d="M8 22 q4 -6 8 0 q-4 6 -8 0Z M32 62 q4 -6 8 0 q-4 6 -8 0Z" fill="none" stroke="#A8713B" stroke-width="1.6"/><path d="M12 40 V54 M36 14 V30" stroke="#B9803F" stroke-width="1.6"/>'), 30, '#8B5A2B', '#744820'],
+  'w-castle': ['#B7BFCE', tile(80, 48, '<path d="M0 0H80M0 24H80M20 0V24M60 0V24M0 24V48M40 24V48" stroke="#98A2B6" stroke-width="2.6"/><path d="M26 6 H48 M46 32 H64" stroke="#CCD3DF" stroke-width="2.4" stroke-linecap="round"/>'), 26, '#8E9AB0', '#7A869C'],
+  'w-deep': ['#2E86CC', tile(120, 100, '<path d="M14 100 Q4 80 14 62 T14 26 M28 100 Q38 84 28 68" stroke="#2FA36B" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="none" stroke="#BFE8FB" stroke-width="2"><circle cx="58" cy="30" r="7"/><circle cx="72" cy="60" r="4"/><circle cx="50" cy="76" r="3"/></g>' + fish(96, 24, -1, '#FFC531') + fish(92, 78, 1, '#FF7EB9')), 48, '#F3DDA2', '#E8CB84'],
+  'w-metal': ['#C9D3E3', tile(90, 70, '<rect x="3" y="3" width="84" height="64" rx="7" fill="#D8E0EC" stroke="#A9B4C8" stroke-width="2.4"/><g fill="#98A2B6"><circle cx="11" cy="11" r="2.4"/><circle cx="79" cy="11" r="2.4"/><circle cx="11" cy="59" r="2.4"/><circle cx="79" cy="59" r="2.4"/></g><rect x="32" y="26" width="26" height="6" rx="3" fill="#7FD3FF"/><circle cx="38" cy="44" r="4" fill="#F2343B"/><circle cx="52" cy="44" r="4" fill="#22B573"/>'), 34, '#6A7489', '#565F73'],
+  'w-ice': ['#D3EEFA', tile(80, 56, '<path d="M0 0H80M0 28H80M26 0V28M66 0V28M6 28V56M46 28V56" stroke="#A9D9EE" stroke-width="3"/><path d="M32 8 L42 8 M52 36 L62 36" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'), 28, '#EDF8FD', '#C6E6F4'],
+  'w-bamboo': ['#E3D68A', tile(40, 90, '<path d="M0 0V90M20 0V90" stroke="#B9A544" stroke-width="2.6"/><path d="M1 22H19M1 26H19M21 66H39M21 70H39" stroke="#B9A544" stroke-width="2"/><path d="M8 0V90M28 0V90" stroke="#F3EBB4" stroke-width="3"/>'), 30, '#A9743F', '#946232'],
+  'w-candy': ['#FFE1EF', tile(90, 90, '<g transform="translate(22 24)"><circle r="12" fill="#FF8FB8"/><path d="M0 0 m-8 0 a8 8 0 0 1 16 0 a5 5 0 0 1 -10 0 a2.500 2.500 0 0 1 5 0" stroke="#fff" stroke-width="2.6" fill="none"/></g><g transform="translate(66 64)"><circle r="12" fill="#7FD3C8"/><path d="M-8 0 a8 8 0 0 1 16 0 a5 5 0 0 1 -10 0 a2.500 2.500 0 0 1 5 0" stroke="#fff" stroke-width="2.6" fill="none"/></g><circle cx="66" cy="20" r="4" fill="#FFC531"/><circle cx="22" cy="68" r="4" fill="#B48CF0"/>'), 32, '#F7A8C8', '#EE8FB6'],
+  'w-ship': ['#B4763F', tile(140, 80, '<path d="M0 0H140M0 20H140M0 40H140M0 60H140" stroke="#935C2B" stroke-width="2.4"/><circle cx="70" cy="40" r="19" fill="#E8C15A"/><circle cx="70" cy="40" r="13.500" fill="#7CCBF2"/><path d="M57 45 Q64 40 70 45 T83 44 Q80 53 70 53.500 Q60 53 57 45Z" fill="#2F8FD0"/>'), 40, '#D9A066', '#C68B50'],
+});
+// Nameliai, į kuriuos galima kraustytis. special – daiktai, kurių galima nusipirkti tik ten (js/home.js, skyrius „special“)
+export const HOUSES = [
+  { id: 'first', name: 'Jaukus namelis', icon: '🏠', wall: 'stripes', special: ['x-cat', 'x-dog'] },
+  { id: 'tree', name: 'Namelis medyje', icon: '🌳', wall: 'w-tree', special: ['x-owl', 'x-squirrel', 'x-mushroom'] },
+  { id: 'castle', name: 'Pilis', icon: '🏰', wall: 'w-castle', special: ['x-dragon', 'x-horse', 'x-shield'] },
+  { id: 'deep', name: 'Povandeninis namelis', icon: '🐠', wall: 'w-deep', special: ['x-dolphin', 'x-octopus', 'x-anchor'] },
+  { id: 'station', name: 'Kosmoso stotis', icon: '🚀', wall: 'w-metal', special: ['x-ufo', 'x-globe', 'x-robot'] },
+  { id: 'ice', name: 'Ledo namelis', icon: '❄️', wall: 'w-ice', special: ['x-snowman', 'x-penguin', 'x-tree'] },
+  { id: 'jungle', name: 'Džiunglių trobelė', icon: '🌴', wall: 'w-bamboo', special: ['x-monkey', 'x-parrot', 'x-palm'] },
+  { id: 'candy', name: 'Saldainių namelis', icon: '🍭', wall: 'w-candy', special: ['x-lolly', 'x-donut', 'x-wheel'] },
+  { id: 'ship', name: 'Laivas', icon: '⛵', wall: 'w-ship', special: ['x-map', 'x-telescope', 'x-crab'] },
+];
+export const houseOf = id => HOUSES.find(h => h.id === id) || HOUSES[0];
 export function paintRoom(room, id) {
   const [base, pattern, size, floor, line] = WALLS[id] || WALLS.stripes;
   room.style.setProperty('--wall', base); room.style.setProperty('--wp', pattern); room.style.setProperty('--ws', size + 'cqmin');
