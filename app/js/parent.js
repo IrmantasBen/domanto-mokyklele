@@ -10,6 +10,7 @@ import { button, recorder, photoButton } from './parent-kit.js';
 import { questionsTab } from './family.js';
 import { missionsTab } from './missions.js';
 import * as praise from './praise.js';
+import * as update from './update.js';
 
 // Tėvų įrašai -> AudioBuffer sąrašas pagyrimams
 export async function loadRecordings() {
@@ -234,20 +235,19 @@ function settingsTab(body) {
   const reset = button('p-btn danger', 'Ištrinti pažangą', () => {
     if (confirm('Ištrinti visas žvaigždutes, lipdukus, lobius, lygius, vedlio namelį, augintinius, misijas ir ataskaitos duomenis? Nuotraukos, įrašai, šeimos klausimai, piešiniai, knygelės, prizai, sukurta melodija ir laiko nustatymai liks.')) { store.resetProgress(); body.innerHTML = ''; settingsTab(body); }
   });
+  const ver = window.__dm?.VERSION || '', note = el('p', 'p-note upd-note', update.ready() ? '✨ Nauja versija jau parsiųsta.' : '');
   const upd = button('p-btn', '🔄 Atnaujinti programėlę', async () => {
-    upd.textContent = 'Tikrinama…';
-    try {
-      const r = await navigator.serviceWorker?.getRegistration();
-      await r?.update();
-      const sw = r?.installing || r?.waiting;
-      // palaukiam, kol nauja versija bus visa parsiųsta (iki 60 s)
-      if (sw && sw.state !== 'activated') await new Promise(res => {
-        sw.addEventListener('statechange', () => { if (sw.state === 'activated' || sw.state === 'redundant') res(); });
-        setTimeout(res, 60000);
-      });
-    } catch {}
-    location.reload();
+    if (upd.disabled) return;
+    upd.disabled = true; note.textContent = 'Tikrinama…';
+    let s = await update.check(true);
+    if (s === 'loading') {
+      note.textContent = '⏬ Parsiunčiama nauja versija. Neuždarykite žaidimo – baigus jis persikraus pats.';
+      s = await update.loaded() ? 'ready' : 'failed';
+    }
+    if (s === 'ready' || s === 'off') return update.apply();
+    note.textContent = { offline: '⚠️ Nėra interneto ryšio. Prisijunkite ir bandykite dar kartą.', failed: '⚠️ Parsiųsti nepavyko. Patikrinkite internetą ir bandykite dar kartą.' }[s] || `✅ Čia jau naujausia versija (${ver}).`;
+    upd.disabled = false;
   });
-  body.append(mus, cap, homes, el('p', 'p-note', voice), upd, reset,
-    el('p', 'p-note small', `Versija ${window.__dm?.VERSION || ''} · Visi duomenys saugomi tik šioje planšetėje.`));
+  body.append(mus, cap, homes, el('p', 'p-note', voice), upd, note, reset,
+    el('p', 'p-note small', `Versija ${ver} · Visi duomenys saugomi tik šioje planšetėje. Žaidimas naujos versijos ieško pats, kaskart jį atvėrus; atnaujinus pažanga lieka.`));
 }

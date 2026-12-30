@@ -9,6 +9,7 @@ import { MASCOTS, mascot, mascotId, chooseMascot } from './mascots.js';
 import { specialPic } from './pics.js';
 import { runGame } from './engine.js';
 import * as praise from './praise.js';
+import * as update from './update.js';
 import { openParent, loadRecordings } from './parent.js';
 import * as numbers from './games/numbers.js';
 import * as letters from './games/letters.js';
@@ -47,7 +48,7 @@ import { showMissions, missionsReady, missionDots } from './missions.js';
 import { showBooks } from './book.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.10.0';
+export const VERSION = '1.11.0';                               // tokia pati ir sw.js
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -148,7 +149,18 @@ function showStart() {
     showHub();
   });
   screen.append(m, title, fam, play);
+  offerUpdate();
 }
+
+// Kai nauja versija jau parsiųsta, abiejuose pradžios languose atsiranda mygtukas; jį paspaudus žaidimas persikrauna
+function offerUpdate() {
+  const box = route === 'start' ? screen : route === 'hub' ? screen.querySelector('.hub-head') : null;
+  if (!box || !update.ready() || box.querySelector('.update-btn')) return;
+  const b = button('update-btn', '✨ <b>Yra naujovių – atnaujinti</b>', () => { audio.stop(); music.stop(); update.apply(); });
+  box.insertBefore(b, box.querySelector('.time-pill'));
+  box.classList.add('upd');
+}
+update.onChange(offerUpdate);
 
 // ---------- pagrindinis ekranas ----------
 function showHub() {
@@ -162,6 +174,7 @@ function showHub() {
   const tune = button('pill tune-btn', '🎵 <b>Muzika</b>', () => { audio.sfx.tap(); showTunes(); });
   tune.hidden = !store.getState().settings.music;                // tėvai gali muziką išjungti
   head.append(me, time, tune, stars, album, parentLock());
+  setTimeout(offerUpdate);
 
   const grid = el('div', 'world-grid');
   WORLDS.forEach((w, i) => {
@@ -558,10 +571,14 @@ async function boot() {
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);
-  window.__dm = { GAMES, missing, VERSION, store, audio, praise, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, album: () => showAlbums(app), jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
+  window.__dm = { GAMES, missing, VERSION, store, audio, praise, music, update, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, album: () => showAlbums(app), jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
   showStart();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  const st = store.getState(), before = st.ver;
+  if (before !== VERSION) {
+    st.ver = VERSION; store.save();
+    if (before || store.totalStars()) toast(`✅ Atnaujinta: ${VERSION} versija`, 6000);
   }
+  // tik kai šios versijos balsas jau įkeltas į atmintį
+  if ('serviceWorker' in navigator && location.protocol === 'https:') extra.catch(() => {}).then(() => update.start(VERSION));
 }
 boot();

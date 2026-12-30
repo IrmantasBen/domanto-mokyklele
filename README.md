@@ -95,4 +95,4 @@ cd tools
 
 **Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
 
-**Atnaujinus žaidimą** padidinkite `VERSION` faile `app\sw.js`, kitaip planšetė rodys seną versiją iš talpyklos.
+**Atnaujinus žaidimą** padidinkite `VERSION` dviejose vietose – `app\sw.js` ir `app\js\main.js` (vienodai, kitaip `tools\deploy.ps1` neskelbs). Naujos versijos žaidimas ieško pats: paleidus, kaskart jį vėl atvėrus ir atsiradus internetui. Parsiuntus viską, pradžios languose atsiranda mygtukas „✨ Yra naujovių – atnaujinti“ (`app\js\update.js`). Balso failai (apie 40 MB) laikomi atskirai ir siunčiami iš naujo tik jiems pasikeitus – jų žymę į `sw.js` įrašo `deploy.ps1`.

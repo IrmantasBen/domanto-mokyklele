@@ -1,5 +1,7 @@
 // Darbas be interneto: visi failai talpinami planšetėje. Pakeitus žaidimą – padidinti VERSION.
-const VERSION = 'dm-v1.10.0';
+const VERSION = 'dm-v1.11.0';
+// Balsas (apie 40 MB) laikomas atskirai ir siunčiamas iš naujo tik jam pasikeitus. Šią reikšmę pats įrašo tools\deploy.ps1.
+const AUDIO = 'dm-audio-a3300956';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'data/phrases.json',
   'data/phrases-extra.json', 'data/quiz.json', 'data/jokes.json', 'data/jokes2.json', 'data/english.json',
@@ -14,21 +16,23 @@ const CORE = [
   'js/mascots.js', 'js/adventure.js', 'js/stories.js', 'js/story-art.js', 'js/draw.js', 'js/duel.js', 'js/move.js', 'js/games/dots.js', 'data/stories.json',
   'js/learn.js', 'js/home.js', 'js/home-art.js', 'js/studio.js', 'js/family.js', 'js/parent-kit.js', 'js/games/science.js', 'js/games/nature.js', 'js/games/tunes.js',
   'js/pay.js', 'js/albums.js', 'js/pages-art.js',
-  'js/pet.js', 'js/pet-art.js', 'js/missions.js', 'js/book.js', 'js/mic.js', 'js/praise.js',
+  'js/pet.js', 'js/pet-art.js', 'js/missions.js', 'js/book.js', 'js/mic.js', 'js/praise.js', 'js/update.js',
 ];
-const OPTIONAL = ['audio/index.json', 'audio/pack.bin', 'audio/extra.json', 'audio/extra.bin'];
+const SOUNDS = ['audio/index.json', 'audio/pack.bin', 'audio/extra.json', 'audio/extra.bin'];
+const fresh = u => new Request(u, { cache: 'reload' });        // kad atnaujinant nepatektų seni failai iš naršyklės talpyklos
 
 self.addEventListener('install', e => {
+  // Jei nors vieno failo parsiųsti nepavyksta, lieka visa senoji versija; jau parsiųsti balso failai kitą kartą nesiunčiami
   e.waitUntil(caches.open(VERSION).then(async c => {
-    // 'reload' – kad atnaujinant nepatektų seni failai iš naršyklės talpyklos
-    await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
-    await Promise.all(OPTIONAL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await c.addAll(CORE.map(fresh));
+    const a = await caches.open(AUDIO);
+    await Promise.all(SOUNDS.map(async u => { if (!await a.match(u)) await a.add(fresh(u)); }));
   }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AUDIO).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
