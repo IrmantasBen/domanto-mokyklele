@@ -33,7 +33,8 @@ const WALL = ['clock', 'frame', 'garland', 'window', 'x-shield', 'x-globe', 'x-m
 const NEED = 12, PAST = 24;                                   // kiek daiktų nusipirkus galima kraustytis; kiek senų namelių nuotraukų laikoma
 export const CATALOG = {};
 for (const cat in ITEMS) for (const [id, p, price, w, x, y, act] of ITEMS[cat]) CATALOG[id] = { id, cat, p, price, w, x, y, act, wall: WALL.includes(id), air: AIR.includes(id) };
-const FAVOURITE = { giliukas: 'honey', robotas: 'battery', dinozauras: 'leaves', masinyte: 'fuel', suniukas: 'bone', kaciukas: 'fish' };
+const FAVOURITE = { giliukas: 'honey', robotas: 'battery', dinozauras: 'leaves', masinyte: 'fuel', suniukas: 'bone', kaciukas: 'fish',
+  zuikis: 'carrot', lape: 'apple', meskiukas: 'honey', panda: 'leaves', pingvinas: 'fish', peleda: 'cake', varle: 'leaves', vienaragis: 'cake', drakonas: 'cake', ateivis: 'icecream', traktorius: 'fuel', herojus: 'apple' };
 const FLOOR = 68, FULL = 5, HUNGER = 4 * 3600e3;            // nuo kur prasideda grindys (%), kiek širdelių telpa, kas kiek laiko viena dingsta
 
 function home() {

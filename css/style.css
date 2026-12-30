@@ -1596,3 +1596,24 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
   .bk-read { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding-bottom: 4vmin; } .bk-stage { grid-column: 1 / 3; grid-row: 1; width: 100%; } .bk-sheet { --bw: min(92cqw, 92cqh * 16 / 9); }
   .book.pick .world-title { font-size: 4.4vmin; line-height: 1.05; } .bk-sheet.cover .bk-face > b { font-size: 4.4vmin; }
 }
+
+/* ===== 1.10.0: pagyrimai ir daugiau vedlių ===== */
+.mascot.joy svg { animation: joy .9s ease-out; }
+@keyframes joy { 0%, 100% { transform: none; } 18% { transform: translateY(-20%) rotate(-7deg) scale(.97, 1.05); } 38% { transform: scale(1.07, .92); } 56% { transform: translateY(-11%) rotate(7deg); } 78% { transform: scale(1.03, .96); } }
+.streak { position: absolute; left: 50%; top: 12.4vmin; z-index: 6; pointer-events: none; padding: 1.2vmin 3.4vmin; border-radius: 99vmin; background: linear-gradient(#FFB52E, #FF7A2B); color: #fff; font-size: 5vmin; font-weight: 900; white-space: nowrap; box-shadow: 0 1vmin 0 #C9541A, 0 2vmin 4vmin rgba(0, 0, 0, .22); text-shadow: 0 .3vmin 0 rgba(120, 40, 0, .35); animation: streak 2.2s ease-in-out both; }
+.streak b { font-size: 1.35em; }
+@keyframes streak { 0% { transform: translate(-50%, -60%) scale(.2); opacity: 0; } 14% { transform: translate(-50%, 0) scale(1.16); opacity: 1; } 24%, 82% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -40%) scale(.7); opacity: 0; } }
+.mas-grid.many { grid-auto-rows: minmax(0, 1fr); align-items: stretch; gap: 1.8vmin 2vmin; padding: 1.4vmin 1.6vmin 2.6vmin; }
+.many .btn.mas-card { padding: 1.8vmin .6vmin 1vmin; gap: .4vmin; justify-content: space-between; border-radius: 4vmin; box-shadow: 0 1vmin 0 rgba(0, 0, 0, .14); }
+.many .mas-card .mascot { width: 14vmin; }
+.many .mas-card b { font-size: 2.9vmin; line-height: 1.04; min-height: 0; flex: 1; }
+.many .mas-card.cur { box-shadow: 0 0 0 1vmin #22B573, 0 1vmin 0 1vmin rgba(0, 0, 0, .12); }
+.btn.mas-done { width: 11vmin; height: 11vmin; font-size: 6vmin; margin-left: auto; box-shadow: 0 .8vmin 0 #168A55; }
+.p-hear { display: flex; align-items: center; gap: 1.6vmin; flex-wrap: wrap; margin-bottom: 2vmin; } .p-heard { font-weight: 700; opacity: .8; }
+@media (orientation: portrait) {
+  .mas-grid.many { grid-template-columns: repeat(3, 1fr); padding: 1.6vmin 2.4vmin 2.6vmin; align-content: stretch; gap: 1.6vmin 2vmin; }
+  .many .btn.mas-card { justify-content: center; gap: .5vmin; padding: 1.2vmin .4vmin .7vmin; } .many .mas-card .mascot { width: 11vmin; } .many .mas-card b { font-size: 2.7vmin; flex: none; }
+  .alb-shelf { grid-template-columns: repeat(3, 1fr); }
+}
+@media (orientation: landscape) { .alb-shelf { grid-template-columns: repeat(6, 1fr); gap: 2.6vmin 2vmin; align-content: safe center; } .alb-cover > b { font-size: 3.2vmin; } }
+.clock-face.right { pointer-events: none; }

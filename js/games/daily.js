@@ -151,7 +151,7 @@ export const clock = {
       const field = el('div', 'clock-field');
       let bad = 0;
       await new Promise(resolve => {
-        const c = makeClock(t0, step, t => { if (api.alive) api.say('clk:' + t); });
+        const c = makeClock(t0, step, t => { if (api.alive && !done) api.say('clk:' + t); });
         c.box.dataset.target = target;
         const ok = el('button', 'btn ok-btn', '✔');
         let done = false;

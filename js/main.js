@@ -8,6 +8,7 @@ import { avatar, pic, loadPhotos } from './art.js';
 import { MASCOTS, mascot, mascotId, chooseMascot } from './mascots.js';
 import { specialPic } from './pics.js';
 import { runGame } from './engine.js';
+import * as praise from './praise.js';
 import { openParent, loadRecordings } from './parent.js';
 import * as numbers from './games/numbers.js';
 import * as letters from './games/letters.js';
@@ -46,7 +47,7 @@ import { showMissions, missionsReady, missionDots } from './missions.js';
 import { showBooks } from './book.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.9.0';
+export const VERSION = '1.10.0';
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -63,7 +64,7 @@ const STATIC_PHRASES = ['hi', 'hi2', 'hub', 'rest', 'time:5', 'time:1', 'break:q
   'clap:q', 'clap:1', 'clap:2', 'clap:3', 'clap:4', 'clap:5', 'ord:q', 'ord:back', 'gone:look', 'gone:q', 'sim:q', 'sim:again', 'sort:q',
   'maze:mikas', 'maze:benas', 'maze:senelis', 'maze:mociute', 'maze:azuolas', 'maze:hint',
   'cat:fruit', 'cat:animals', 'cat:vehicles', 'cat:clothes', 'cat:veggies', 'cat:sea', 'cat:birds',
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'ok:' + i), ...[1, 2, 3, 4].map(i => 'okd:' + i), ...[1, 2, 3, 4].map(i => 'no:' + i), ...[1, 2, 3].map(i => 'end:' + i)];
+  ...['no', 'ok', 'okd', 'endp', 'end', 'endk'].map(k => k + ':1')];        // kiti pagyrimai – antrame pakete
 
 const screen = document.getElementById('screen');
 let route = 'start';
@@ -230,22 +231,24 @@ function showMascots() {
   if (!enter('mascots', 'mascots')) return;
   const top = el('div', 'world-top');
   top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', 'Kas tau padės?'));
-  const grid = el('div', 'mas-grid');
+  const grid = el('div', 'mas-grid many');
   MASCOTS.forEach((x, i) => {
     const c = button('mas-card' + (x.id === mascotId() ? ' cur' : ''), '', () => {
+      const again = c.dataset.met;                                             // pirmą kartą prisistato, vėliau – pagiria savo balsu
       chooseMascot(x.id);
       grid.querySelectorAll('.cur').forEach(n => n.classList.remove('cur'));
-      c.classList.add('cur');
-      audio.stop(); audio.sfx[x.id]();
-      later(() => audio.say('mas:' + x.id), 550);
+      c.classList.add('cur'); c.dataset.met = 1;
+      audio.stop(); audio.sfx[x.id](); animate(c.querySelector('.mascot'), 'joy', 900);
+      later(() => audio.say(again ? praise.guidePraise(x.id) : 'mas:' + x.id), 750);
     });
     c.dataset.id = x.id;
-    c.style.setProperty('--c', x.color); c.style.animationDelay = i * 0.06 + 's';
+    c.style.setProperty('--c', x.color); c.style.animationDelay = i * 0.03 + 's';
     c.append(mascot('', x.id), el('b', '', x.name));
     grid.appendChild(c);
   });
   screen._cleanup = audio.onSpeaking(on => grid.querySelectorAll('.mascot').forEach(n => n.classList.toggle('talking', on && n.parentNode.classList.contains('cur'))));
-  screen.append(top, grid, button('ok-btn mas-ok', '✔', () => { audio.sfx.good(); showHub(); }));
+  top.append(button('ok-btn mas-done', '✔', () => { audio.sfx.good(); showHub(); }));
+  screen.append(top, grid);
   audio.say('mas:pick');
 }
 
@@ -555,7 +558,7 @@ async function boot() {
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);
-  window.__dm = { GAMES, missing, VERSION, store, audio, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, album: () => showAlbums(app), jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
+  window.__dm = { GAMES, missing, VERSION, store, audio, praise, music, app, tick, route: () => route, open: openGame, hub: showHub, levels: showLevels, world: showWorld, album: () => showAlbums(app), jokes: i => showJokes(JOKE_SETS[i]), own: OWN_SCREEN, home: c => showHome(app, c), extra };
   showStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});

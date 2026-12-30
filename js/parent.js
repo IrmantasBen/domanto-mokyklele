@@ -9,6 +9,7 @@ import { avatar, setPhoto } from './art.js';
 import { button, recorder, photoButton } from './parent-kit.js';
 import { questionsTab } from './family.js';
 import { missionsTab } from './missions.js';
+import * as praise from './praise.js';
 
 // Tėvų įrašai -> AudioBuffer sąrašas pagyrimams
 export async function loadRecordings() {
@@ -18,7 +19,7 @@ export async function loadRecordings() {
     for (const k of keys) {
       const r = await store.mediaGet(k);
       if (!r?.blob) continue;
-      try { bufs.push(await audio.audioCtx().decodeAudioData(await r.blob.arrayBuffer())); } catch {}
+      try { bufs.push(await audio.decode(r.blob)); } catch {}                  // be tylos įrašo pradžioje ir gale
     }
     audio.setRecordings(bufs);
   } catch {}
@@ -126,6 +127,10 @@ function photosTab(body) {
 // ---- pagyrimų įrašai ----
 function recTab(body) {
   body.appendChild(el('p', 'p-note', 'Įrašykite trumpus pagyrimus savo balsu, pvz.: „Šaunuolis, Domantai!“, „Mama tavimi didžiuojasi!“, „Tėtis sako – puiku!“. Žaidimas kartais juos paleis vietoj įprasto pagyrimo.'));
+  const heard = el('span', 'p-heard'), hear = el('div', 'p-hear');
+  hear.append(button('p-btn ghost', '▶ Paklausyti žaidimo pagyrimo', () => { const id = praise.sample(); heard.textContent = `„${audio.phraseText(id)}“`; audio.say(id); }), heard);
+  const info = el('p', 'p-note', `Žaidime jau yra <b></b> paruoštų pagyrimų: trumpi, su vardu, pagal žaidimo temą, po klaidos, už kelis teisingus atsakymus iš eilės ir kiekvieno vedlio savi. Jie nesikartoja, kol nenuskamba visi.`), howMany = () => { info.querySelector('b').textContent = praise.allIds().length; };
+  howMany(); audio.ready().then(howMany); body.append(info, hear);
   const list = el('div', 'p-recs');
   body.append(recorder('🎙 Įrašyti (iki 5 s)', 5, async blob => {
     if (blob) { await store.mediaPut('rec:' + Date.now(), { blob }); await loadRecordings(); }
