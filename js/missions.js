@@ -11,6 +11,7 @@ import { el, button, animate, confetti, overlay } from './ui.js';
 import { pic } from './art.js';
 import { mascot } from './mascots.js';
 import { button as pbutton, recorder, photoButton } from './parent-kit.js';
+import { givenList } from './prizes.js';
 
 const TASKS = ['užduotis', 'užduotys', 'užduočių'], gamesOf = (...ids) => ids.flatMap(id => WORLDS.find(w => w.id === id).games);
 // games – kurių žaidimų užduotys skaičiuojamos, event – koks įvykis; n – kiek reikia (lengviau, vidutiniškai, sunkiau); go – kur nuveda mygtukas
@@ -143,7 +144,7 @@ async function openPrize(app, m) {
   const [img, blob] = real ? await Promise.all([p.img && store.mediaGet('prize:img'), p.voice && store.mediaGet('prize:voice')]).catch(() => []) : [];
   if (real) {
     st.won.push({ day: store.today(), text: p.text || 'Tėvų prizas', icon: p.icon, given: false });
-    st.won = st.won.slice(-30);
+    st.won = [...st.won.filter(w => !w.given), ...st.won.filter(w => w.given).slice(-30)];      // neatiduoti prizai niekada nedingsta
     if (!p.repeat) clearPrize();
   }
   store.addStars('missions', STARS);
@@ -164,20 +165,12 @@ function clearPrize() {
 // ---------- tėvams ----------
 const ICONS = ['🎁', '🍦', '🍕', '🎬', '🎡', '🦁', '🏊', '🚲', '🧸', '🎈', '🏕️', '📚', '🎣', '⚽', '🍿', '🏰'];
 export function missionsTab(body) {
-  const m = current(), p = prize(), s = settings(), won = S().won;
+  const m = current(), p = prize(), s = settings();
   const redraw = () => { const y = body.parentNode?.scrollTop; body.innerHTML = ''; missionsTab(body); if (body.parentNode) body.parentNode.scrollTop = y; };
   const save = () => { store.save(); redraw(); };
   body.appendChild(el('p', 'p-note', 'Kiekvieną pirmadienį vaikas gauna naujas misijas. Įvykdžius visas, atsidaro dovana: 30 žvaigždučių ir jūsų sugalvotas prizas. Pirmąją misiją žaidimas dažniau parenka iš to, kas sekasi sunkiau.'));
 
-  const wait = won.filter(w => !w.given);
-  if (wait.length) {
-    body.appendChild(el('h3', 'p-h3', '🏆 Laimėti prizai'));
-    wait.forEach(w => {
-      const row = el('div', 'p-line yes'), t = el('div'); t.textContent = `${w.text} (${w.day})`;
-      row.append(el('span', '', w.icon), t, pbutton('p-btn small', 'Atiduota ✔', () => { w.given = true; save(); }));
-      body.appendChild(row);
-    });
-  }
+  givenList(body, save);
 
   body.appendChild(el('h3', 'p-h3', m.round ? 'Papildomos misijos (už žvaigždutes)' : 'Šios savaitės misijos'));
   if (m.claimed) body.appendChild(el('p', 'p-note', '✅ Įvykdytos, dovana atidaryta.'));

@@ -38,6 +38,12 @@ const defaults = () => ({
   pets: [],         // užaugę augintiniai, gyvenantys sode
   pranks: { seen: {}, bag: [] },   // augintinių išdaigos: kiek kartų kuri sutvarkyta ir kokios dar laukia (js/pet-mess.js)
   eggs: null,       // kiaušiniai, iš kurių dabar renkamasi
+  cards: {},        // atvirukai iš augintinio kelionių: vieta -> kiek kartų (js/pet-trips.js)
+  town: { built: {}, goal: null },   // miestelis: pastatas -> papuošimo lygis 1..3, taupomas pastatas (js/town.js)
+  bank: [],         // taupyklės paršeliai { d: kada padėta }
+  shelter: { steps: {}, hearts: 0 }, // prieglauda: gyvūnėlis -> kiek dovanų gavo; kiek iš viso padėta
+  circus: { n: 0, bag: [] },         // cirkas: kiek kartų lankytasi, kokie numeriai dar nerodyti (js/circus.js)
+  prizeGoal: null,  // prizas, kuriam taupoma (js/prizes.js; patys prizai – settings.shop)
   travel: null,     // kelionė po Lietuvą { at: kur dabar, by: kuo keliauja, s: { vieta: apsilankymai } } (js/travel.js)
   body: null,       // „Kūno rentgene“ jau apžiūrėti sluoksniai (js/body.js)
   facts: null,      // enciklopedija { r: { tema: perskaityti puslapiai }, m: { tema: medalis 1..3 } } (js/encyc.js)
