@@ -57,7 +57,7 @@ foreach ($set in @(@('jk', 'jokes.json'), @('jk2', 'jokes2.json'))) {
 
 # kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos; piešimas, judėjimas, žaidimas dviese;
 # namelis, muzikos studija, tyrinėtojas, šeimos klausimai; knygelės, augintinis, misijos; pagyrimai)
-foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json', 'phrases-mine.json', 'phrases-praise.json', 'phrases-life.json', 'phrases-world.json') {
+foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json', 'phrases-mine.json', 'phrases-praise.json', 'phrases-life.json', 'phrases-world.json', 'phrases-town.json') {
     foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
         if ($phr.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
         $phr[$p.Name] = $p.Value

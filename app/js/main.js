@@ -49,13 +49,14 @@ import { showFamily } from './family.js';
 import { showPet, petFace, petBadge, petReady, petName } from './pet.js';
 import { showMissions, missionsReady, missionDots } from './missions.js';
 import { showBooks } from './book.js';
+import { showTown, townBadge, townGoal, BUILD_IDS } from './town.js';
 import { showTravel, showPassport, loadTravel } from './travel.js';
 import { showCode, showWater, codeCount, CODE_ALL, cups, CUPS } from './habits.js';
 import { showBody, bodySeen, LAYERS } from './body.js';
 import { showEncyc, loadFacts } from './encyc.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.15.0';                               // tokia pati ir sw.js
+export const VERSION = '1.16.0';                               // tokia pati ir sw.js
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames, ...healthGames, ...cityGames, ...bodyGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -127,7 +128,7 @@ function setScreen(cls) {
   screen.innerHTML = '';
   screen.className = 'screen ' + cls;
   // linksma muzika groja tik meniu languose, žaidimuose – tyla, kad vaikas girdėtų užduotį
-  menu = /^(hub|world|levels|album|adventure|mascots|house|pet-screen|missions)\b/.test(cls) && !/theme-studio/.test(cls);
+  menu = /^(hub|world|levels|album|adventure|mascots|house|pet-screen|missions|town)\b/.test(cls) && !/theme-studio/.test(cls);
   if (menu) music.play(); else music.stop();
 }
 let menu = false;
@@ -181,7 +182,7 @@ function showHub() {
   const head = el('div', 'hub-head');
   const me = el('div', 'me');
   me.append(avatar('domantas', 'me-av'), el('span', 'me-name', 'DOMANTAS'));
-  const stars = button('pill stars', `⭐ <b>${store.purse()}</b>`, () => { audio.sfx.tap(); showHome(app); });      // tiek dar galima išleisti namelyje
+  const stars = button('pill stars', `⭐ <b>${store.purse()}</b>`, () => { audio.sfx.tap(); showTown(app); });      // tiek dar galima išleisti: miestelyje yra visos žvaigždučių vietos
   const album = button('pill album-btn' + (giftReady() ? ' gift' : ''), `${giftReady() ? '🎁' : '📒'} <b>${store.getState().stickers.length + store.getState().shiny.length}</b>`, () => { audio.sfx.flip(); showAlbums(app); });
   const time = el('div', 'pill time-pill');
   const tune = button('pill tune-btn', '🎵 <b>Muzika</b>', () => { audio.sfx.tap(); showTunes(); });
@@ -228,6 +229,9 @@ function showHub() {
   mis.append(el('span', 'mis-btn-icon', missionsReady() ? '🎁' : '🎯'), el('b', '', 'Misijos'),
     el('span', 'mis-btn-dots', missionDots().map(v => `<i style="--v:${Math.round(100 * v)}%"${v === 1 ? ' class="on"' : ''}></i>`).join('')));
 
+  const badge = townBadge(), tg = townGoal(), town = button('town-btn' + (badge ? ' ready' : ''), '', () => { audio.sfx.tap(); showTown(app); });
+  town.append(el('span', 'mis-btn-icon', '🏙️'), el('b', '', 'Miestelis'), badge ? el('span', 'town-mark', badge) : el('span', 'town-n', tg ? goalBar(tg) : `${Object.keys(st.town.built).length} / ${BUILD_IDS.length}`));
+
   const guide = el('div', 'hub-guide');
   const m = mascot('mid');
   const bubble = el('div', 'bubble');
@@ -238,7 +242,7 @@ function showHub() {
   screen._cleanup = offSpeak;
   tap(m, () => audio.say('hub'));
 
-  screen.append(head, adv, house, pet, mis, grid, guide);
+  screen.append(head, adv, house, pet, town, mis, grid, guide);
   updateTime();
 
   if (store.breakDue()) { later(() => offerBreak().then(yes => { if (yes) showMove(app); }), 500); return; }

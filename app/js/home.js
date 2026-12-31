@@ -9,8 +9,9 @@ import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.j
 import { avatar, pic } from './art.js';
 import { mascot, mascotId, mascotSVG } from './mascots.js';
 import { paintRoom, wallCard, HOUSES, houseOf } from './home-art.js';
-import { payStars } from './pay.js';
+import { payStars, dear } from './pay.js';
 
+// Kaina čia pradinė: tikroji – dear(kaina) (js/pay.js), tik maistas nebrangsta.
 // [id, paveikslėlis, kaina, dydis (kambario dalis), x, y (apačios vidurys, %), ką daro palietus]
 const ITEMS = {
   furniture: [['rug', 'home:rug', 5, 58, 50, 99, 'wiggle'], ['lamp', 'home:lamp', 6, 36, 8, 82, 'light'], ['plant', 'home:plant', 6, 26, 93, 80, 'wiggle'], ['chair', 'home:chair', 7, 28, 74, 92, 'wiggle'],
@@ -30,9 +31,10 @@ const ITEMS = {
 };
 const CATS = [['furniture', '🛋️'], ['decor', '🖼️'], ['toys', '🧸'], ['special', '✨'], ['hats', '🎩'], ['food', '🍽️'], ['walls', '🎨'], ['move', '🚚']];
 const WALL = ['clock', 'frame', 'garland', 'window', 'x-shield', 'x-globe', 'x-map'], AIR = ['balloon', 'rocket', 'x-owl', 'x-dolphin', 'x-ufo', 'x-parrot'];
-const NEED = 12, PAST = 24;                                   // kiek daiktų nusipirkus galima kraustytis; kiek senų namelių nuotraukų laikoma
+export const NEED = 15;
+const PAST = 24;                                   // kiek daiktų nusipirkus galima kraustytis; kiek senų namelių nuotraukų laikoma
 export const CATALOG = {};
-for (const cat in ITEMS) for (const [id, p, price, w, x, y, act] of ITEMS[cat]) CATALOG[id] = { id, cat, p, price, w, x, y, act, wall: WALL.includes(id), air: AIR.includes(id) };
+for (const cat in ITEMS) for (const [id, p, price, w, x, y, act] of ITEMS[cat]) CATALOG[id] = { id, cat, p, price: cat === 'food' ? price : dear(price), w, x, y, act, wall: WALL.includes(id), air: AIR.includes(id) };
 const FAVOURITE = { giliukas: 'honey', robotas: 'battery', dinozauras: 'leaves', masinyte: 'fuel', suniukas: 'bone', kaciukas: 'fish',
   zuikis: 'carrot', lape: 'apple', meskiukas: 'honey', panda: 'leaves', pingvinas: 'fish', peleda: 'cake', varle: 'leaves', vienaragis: 'cake', drakonas: 'cake', ateivis: 'icecream', traktorius: 'fuel', herojus: 'apple' };
 const FLOOR = 68, FULL = 5, HUNGER = 4 * 3600e3;            // nuo kur prasideda grindys (%), kiek širdelių telpa, kas kiek laiko viena dingsta
