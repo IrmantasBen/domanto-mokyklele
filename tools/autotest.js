@@ -76,6 +76,18 @@
       if (!db.classList.contains('ready')) throw new Error('taškeliai nesusijungė: ' + db.dataset.next);
       return true;
     }
+    // miestai į tuščias vietas; kūno dalys ir organai paliečiant figūrą
+    if ($('.ct-fill')) {
+      const good = $('.ct-hole[data-ok="1"]:not(.open)'), bad = $('.ct-hole[data-ok="0"]:not(.open)');
+      if (good && bad && !tried.has(bad)) { tried.add(bad); press(bad); await sl(30); if (bad.classList.contains('open')) throw new Error('miestas padėtas ne vietoje'); }
+      if (good) press(good); return true;
+    }
+    const zone = $('.bz[data-ok="1"]:not(.full):not(.hit)');
+    if ($('.stage .bd-fig') && !$('.stage .choices')) {
+      const fig = $('.bd-fig'), bad = $('.bz[data-ok="0"]:not(.full)');
+      if (zone && bad && !tried.has(fig)) { tried.add(fig); press(bad); await sl(30); if (bad.classList.contains('hit') || bad.classList.contains('full')) throw new Error('priimta ne ta vieta'); }
+      if (zone) press(zone); return true;
+    }
     // kelionė: vieta žemėlapyje ir atviruko dėlionė
     const pins = $$('.tv-pin.ask');
     if (pins.length) {
@@ -480,7 +492,7 @@
     const all = await (await fetch('data/phrases-extra.json')).json(); const mute = Object.keys(all).filter(k => !__dm.audio.hasVoice(k)); if (mute.length) bad.push(`be balso ${mute.length}: ${mute.slice(0, 8)}`);
     await errorsOf(bad, async () => {
       // pradžios langas: visos skiltys telpa, pavadinimai nenukirsti
-      __dm.hub(); await sl(1600); const g = $('.world-grid').getBoundingClientRect(), tiles = $$('.world-tile'); ok(tiles.length === 23, 'skilčių ' + tiles.length);
+      __dm.hub(); await sl(1600); const g = $('.world-grid').getBoundingClientRect(), tiles = $$('.world-tile'); ok(tiles.length === 25, 'skilčių ' + tiles.length);
       for (const t of tiles) { const q = t.getBoundingClientRect(), n = $('.wt-title', t); ok(q.bottom <= innerHeight && q.right <= innerWidth && q.top >= g.top - 2, t.dataset.world + ' už krašto'); ok(n.scrollWidth <= t.clientWidth + 1, t.dataset.world + ' netelpa pavadinimas'); }
       // kodeksas
       const games = ['mandagumas', 'saugiai', 'kodeksas'], open = async w => { world(w); await sl(40); press($('.game-tile.extra')); await sl(60); };
@@ -498,12 +510,70 @@
       S.emit('round', { game: 'qz_saugiai', tasks: 6, stars: 3 }); S.emit('round', { game: 'sugar', tasks: 5, stars: 3 }); S.emit('travel'); ok(st.missions.list.map(x => x.have).join() === '6,5,1', 'misijos ' + st.missions.list.map(x => x.have)); for (const k of ['manners', 'health', 'travel']) { __dm.app.go(M.KINDS[k].go); await sl(80); ok($(`.theme-${k}`), 'misija neveda į ' + k); }
       // klausimų scenos: visi paveikslėliai egzistuoja; Gražu / Negražu – visada ta pačia tvarka
       const Q = await (await fetch('data/quiz.json')).json(), { pic } = await import('/js/art.js'); let n = 0;
-      for (const t of [...games, 'sveikuolis']) for (const l of Q[t]) for (const q of l) { ok(q.a.length === (t === 'kodeksas' ? 2 : 3), 'atsakymų ' + q.q); ok(q.s?.length, 'be scenos ' + q.q); for (const s of [...(q.s || []), ...q.a.map(a => a[0])]) { n++; const e = pic(s); ok(!/^[a-z]/i.test(e.textContent.trim()), 'nėra paveikslėlio ' + s); } }
+      for (const t of [...games, 'sveikuolis', 'organizmas']) for (const l of Q[t]) for (const q of l) { ok(q.a.length === (t === 'kodeksas' ? 2 : 3), 'atsakymų ' + q.q); ok(q.s?.length, 'be scenos ' + q.q); for (const s of [...(q.s || []), ...q.a.map(a => a[0])]) { n++; const e = pic(s); ok(!/^[a-z]/i.test(e.textContent.trim()), 'nėra paveikslėlio ' + s); } }
       ok(n > 500, 'paveikslėlių ' + n); S.setLevel('qz_kodeksas', 1); for (let i = 0; i < 3; i++) { __dm.open('qz_kodeksas'); await until(() => $$('.quiz-a').length === 2); ok($$('.quiz-a')[0].textContent.includes('Gražu'), 'sukeista tvarka'); press($('.btn.home')); await sl(60); }
       const H = await import('/js/games/health.js'); for (const f of Object.keys(H.FOOD)) ok(__dm.audio.hasVoice('hf:' + f), 'nėra balso hf:' + f); for (const k in H.SUGAR) ok(H.FOOD[k] && __dm.audio.hasVoice('sg:' + H.SUGAR[k]), 'cukrus ' + k);
     });
     [st.best, st.water, st.missions, st.unlocked, st.levels] = JSON.parse(saved); S.save();
     return { bad };
+  };
+
+  // ---- 1.13.0: Lietuvos miestai, mano kūnas, enciklopedija ----
+  const hits = (n, t, bad) => { const q = n.getBoundingClientRect(), at = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (at?.closest('button') !== n) bad.push(t + ' uždengta (' + (at?.closest('button')?.dataset.p || at?.closest('button')?.dataset.id || at?.className) + ')'); };
+  const fits = (n, t, bad) => { if (n.scrollWidth > n.clientWidth + 2 || n.scrollHeight > n.clientHeight + 2) bad.push(t + ' netelpa'); };
+  window.__worldtest = async (part = 0) => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), mute = new Set(), voice = id => { if (!__dm.audio.hasVoice(id)) mute.add(id); }, saved = JSON.stringify([st.travel, st.body, st.facts, st.missions, st.stars, st.unlocked, st.levels]); await __dm.extra;
+    await errorsOf(bad, async () => {
+      if (part === 0) {                                                       // miestų žemėlapis ir kūno rentgenas
+        const C = await import('/js/games/cities.js'); st.travel = { at: 'kaunas', by: '🚗', s: { kaunas: 2 } };
+        __dm.own.travel(); await until(() => $('.towns')); hits($('.towns'), 'miestų mygtukas', bad); press($('.towns')); ok(await until(() => $$('.ct-town').length === C.CITY_IDS.length), 'žemėlapyje ne visi miestai'); await sl(80);
+        const names = $$('.ct-town b').map(b => [b.textContent, b.getBoundingClientRect()]);
+        names.forEach(([n, q], i) => { ok(q.left >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, 'miesto pavadinimas už krašto ' + n); names.slice(i + 1).forEach(([m, p]) => ok(q.right <= p.left + 1 || p.right <= q.left + 1 || q.bottom <= p.top + 3 || p.bottom <= q.top + 3, `persidengia ${n} ir ${m}`)); });
+        for (const id of C.CITY_IDS) { const b = $(`.ct-town[data-id="${id}"]`); hits(b, id, bad); press(b); await sl(20); ok($('.ct-card.on b').textContent === C.CITIES[id][0] && $('.ct-card .tv-dot').firstElementChild, 'kortelė ' + id); ['n', 'q', 'f'].forEach(k => voice(`ct:${k}:${id}`)); }
+        ok(Object.keys(st.travel.c).length === C.CITY_IDS.length && st.travel.s.kaunas === 2, 'miestai neįsiminti'); { const q = $('.ct-play').getBoundingClientRect(); ok(q.bottom <= innerHeight, 'mygtukas „Žaisti“ už krašto'); }
+        press($('.ct-play')); ok(await until(() => $('.level-row')), 'nėra lygių'); press($('.btn.home')); ok(await until(() => $('.tv-map')), 'iš lygių negrįžta į žemėlapį');
+        for (const k of ['n', 's', 'e', 'w']) { voice('ct:dir:' + k); voice('ct:dir:ok' + k); }
+        // kiekviena kūno dalis tikrai paliečiama ten, kur nupiešta
+        const B = await import('/js/games/body.js'), A = await import('/js/body-art.js');
+        for (const [g, lv] of [['parts', [1, 2, 3, 4, 5]], ['organs', [1, 2]]]) for (const l of lv) {
+          S.setLevel(g, l); const seen = new Set();
+          for (let r = 0; r < 14; r++) { __dm.hub(); __dm.open(g); if (!await until(() => $('.bz.want'))) { bad.push(g + l + ' nėra vietų'); break; } await sl(25); for (const z of $$('.bz.want')) { hits(z, `${g}${l} ${z.dataset.p}`, bad); const q = z.getBoundingClientRect(); ok(Math.min(q.width, q.height) >= 34, `${g}${l} ${z.dataset.p} per maža ${Math.round(q.width)}`); } seen.add($('.bz.want').dataset.p); }
+          ok(seen.size >= 4, g + l + ' per mažai skirtingų ' + seen.size);
+        }
+        for (const id of Object.keys(B.PART_NAMES)) { voice('bp:n:' + id); voice('bp:q:' + id); } for (const id of Object.keys(A.ORGANS)) ['n', 'q', 'f', 'w'].forEach(k => voice(`bo:${k}:${id}`)); for (const id of Object.keys(A.EXTRA)) voice('bo:n:' + id);
+        for (const id of A.SYSTEM_IDS) ['n', 'q', 'f', 'w', 'd', 'hint'].forEach(k => voice(`bs:${k}:${id}`)); for (const [id] of B.EXPERIMENTS) ['', ':a', ':b', ':f'].forEach(k => voice(`bx:${id}${k}`)); for (let i = 0; i < 7; i++) voice('bo:go:' + i);
+        // rentgenas
+        st.body = null; const X = await import('/js/body.js'); world('body'); await sl(60); ok($$('.game-tile').length === 5, 'kūno skiltyje ne 5 plytelės'); press($('.game-tile.extra')); await until(() => $('.bd-layer'));
+        for (const l of X.LAYERS) { const b = $(`.bd-layer[data-l="${l}"]`); fits(b, 'sluoksnis ' + l, bad); press(b); await sl(30); ok($('.bd-mid .bd-fig svg') && b.classList.contains('cur') && b.classList.contains('seen'), 'sluoksnis ' + l); for (const z of $$('.bz.tip')) { press(z); await sl(15); ok($('.bd-card.organ.on b').textContent === A.ORGANS[z.dataset.p].name, l + ' organas ' + z.dataset.p); } }
+        ok(X.bodySeen() === X.LAYERS.length, 'sluoksniai neįsiminti'); press($('.btn.home')); ok(await until(() => $('.game-tile.extra')), 'iš rentgeno negrįžta'); ok($('.game-tile.extra').textContent.includes('9 / 9'), 'neskaičiuojami sluoksniai');
+      } else {                                                               // enciklopedija: 1–6 dalys, po 2 temas
+        const E = await import('/js/encyc.js'), list = await E.loadFacts(), { pic } = await import('/js/art.js'), M = await import('/js/missions.js'), N = list.reduce((a, t) => a + t.facts.length, 0); ok(N === 120, 'faktų ' + N);
+        st.facts = null; st.missions = { week: M.monday(), list: [{ k: 'facts', n: 5, have: 0 }, { k: 'body', n: 6, have: 0 }], claimed: false, round: 0 };
+        const mod = await import('/js/games/trace-data.js'), days = new Set(); for (let i = 0; i < 120; i++) days.add(E.dayFact(list, new Date(2027, 0, 1 + i, 9)).join()); ok(days.size === 120, 'dienos faktai kartojasi ' + days.size);
+        __dm.own.encyc(); ok(await until(() => $$('.ec-topic').length === 12), 'ne 12 temų'); await sl(500); for (const b of $$('.ec-topic, .ec-day')) { fits(b, 'tema ' + (b.dataset.t || 'diena'), bad); const q = b.getBoundingClientRect(); ok(q.bottom <= innerHeight, 'tema už krašto'); }
+        press($('.ec-day')); ok(await until(() => $('.ec-main')), 'dienos faktas neatsivertė'); ok(E.factsRead() === 1, 'dienos faktas neįskaitytas'); press($('.btn.home')); await until(() => $('.ec-grid')); st.facts = null;
+        const mine = list.filter((_, i) => i % 6 === part - 1);
+        for (const t of mine) {
+          voice('ec:t:' + t.id); __dm.own.encyc(); await until(() => $$('.ec-topic').length === 12); press($(`.ec-topic[data-t="${t.id}"]`)); if (!await until(() => $('.ec-main'))) { bad.push(t.id + ' neatsivertė'); continue; }
+          for (let i = 0; i < 10; i++) {
+            await sl(15); const f = t.facts[i], id = `${t.id}:${i}`; ok($('.ec-text h3').textContent === f.t && $('.ec-text p').textContent === f.f, id + ' kitas tekstas'); fits($('.ec-text'), id, bad); { const p = $('.ec-text p').getBoundingClientRect(), m = $('.ec-text .mascot').getBoundingClientRect(); ok(p.bottom <= m.top + m.height * .45, id + ' tekstas lenda ant vedlio'); }
+            ok($('.ec-pic svg') || !/^[a-z]/i.test($('.ec-pic').textContent.trim()), id + ' nėra paveikslėlio ' + f.p); ok(!/^[a-z]/i.test(pic(f.p).textContent.trim()), id + ' nėra mažo paveikslėlio'); ['f', 'q'].forEach(k => voice(`ec:${k}:${id}`)); voice('qa:' + f.t);
+            if (i === 3) { ok(!$('.ec-ask.ready'), 'klausimai per anksti'); press($('.ec-ask')); await sl(20); ok($('.ec-main'), 'užrakinti klausimai atsidarė'); } if (i === 4) ok($('.ec-ask.ready'), 'klausimai neatsirakino');
+            if (i < 9) { press($('.ec-next')); await sl(265); }                       // mygtukas nepriima dvigubo palietimo (250 ms)
+          }
+          ok(st.facts.r[t.id].length === 10, t.id + ' neperskaityta');
+          press($('.ec-ask')); if (!await until(() => $('.game-screen'))) { bad.push(t.id + ' neprasidėjo klausimai'); continue; }
+          const q = new Set(); if (!await solveRound(mod, () => { const c = $('.quiz-q:not(.fact) span'); if (c) q.add(c.textContent); const k = $('.quiz-q'); if (k && k.scrollWidth > k.clientWidth + 2) bad.push(t.id + ' netelpa klausimas'); for (const a of $$('.quiz-a span')) if (a.getBoundingClientRect().width > a.closest('.choice').getBoundingClientRect().width) bad.push(t.id + ' netelpa atsakymas ' + a.textContent); return $('.overlay.reward .next'); })) { bad.push(t.id + ' klausimai nesibaigė'); continue; }
+          ok(q.size === 5 && [...q].every(x => t.facts.some(f => f.q === x)), t.id + ' klausimai ' + q.size); press($('.overlay.reward .next')); ok(await until(() => $('.ec-grid .ec-topic')), t.id + ' negrįžo į temas'); ok(st.facts.m[t.id] >= 1 && $(`.ec-topic[data-t="${t.id}"] .ec-medal`), t.id + ' be medalio');
+        }
+        ok(E.factsRead() === mine.length * 10 && $('.world-top .pill').textContent.includes(mine.length * 10 + ' / 120'), 'ne viskas perskaityta ' + E.factsRead()); ok(st.missions.list[0].have === 5, 'misija neskaičiuoja puslapių'); S.emit('round', { game: 'parts', tasks: 6, stars: 3 }); ok(st.missions.list[1].have === 6, 'kūno misija neskaičiuojama');
+        for (const k of ['facts', 'body']) { voice('mis:k:' + k); __dm.app.go(M.KINDS[k].go); await sl(80); ok($(k === 'facts' ? '.theme-encyc' : '.theme-body'), 'misija neveda į ' + k); }
+        __dm.own.encyc(); await sl(60); press($('.btn.home')); ok(await until(() => $('.world-grid')), 'iš enciklopedijos negrįžta į pradžią');
+      }
+    });
+    [st.travel, st.body, st.facts, st.missions, st.stars, st.unlocked, st.levels] = JSON.parse(saved); S.save();
+    if (mute.size) bad.push(`be balso ${mute.size}: ${[...mute].slice(0, 6)}`);
+    return { part, bad: [...new Set(bad)] };
   };
 
   // ---- 1.7.0: namelis, muzikos studija, šeimos klausimai, išmanus kartojimas ir ataskaita ----

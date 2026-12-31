@@ -180,3 +180,40 @@
 [🥦 🧹] Kas padeda pilvukui gerai dirbti? | 🥦 Daržovės | 🍬 Guminukai | 🍟 Bulvytės | = Daržovėse yra skaidulų – jos lyg šluotelė pilvukui.
 [🧂 🤏] Ko nereikėtų berti per daug? | 🧂 Druskos | 🌿 Krapų | 🥬 Salotų | = Druskos užtenka vos žiupsnelio.
 [🍽️ 🥇] Ko lėkštėje turėtų būti daugiausia? | 🥦 Daržovių ir vaisių | 🍰 Saldumynų | 🧈 Sviesto | = Pusė lėkštės – daržovėms ir vaisiams.
+
+# organizmas
+## 1
+[👀 😉] Kodėl mirksime? | 💧 Kad akys neišdžiūtų | 😜 Kad būtų juokinga | 🌙 Kad užmigtume | = Mirktelėjus akys sudrėksta ir nusivalo.
+[🍋 😝] Kuo pajunti, kad citrina rūgšti? | 👅 Liežuviu | 👂 Ausimi | 🦶 Pėda | = Liežuvį dengia tūkstančiai skonio svogūnėlių.
+[🌙 🐱] Kas nutinka vyzdžiams tamsoje? | ⚫ Jie išsiplečia | 🔴 Jie parausta | ❌ Jie dingsta | = Taip į akį patenka daugiau šviesos.
+[🧊 ✋] Kuo pajunti, kad ledas šaltas? | ✋ Oda | 👀 Akimis | 👂 Ausimis | = Jautriausi yra pirštų galiukai ir lūpos.
+[🤧 🍲] Kodėl sergant sloga maistas ne toks skanus? | 👃 Užgulta nosis | 👂 Skauda ausį | 🦶 Šalta kojoms | = Skonį pajusti padeda ir kvapas.
+[👂 🎵] Kas ausyje suvirpa nuo garso? | 🥁 Būgnelis | 🎸 Gitara | 🔔 Varpelis | = Todėl į ausį nieko nekišame – būgnelis labai plonas.
+## 2
+[👶 🦴] Kas turi daugiau kaulų? | 👶 Kūdikis | 👨 Suaugęs žmogus | 🐛 Vikšras | = Augant kai kurie kaulai suauga į vieną.
+[🦴 📏] Kuris kaulas ilgiausias? | 🦵 Šlaunies | ☝️ Piršto | 👃 Nosies | = O pats mažiausias yra ausyje.
+[bd:sonkauliai] Ką saugo šonkauliai? | bd:plauciai Plaučius ir širdį | 🧠 Smegenis | 🦶 Pėdas | = Jie apgaubia krūtinę kaip tvirtas narvelis.
+[🩹 🦴] Ką uždeda gydytojas ant lūžusios rankos? | 🩹 Gipsą | 🧤 Pirštinę | 🎀 Kaspiną | = Kaulas pats suauga, jam tik reikia ramybės.
+[😄 💪] Kiek raumenų dirba, kai šypsaisi? | 🖐️ Daugiau nei dešimt | 0️⃣ Nė vienas | 1️⃣ Tik vienas | = Šypsotis – tikra veido mankšta!
+[💪 😴] Kuris raumuo niekada neilsisi? | bd:sirdis Širdis | bd:bicepsas Rankos raumuo | 👅 Liežuvis | = Širdis dirba dieną ir naktį, net kai miegi.
+## 3
+[bd:sirdis ✊] Kokio dydžio yra tavo širdis? | ✊ Kaip kumštis | 🍚 Kaip ryžio grūdas | ⚽ Kaip kamuolys | = Suspausk kumštį – maždaug tokia ir tavo širdis.
+[bd:sirdis 🔢] Kiek kartų per dieną suplaka širdis? | 💯 Apie šimtą tūkstančių | num:10 Dešimt | num:100 Šimtą | = Net kai tu ramiai sėdi, ji darbuojasi.
+[💨 bd:plauciai] Ką plaučiai paima iš oro? | 🌬️ Deguonį | 🍬 Cukrų | 🎨 Spalvas | = Deguonis kaip kuras – jo reikia visam kūnui.
+[🌳 💨] Kas gamina mums deguonį? | 🌳 Augalai | 🚗 Mašinos | 🪑 Kėdės | = Todėl miške taip gera kvėpuoti.
+[🩸 🔴] Kokios spalvos yra kraujas? | 🔴 Raudonos | 🔵 Mėlynos | 🟢 Žalios | = Raudoną spalvą suteikia geležis.
+[😮 🤭] Kas yra žagsulys? | bd:plauciai Kvėpavimo raumens trūkčiojimas | 🐸 Varlė pilve | 🎵 Daina | = Žagsulys praeina savaime, tik reikia palaukti.
+## 4
+[🧠 🎮] Kas kūne yra vyriausiasis vadas? | 🧠 Smegenys | bd:skrandis Skrandis | 🦶 Kojos | = Smegenys valdo viską: judesius, mintis ir sapnus.
+[😴 🧠] Ką veikia smegenys, kai miegi? | 🌙 Rūšiuoja dienos prisiminimus | ❌ Išsijungia | 🏃 Išeina pabėgioti | = Todėl išsimiegojus lengviau mokytis.
+[⚡ 🏎️] Kaip greitai nervai perduoda žinias? | 🏎️ Greičiau už lenktynių mašiną | 🐌 Kaip sraigė | 🚶 Kaip pėsčiasis | = Todėl suspėji pagauti kamuolį.
+[🚲 🧠] Ką daro šalmas? | 🧠 Saugo smegenis | 💇 Šukuoja plaukus | 🎧 Groja muziką | = Važiuodamas dviračiu visada užsisek šalmą.
+[😢 💧] Kada ašaros padeda akims? | 🧅 Kai įkrenta krislas | 📖 Kai skaitai | 🌙 Kai miegi | = Ašaros nuplauna krislus ir drėkina akis.
+[🥱 😴] Ką kūnas sako, kai žiovauji? | 😴 Noriu pailsėti | 🍕 Noriu picos | 🏃 Noriu bėgti | = Žiovulys užkrečiamas: pamatai kitą – ir pats nusižiovauji!
+## 5
+[🦷 💎] Kas kūne kiečiausia? | 🦷 Dantų emalis | 💅 Nagai | 👂 Ausys | = Dantų emalis kietesnis net už kaulus.
+[☝️ 🔎] Kas kiekvieno žmogaus skirtinga? | ☝️ Pirštų atspaudai | ✋ Pirštų skaičius | 👀 Akių skaičius | = Net dvyniai turi skirtingus pirštų atspaudus.
+[bd:zarnynas 📏] Kokio ilgio yra suaugusiojo plonasis žarnynas? | 🚗 Ilgesnis už mašiną | ✏️ Kaip pieštukas | 🥄 Kaip šaukštas | = Jis telpa pilve, nes yra gražiai susiraitęs.
+[💇 📏] Kas auga net tada, kai miegi? | 💅 Plaukai ir nagai | 👕 Marškinėliai | 🦷 Dantų šepetėlis | = Plaukai per mėnesį ūgteli maždaug centimetrą.
+[🤕 🩹] Kaip odai pavyksta užgydyti žaizdelę? | ✨ Užsiaugina naują odą | 🧵 Susisiuva siūlais | 🎨 Nusidažo | = Oda nuolat atsinaujina.
+[🦠 🛡️] Kam reikalingi skiepai? | 🛡️ Kad kūnas išmoktų nugalėti ligą | 🍭 Kad gautum ledinuką | 📏 Kad greičiau užaugtum | = Po skiepo kūno sargai jau pažįsta mikrobą.

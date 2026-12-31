@@ -34,6 +34,8 @@ import * as scienceGames from './games/science.js';
 import * as natureGames from './games/nature.js';
 import * as tuneGames from './games/tunes.js';
 import * as healthGames from './games/health.js';
+import * as cityGames from './games/cities.js';
+import * as bodyGames from './games/body.js';
 import { JOKE_SETS, loadJokes, buildJokes } from './jokes.js';
 import { showAdventure } from './adventure.js';
 import { showStories, loadStories } from './stories.js';
@@ -49,18 +51,21 @@ import { showMissions, missionsReady, missionDots } from './missions.js';
 import { showBooks } from './book.js';
 import { showTravel, showPassport, loadTravel } from './travel.js';
 import { showCode, showWater, codeCount, CODE_ALL, cups, CUPS } from './habits.js';
+import { showBody, bodySeen, LAYERS } from './body.js';
+import { showEncyc, loadFacts } from './encyc.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.12.0';                               // tokia pati ir sw.js
+export const VERSION = '1.13.0';                               // tokia pati ir sw.js
 
-const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames, ...healthGames };
+const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames, ...healthGames, ...cityGames, ...bodyGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
 
 // Skiltys su savo langu (kitos – žaidimų sąrašas)
-const OWN_SCREEN = { jokes: () => showJokeMenu(), stories: () => showStories(app), draw: () => showDraw(app), duel: () => showDuel(app), move: () => showMove(app), studio: () => showStudio(app), family: () => showFamily(app), travel: () => showTravel(app) };
+const OWN_SCREEN = { jokes: () => showJokeMenu(), stories: () => showStories(app), draw: () => showDraw(app), duel: () => showDuel(app), move: () => showMove(app), studio: () => showStudio(app), family: () => showFamily(app), travel: () => showTravel(app), encyc: () => showEncyc(app) };
 // Papildoma plytelė skilties žaidimų sąraše: ne raundas, o atskiras langas
 const EXTRA = {
   manners: { icon: '📜', title: 'Mano kodeksas', open: () => showCode(app), foot: () => `⭐ ${codeCount()} / ${CODE_ALL}` },
+  body: { icon: 'bs:griauciai', title: 'Kūno rentgenas', open: () => showBody(app), foot: () => `👀 ${bodySeen()} / ${LAYERS.length}` },
   health: { icon: '💧', title: 'Mano vanduo', open: () => showWater(app), foot: () => `${cups()} / ${CUPS}` },
 };
 
@@ -362,7 +367,7 @@ function showWorld(id) {
   if (more) {
     const t = button('game-tile extra', '', () => { audio.sfx.flip(); more.open(); });
     t.style.setProperty('--c', w.color); t.style.animationDelay = w.games.length * 0.06 + 's';
-    t.append(el('span', 'icon gt-icon', more.icon), el('span', 'gt-title', more.title), el('span', 'gt-foot', more.foot()));
+    t.append(iconNode(more.icon, 'gt-icon'), el('span', 'gt-title', more.title), el('span', 'gt-foot', more.foot()));
     grid.appendChild(t);
   }
   screen.append(top, grid);
@@ -501,7 +506,7 @@ function updateTime() {
   if (left !== Infinity) { p.innerHTML = `⏳ <b>${Math.max(1, Math.ceil(left / 60))}</b> min.`; p.classList.toggle('low', left <= 300); }
 }
 const GRACE = 60;                                   // kiek sekundžių leidžiama pabaigti pradėtą veiklą
-const ACTIVE = ['game', 'story', 'jokes', 'move', 'duel', 'draw', 'color', 'studio', 'book'];
+const ACTIVE = ['game', 'story', 'jokes', 'move', 'duel', 'draw', 'color', 'studio', 'book', 'fact'];
 let lastTouch = Date.now(), lastTick = Date.now(), warned = 9, voice = null, speaking = false, quietSince = 0;
 addEventListener('pointerdown', () => { lastTouch = Date.now(); }, { capture: true, passive: true });
 audio.onSpeaking(on => { speaking = on; if (!on) quietSince = Date.now(); });
@@ -581,7 +586,7 @@ async function boot() {
   await Promise.all([audio.initAudio(), loadPhotos()]);
   loadRecordings();
   const extra = audio.loadExtra();
-  loadQuiz().catch(() => {}); JOKE_SETS.forEach(s => loadJokes(s).catch(() => {})); englishGames.loadWords().catch(() => {}); loadStories().catch(() => {}); loadTravel().catch(() => {});
+  loadQuiz().catch(() => {}); JOKE_SETS.forEach(s => loadJokes(s).catch(() => {})); englishGames.loadWords().catch(() => {}); loadStories().catch(() => {}); loadTravel().catch(() => {}); loadFacts().catch(() => {});
   // frazių patikra (kūrimo metu)
   const missing = [...requiredPhraseIds(), ...STATIC_PHRASES].filter(id => !audio.phraseText(id));
   if (missing.length) console.warn('Trūksta frazių:', missing);

@@ -1,0 +1,132 @@
+# gyvunai | Gyvūnų rekordai | 🐘 | #F2994A
+🐘 Dramblys | Didžiausias sausumos gyvūnas. Jis sveria maždaug tiek, kiek keturi automobiliai. | Kuris sausumos gyvūnas didžiausias?
+🦒 Žirafa | Aukščiausias pasaulio gyvūnas. Ji galėtų pažvelgti pro antro aukšto langą. | Kuris gyvūnas aukščiausias?
+🐆 Gepardas | Greičiausias bėgikas. Jis bėga dvigubai greičiau, nei mašinos važiuoja mieste. | Kas bėga greičiausiai?
+🦘 Kengūra | Jos mažylis gimsta mažas kaip pupelė ir ilgai auga mamos sterblėje. | Kieno mažylis auga sterblėje?
+🐼 Panda | Beveik visą dieną valgo bambukus – net iki dvylikos valandų! | Kas beveik visą dieną valgo bambukus?
+🦇 Šikšnosparnis | Vienintelis žinduolis, kuris tikrai skraido. Miega jis aukštyn kojomis. | Kas miega aukštyn kojomis?
+🦥 Tinginys | Juda taip lėtai, kad jo kailyje užauga žali dumbliai. | Kas toks lėtas, kad jo kailis pažaliuoja?
+🐪 Kupranugaris | Jo kupra pilna riebalų, o ne vandens. Tai maisto atsargos. | Kas maisto atsargas nešioja ant nugaros?
+🦓 Zebras | Kiekvieno zebro dryžiai skirtingi, kaip ir tavo pirštų atspaudai. | Kieno dryžiai niekada nesikartoja?
+🦔 Ežys | Turi kelis tūkstančius spyglių. Išsigandęs susisuka į kamuoliuką. | Kas išsigandęs susisuka į kamuoliuką?
+# jura | Jūrų gelmės | 🐙 | #2F9BD6
+🐋 Mėlynasis banginis | Didžiausias gyvūnas Žemėje. Jis ilgesnis už du autobusus. | Koks gyvūnas didžiausias visoje Žemėje?
+🐙 Aštuonkojis | Turi aštuonias rankas, tris širdis ir mėlyną kraują. | Kas turi net tris širdis?
+pg:OCEAN.delfinas Delfinas | Kiekvienas turi savo švilpesį – lyg vardą. Juo draugai jį pasišaukia. | Kas draugus šaukia švilpdamas?
+pg:OCEAN.ryklys Ryklys | Dantys jam auga visą gyvenimą: iškrenta vienas, išauga kitas. | Kam dantys auga visą gyvenimą?
+🐢 Jūrinis vėžlys | Dėti kiaušinių vėžlė grįžta ten, kur pati kadaise išsirito. | Kas dėti kiaušinių grįžta į gimtąjį krantą?
+pg:OCEAN.arkliukas Jūrų arkliukas | Jo mažylius išnešioja tėtis – krepšyje ant pilvo. | Kieno mažylius išnešioja tėtis?
+pg:OCEAN.medusa Medūza | Neturi nei širdies, nei smegenų, nei kaulų. | Kas neturi nei širdies, nei smegenų?
+🐡 Pūsliažuvė | Išsigandusi prisipučia ir tampa apvali kaip kamuolys. | Kas išsigandęs prisipučia kaip kamuolys?
+🦀 Krabas | Vaikšto šonu. Kai šarvai tampa ankšti, jis užsiaugina naujus. | Kas vaikšto šonu?
+pg:OCEAN.ruonis Ruonis | Po vandeniu žuvis pajunta ūsais. Jis gyvena ir Baltijos jūroje. | Kas žuvis pajunta ūsais?
+# pauksciai | Paukščiai | 🦉 | #8E6BD9
+🦉 Pelėda | Akių pajudinti negali, todėl galvą pasuka beveik visą ratą. | Kas galvą pasuka beveik visą ratą?
+🐧 Pingvinas | Skraidyti nemoka, bet puikiai nardo. | Kas neskraido, bet puikiai nardo?
+stork Baltasis gandras | Lietuvos nacionalinis paukštis. Žiemoti jis skrenda net į Afriką. | Kuris paukštis yra Lietuvos simbolis?
+🦩 Flamingas | Išsirita pilkas, o rausvas tampa nuo maisto, kurį valgo. | Kas parausta nuo savo maisto?
+ec:kolibris Kolibris | Mažiausias pasaulio paukštis. Jis moka skristi net atbulas. | Kas moka skristi atbulas?
+ec:strutis Strutis | Didžiausias paukštis. Jis neskraido, bet bėga greičiau už dviratį. | Kuris paukštis didžiausias?
+ec:genys Genys | Kala snapu kaip plaktuku – iki dvidešimties kartų per sekundę! | Kas kala snapu kaip plaktuku?
+🦜 Papūga | Moka pamėgdžioti žmogaus balsą ir net ištarti žodžius. | Kas pamėgdžioja žmogaus balsą?
+🦅 Erelis | Zuikį pastebi net iš kelių kilometrų. | Kas zuikį pastebi iš labai toli?
+🦆 Antis | Plunksnas išsitepa riebalais, todėl vanduo nuo jų tiesiog nurieda. | Kas plunksnas išsitepa riebalais?
+# gyviai | Mažieji gyviai | 🐞 | #5BAE3C
+🐝 Bitė | Kad prineštų šaukštelį medaus, dvylika bičių dirba visą gyvenimą. | Kas gamina medų?
+🐜 Skruzdėlė | Pakelia naštą, kuri daug kartų sunkesnė už ją pačią. | Kas pakelia daug sunkesnę naštą už save?
+🦋 Drugelis | Skonį jaučia kojomis! | Kas skonį jaučia kojomis?
+🐞 Boružė | Per dieną suvalgo dešimtis amarų ir taip padeda sodininkams. | Kas padeda sodininkams ir gaudo amarus?
+🕷️ Voras | Turi aštuonias kojas, todėl jis – ne vabzdys. Vabzdžiai turi šešias. | Kas turi aštuonias kojas?
+🐌 Sraigė | Ant liežuvio turi tūkstančius mažyčių dantukų. | Kas turi tūkstančius dantukų?
+🦗 Svirplys | Čirpia trindamas sparnus, o ausis turi ant kojų. | Kas ausis turi ant kojų?
+ec:sliekas Sliekas | Neturi nei akių, nei kojų, bet purena žemę augalams. | Kas purena žemę, nors neturi kojų?
+ec:laumzirgis Laumžirgis | Skraido į visas puses, net atgal, ir grobį pagauna ore. | Kas grobį pagauna skrisdamas?
+ec:jonvabalis Jonvabalis | Tamsoje šviečia pats, lyg maža lemputė. | Kas tamsoje šviečia?
+# dinozaurai | Dinozaurai | 🦖 | #3E9A56
+pg:DINOS.tireksas Tiranozauras | Jo dantys buvo ilgi kaip bananai! | Kieno dantys buvo ilgi kaip bananai?
+pg:DINOS.triceratopsas Triceratopsas | Turėjo tris ragus ir didžiulę kaulinę apykaklę. | Kas turėjo tris ragus?
+pg:DINOS.stegozauras Stegozauras | Buvo ilgas kaip autobusas, o smegenis turėjo mažas kaip citrina. | Kieno smegenys buvo kaip citrina?
+🦕 Brachiozauras | Ilgu kaklu pasiekdavo medžių viršūnes ir valgė tik augalus. | Kas pasiekdavo medžių viršūnes?
+pg:DINOS.pteranodonas Pteranodonas | Skraidė, bet dinozauras jis nebuvo – tik dinozaurų giminaitis. | Kas skraidė virš dinozaurų?
+pg:DINOS.pleziozauras Pleziozauras | Gyveno jūroje ir vietoj kojų turėjo plaukmenis. | Kas vietoj kojų turėjo plaukmenis?
+ec:raptorius Velociraptorius | Buvo vos kalakuto dydžio ir turėjo plunksnų. | Kas buvo kalakuto dydžio?
+🥚 Dinozauro kiaušinis | Patys didžiausi buvo didesni už futbolo kamuolį. | Iš ko išsirisdavo dinozauriukai?
+🐔 Višta | Paukščiai yra dinozaurų palikuonys. Višta – tolima tiranozauro giminaitė! | Kas gyvena ir šiandien?
+☄️ Asteroidas | Labai seniai trenkėsi į Žemę, ir didieji dinozaurai išnyko. | Kas trenkėsi į Žemę?
+# kosmosas | Kosmosas | 🚀 | #3A4AA8
+☀️ Saulė | Tai žvaigždė. Į ją tilptų milijonas tokių planetų kaip Žemė. | Kuri žvaigždė mus šildo?
+🌕 Mėnulis | Ten nėra vėjo, todėl astronautų pėdsakai išliks milijonus metų. | Kur liko astronautų pėdsakai?
+🌍 Žemė | Vienintelė mums žinoma planeta, kurioje yra gyvybė. | Kurioje planetoje gyvename?
+pg:SPACE.planetos Saturnas | Jį juosia žiedai iš ledo ir akmenų gabalų. | Kuri planeta turi didelius žiedus?
+mars Marsas | Raudonas nuo rūdžių! Po jį važinėja žmonių atsiųsti robotai. | Kuri planeta raudona nuo rūdžių?
+jupiter Jupiteris | Didžiausia planeta. Jo raudona dėmė – milžiniška audra. | Kuri planeta didžiausia?
+pg:SPACE.stotis Kosminė stotis | Aplink Žemę ji apskrieja vos per pusantros valandos. | Kur kosmose gyvena ir dirba astronautai?
+👨‍🚀 Astronautas | Kosmose miega prisirišęs, kad nenuskristų, ir truputį paauga. | Kas miega prisirišęs?
+pg:SPACE.kometa Kometa | Ledo ir dulkių gniūžtė su ilga šviečiančia uodega. | Kas turi šviečiančią uodegą?
+🌌 Paukščių Takas | Mūsų galaktika. Joje – daugiau nei šimtas milijardų žvaigždžių. | Kaip vadinasi mūsų galaktika?
+# zeme | Žemė ir orai | 🌋 | #D9534F
+🌋 Ugnikalnis | Iš jo trykšta lava – įkaitusi, skysta uoliena. | Iš kur trykšta lava?
+⚡ Žaibas | Penkis kartus karštesnis už Saulės paviršių. | Kas karštesnis už Saulės paviršių?
+🌈 Vaivorykštė | Iš tiesų ji – visas ratas. Taip ją kartais mato lakūnai. | Ką lakūnai kartais mato kaip ratą?
+☁️ Debesis | Atrodo lengvas kaip pūkas, bet gali sverti kaip šimtas dramblių. | Kas atrodo lengvas, bet yra labai sunkus?
+❄️ Snaigė | Turi šešis spindulius. Dviejų visiškai vienodų nerasi. | Kas turi šešis spindulius?
+🏔️ Everestas | Aukščiausias kalnas. Iki viršūnės – beveik devyni kilometrai. | Kuris kalnas aukščiausias?
+🏜️ Sachara | Didžiausia karšta dykuma. Ji beveik tokia didelė kaip visa Europa. | Kuri dykuma didžiulė ir karšta?
+🌊 Vandenynas | Jis dengia didžiąją Žemės dalį, todėl iš kosmoso ji mėlyna. | Kas dengia didžiąją Žemės dalį?
+🧊 Antarktida | Šalčiausia vieta. Pingvinų ten daug, o baltųjų lokių nėra. | Kuri vieta šalčiausia?
+🌪️ Viesulas | Besisukantis oro stulpas. Jis gali pakelti net automobilį. | Kas sukasi ir pakelia automobilį?
+# augalai | Augalai | 🌻 | #2EA36B
+🌲 Sekvoja | Aukščiausias medis – aukštesnis už trisdešimties aukštų namą. | Kuris medis aukščiausias?
+🌳 Stelmužės ąžuolas | Auga Lietuvoje. Jam – apie pusantro tūkstančio metų. | Kuris senas medis auga Lietuvoje?
+🌻 Saulėgrąža | Kol jauna, visą dieną sukasi paskui Saulę. | Kas sukasi paskui Saulę?
+ec:musekautas Musėkautas | Šis augalas gaudo muses ir jas suvalgo. | Kuris augalas valgo muses?
+🎋 Bambukas | Per vieną dieną gali ūgtelėti beveik metrą. | Kas per dieną paauga beveik metrą?
+🌵 Kaktusas | Storame stiebe laiko vandenį, o vietoj lapų turi spyglius. | Kas vietoj lapų turi spyglius?
+🍄 Grybas | Tai ne augalas! Didžioji jo dalis slepiasi po žeme. | Kas auga miške, bet nėra augalas?
+🍫 Kakavmedis | Jo sėklos kartokos, bet iš jų gaminamas šokoladas. | Kurio medžio sėklos virsta šokoladu?
+🥜 Žemės riešutas | Auga ne ant medžio, o po žeme. Jis – žirnio giminaitis. | Kas yra žirnio giminaitis?
+🌼 Kiaulpienė | Jos pūkeliai – tai sėklos su parašiutais. | Kieno sėklos skraido su parašiutais?
+# pasaulis | Pasaulio stebuklai | 🗽 | #D98A1E
+ec:piramides Piramidės | Egipte jas pastatė prieš daugiau nei keturis tūkstančius metų – be jokių mašinų! | Kas pastatyta Egipte?
+ec:siena Didžioji kinų siena | Vingiuoja per kalnus tūkstančius kilometrų. | Kas vingiuoja per Kinijos kalnus?
+ec:eifelis Eifelio bokštas | Vasarą geležis įšyla, ir bokštas paauga penkiolika centimetrų. | Kas vasarą truputį paauga?
+🗽 Laisvės statula | Tai Prancūzijos dovana Amerikai. Ji atplaukė laivu, išardyta į dalis. | Kas į Ameriką atplaukė laivu?
+ec:piza Pizos bokštas | Pasviro dar statomas, nes žemė po juo minkšta. | Kuris bokštas pasviręs?
+🛶 Venecija | Vietoj gatvių čia kanalai, o vietoj autobusų – laivai. | Kur vietoj gatvių – kanalai?
+🗿 Velykų salos milžinai | Šias akmenines statulas iškalė salos gyventojai. | Kas iškalta iš akmens ir turi didelę nosį?
+🏟️ Koliziejus | Senovės Romoje čia rinkosi penkiasdešimt tūkstančių žiūrovų. | Kur rinkdavosi senovės romėnai?
+🦜 Amazonės džiunglės | Didžiausios džiunglės. Jose gyvena tūkstančiai gyvūnų rūšių. | Kurios džiunglės didžiausios?
+🗻 Fudžis | Garsiausias Japonijos kalnas – tai miegantis ugnikalnis. | Kuris kalnas – miegantis ugnikalnis?
+# lietuva | Lietuva | flag:LT | #C99A00
+amber Gintaras | Tai sustingę senovinių medžių sakai. Jam – apie keturiasdešimt milijonų metų. | Kas yra sustingę medžių sakai?
+📜 Lietuvos vardas | Pirmą kartą užrašytas prieš daugiau nei tūkstantį metų. | Kas užrašyta prieš tūkstantį metų?
+⛰️ Aukštojo kalnas | Aukščiausia Lietuvos kalva, bet televizijos bokštas už ją aukštesnis! | Kuri Lietuvos kalva aukščiausia?
+🌊 Nemunas | Ilgiausia Lietuvos upė. Ji įteka į Kuršių marias. | Kuri upė ilgiausia?
+🏀 Krepšinis | Mylimiausias lietuvių sportas. Mūsų vyrai tris kartus buvo Europos čempionai. | Koks sportas lietuviams mylimiausias?
+soup Šaltibarščiai | Šalta sriuba, kuri nuo burokėlių tampa rožinė. | Kuri sriuba rožinė?
+📖 Pirmoji lietuviška knyga | Martynas Mažvydas ją išleido prieš beveik penkis šimtus metų. | Ką išleido Martynas Mažvydas?
+ec:sakotis Šakotis | Kepamas ant besisukančio iešmo, todėl atrodo kaip eglutė. | Kuris pyragas panašus į eglutę?
+pg:PLACES.nida Kuršių nerija | Siaura smėlio juosta tarp jūros ir marių. Kopas ten pusto vėjas. | Kur yra didžiulės smėlio kopos?
+🎶 Dainų šventė | Į ją susirenka tūkstančiai dainininkų ir šokėjų. | Kur kartu dainuoja tūkstančiai žmonių?
+# technika | Mašinos ir technika | 🚂 | #4A6FA5
+airballoon Oro balionas | Pirmieji jo keleiviai buvo avis, gaidys ir antis! | Kuo skrido avis, gaidys ir antis?
+✈️ Lėktuvas | Pirmasis jo skrydis truko vos dvylika sekundžių. | Kas pirmą kartą skrido dvylika sekundžių?
+🚲 Dviratis | Pirmieji dviračiai neturėjo pedalų – reikėjo spirtis kojomis. | Kas iš pradžių neturėjo pedalų?
+🚄 Magnetinis traukinys | Skrieja virš bėgių, laikomas magnetų, greičiau už lenktynių mašiną. | Ką virš bėgių laiko magnetai?
+🚀 Raketa | Kosmosą pasiekia greičiau nei per dešimt minučių. | Kas per dešimt minučių pasiekia kosmosą?
+🚁 Sraigtasparnis | Gali pakibti ore vienoje vietoje ir nutūpti ant stogo. | Kas gali pakibti ore vienoje vietoje?
+🚢 Konteinerių laivas | Didžiausi yra beveik keturių futbolo aikščių ilgio. | Kas ilgas kaip keturios futbolo aikštės?
+ec:povandeninis Povandeninis laivas | Kad panertų, į bakus prisileidžia vandens, o iškildamas jį išstumia. | Kas panyra prisileidęs vandens?
+🚗 Elektromobilis | Važiuoja be benzino. Jį pakrauna kaip telefoną. | Ką pakrauna kaip telefoną?
+🤖 Robotas | Robotai siurbia grindis, surenka mašinas ir net tyrinėja Marsą. | Kas siurbia grindis ir tyrinėja Marsą?
+# istorija | Seniai seniai | 🏰 | #A0683A
+ec:urvas Urvo piešiniai | Seniausiems jų – daugiau nei trisdešimt tūkstančių metų. | Ką žmonės piešė ant uolų?
+ec:ratas Ratas | Išrastas prieš daugiau nei penkis tūkstančius metų. Iki tol daiktus tekdavo tempti. | Kas padėjo lengviau vežti daiktus?
+🛡️ Riteris | Jo šarvai svėrė apie dvidešimt kilogramų – beveik tiek, kiek tu! | Kas vilkėjo sunkius šarvus?
+🏰 Pilis | Aplink ją kasdavo griovį su vandeniu, kad priešai neprieitų. | Ką saugojo griovys su vandeniu?
+⛵ Vikingai | Plaukiojo ilgais laivais. Ragų ant šalmų jie iš tikrųjų nenešiojo. | Kas plaukiojo ilgais laivais?
+🐈 Egipto katė | Senovės Egipte katės buvo labai gerbiamos ir laikomos šventomis. | Kas Egipte buvo laikoma šventa?
+📄 Popierius | Išrastas Kinijoje prieš du tūkstančius metų. | Ką prieš du tūkstančius metų išrado kinai?
+📱 Mobilusis telefonas | Pats pirmasis svėrė daugiau nei kilogramą. | Kas anksčiau buvo sunkus, o dabar telpa kišenėje?
+💡 Lemputė | Kol jos nebuvo, vakarais žmonės degindavo žvakes. | Kas pakeitė žvakes?
+👑 Karalius Mindaugas | Pirmasis Lietuvos karalius. Jo šventę švenčiame liepos šeštąją. | Kas buvo pirmasis Lietuvos karalius?

@@ -1,6 +1,6 @@
 ﻿# Iš tools\quiz.txt, quiz-2.txt, phrases-more.json, phrases-levels.json, phrases-play.json, phrases-lab.json, phrases-mine.json, phrases-praise.json ir app\data\jokes.json, jokes2.json, english.json, stories.json
 # sukuria app\data\quiz.json ir app\data\phrases-extra.json (tekstai įgarsinimui; ID, prasidedantys „en:“, skaitomi anglišku balsu).
-# Google nenaudoja. Paleidžiamas automatiškai kartu su  .\tts.ps1 -Build
+# ir app\data\encyclopedia.json (iš tools\encyclopedia.txt). Google nenaudoja. Paleidžiamas automatiškai kartu su  .\tts.ps1 -Build
 #
 # quiz.txt formatas:
 #   # tema            (id iš QUIZ_TOPICS arba QUIZ_ELSEWHERE faile app\js\data.js)
@@ -57,12 +57,44 @@ foreach ($set in @(@('jk', 'jokes.json'), @('jk2', 'jokes2.json'))) {
 
 # kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos; piešimas, judėjimas, žaidimas dviese;
 # namelis, muzikos studija, tyrinėtojas, šeimos klausimai; knygelės, augintinis, misijos; pagyrimai)
-foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json', 'phrases-mine.json', 'phrases-praise.json', 'phrases-life.json') {
+foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json', 'phrases-mine.json', 'phrases-praise.json', 'phrases-life.json', 'phrases-world.json') {
     foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
         if ($phr.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
         $phr[$p.Name] = $p.Value
     }
 }
+
+# miestų, kūno dalių, organų ir sistemų pavadinimai bei klausimai „Kur yra …?“ (pavadinimai imami iš pačių žaidimų failų)
+function Add-Name([string]$pre, [string]$id, [string]$name, [bool]$ask) { $phr["${pre}:n:$id"] = "$name."; if ($ask) { $phr["${pre}:q:$id"] = "Kur yra $(if ($pre -eq 'ct') { $name } else { $name.Substring(0, 1).ToLower() + $name.Substring(1) })?" } }
+$cities = [regex]::Matches([IO.File]::ReadAllText("$Root\app\js\games\cities.js"), "([a-z]+): \['([^']+)', [\d.]+, [\d.]+,")
+foreach ($m in $cities) { Add-Name 'ct' $m.Groups[1].Value $m.Groups[2].Value $true; if (-not $phr["ct:f:$($m.Groups[1].Value)"]) { throw "miestui '$($m.Groups[2].Value)' trūksta fakto" } }
+$bodyJs = [IO.File]::ReadAllText("$Root\app\js\games\body.js"); $artJs = [IO.File]::ReadAllText("$Root\app\js\body-art.js")
+foreach ($m in [regex]::Matches($bodyJs, "([a-z]+): \['([^']+)', (?:\[\[|both)")) { Add-Name 'bp' $m.Groups[1].Value $m.Groups[2].Value $true }
+foreach ($m in [regex]::Matches($artJs, "(?m)([a-z]+): \{ name: '([^']+)', box")) { Add-Name 'bo' $m.Groups[1].Value $m.Groups[2].Value $true }
+foreach ($m in [regex]::Matches($artJs, "([a-z]+): \['([^']+)', \[")) { Add-Name 'bo' $m.Groups[1].Value $m.Groups[2].Value $false }
+foreach ($m in [regex]::Matches($artJs, "([a-z]+): \{ name: '([^']+)', icon")) { Add-Name 'bs' $m.Groups[1].Value $m.Groups[2].Value $false; $phr["bs:q:$($m.Groups[1].Value)"] = "Kur čia $($m.Groups[2].Value.ToLower())?" }
+
+# enciklopedija:  # id | pavadinimas | ženkliukas | spalva,  toliau 10 eilučių:  paveikslėlis Pavadinimas | tekstas | klausimas
+$ency = New-Object Collections.ArrayList; $lineNo = 0
+$ecArt = [regex]::Matches([IO.File]::ReadAllText("$Root\app\js\encyc-art.js"), "(?m)^  ([a-z]+): ") | ForEach-Object { 'ec:' + $_.Groups[1].Value }
+$pagesJs = [IO.File]::ReadAllText("$Root\app\js\pages-more.js") + [IO.File]::ReadAllText("$Root\app\js\pages-art.js")
+foreach ($line in [IO.File]::ReadAllLines("$PSScriptRoot\encyclopedia.txt")) {
+    $lineNo++; $line = $line.Trim(); if (-not $line) { continue }
+    $p = $line -split '\s*\|\s*'
+    if ($line.StartsWith('# ')) {
+        if ($p.Count -ne 4) { throw "enciklopedija, eilutė ${lineNo}: temai reikia 4 dalių" }
+        $cur = [ordered]@{ id = $p[0].Substring(2).Trim(); title = $p[1]; icon = $p[2]; color = $p[3]; facts = New-Object Collections.ArrayList }
+        [void]$ency.Add($cur); $phr["ec:t:$($cur.id)"] = "$($p[1])."; continue
+    }
+    $pic, $title = $p[0] -split '\s+', 2
+    if ($p.Count -ne 3 -or -not $title -or $p[2] -notmatch '\?$') { throw "enciklopedija, eilutė ${lineNo}: bloga struktūra" }
+    if (($pic -match '^[a-z]+$' -and $pic -notin $drawn) -or ($pic.StartsWith('ec:') -and $pic -notin $ecArt) -or ($pic.StartsWith('pg:') -and $pagesJs -notmatch "(?m)^  $($pic.Split('.')[1]): ")) { throw "enciklopedija, eilutė ${lineNo}: nėra piešinio '$pic'" }
+    $key = "$($cur.id):$($cur.facts.Count)"
+    $phr["qa:$title"] = "$title."; $phr["ec:f:$key"] = $p[1]; $phr["ec:q:$key"] = $p[2]
+    [void]$cur.facts.Add([ordered]@{ p = $pic; t = $title; f = $p[1]; q = $p[2] })
+}
+foreach ($t in $ency) { if ($t.facts.Count -ne 10) { throw "enciklopedija, tema '$($t.id)': reikia 10 faktų, yra $($t.facts.Count)" } }
+[IO.File]::WriteAllText("$Root\app\data\encyclopedia.json", (ConvertTo-Json @($ency) -Depth 6 -Compress), $utf8)
 
 # pasakos: scenos, pasirinkimai ir klausimai (kartu patikrinama, ar visi keliai kur nors veda)
 $stories = ConvertFrom-Json ([IO.File]::ReadAllText("$Root\app\data\stories.json"))
