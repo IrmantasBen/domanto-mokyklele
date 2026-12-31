@@ -201,7 +201,7 @@ export const TREASURES = ['💎', '👑', '🗝️', '🧭', '🔭', '🏺', '�
 export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas',
   'dinozaurai', 'pasakos', 'sportas', 'maistas', 'profesijos', 'muzika'];
 // Klausimų rinkiniai, kurie yra kitose skiltyse: tema -> pasaulis
-export const QUIZ_ELSEWHERE = { misles: 'riddles', masinos: 'cars', mandagumas: 'manners', saugiai: 'manners', kodeksas: 'manners', sveikuolis: 'health' };
+export const QUIZ_ELSEWHERE = { misles: 'riddles', masinos: 'cars', mandagumas: 'manners', saugiai: 'manners', kodeksas: 'manners', sveikuolis: 'health', organizmas: 'body' };
 const QUIZ_LEVELS = ['lengvi klausimai', 'sunkesni klausimai', 'žinovams', 'tikras iššūkis', 'viktorinos meistrams'];
 
 // Pasauliai ir jų žaidimai (žaidimų moduliai – js/games/*)
@@ -217,12 +217,14 @@ export const WORLDS = [
   { id: 'daily',   title: 'Kasdienybė', icon: '🏡', color: '#5468D4', games: ['clock', 'shop', 'feel'] },
   { id: 'manners', title: 'Geras elgesys', icon: '🤗', color: '#D9569B', games: ['qz_mandagumas', 'qz_saugiai', 'qz_kodeksas'] },
   { id: 'health',  title: 'Sveika mityba', icon: '🥗', color: '#4E9F3D', games: ['plate', 'sugar', 'qz_sveikuolis'] },
+  { id: 'body',    title: 'Mano kūnas', icon: 'bd:sirdis', color: '#D8475B', games: ['parts', 'organs', 'systems', 'qz_organizmas'] },
   { id: 'english', title: 'Anglų kalba', icon: 'flag:GB', color: '#2E5FC2', games: ['en_listen', 'en_word', 'en_pairs', 'en_num', 'en_count', 'en_color'] },
   { id: 'cars',    title: 'Mašinos', icon: '🏎️', color: '#D93A3A', games: ['car_logo', 'car_sign', 'car_park', 'qz_masinos'] },
   { id: 'riddles', title: 'Mįslės', icon: '🔮', color: '#A24BC9', games: ['qz_misles'] },
   { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8703A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
-  // toliau – skiltys su savo langu: js/travel.js, family.js, jokes.js, stories.js, draw.js, studio.js, duel.js, move.js
-  { id: 'travel',  title: 'Kelionė po Lietuvą', icon: '🧭', color: '#0E9F77', games: [] },
+  // toliau – skiltys su savo langu: js/travel.js, encyc.js, family.js, jokes.js, stories.js, draw.js, studio.js, duel.js, move.js
+  { id: 'travel',  title: 'Kelionė po Lietuvą', icon: '🧭', color: '#0E9F77', games: ['cities'] },
+  { id: 'encyc',   title: 'Enciklopedija', icon: '📚', color: '#2B7FB8', games: [] },
   { id: 'family',  title: 'Šeimos klausimai', icon: '👨‍👩‍👦', color: '#C94F7C', games: [] },
   { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },
   { id: 'stories', title: 'Pasakos', icon: '🐉', color: '#7C5CE6', games: [] },
@@ -282,6 +284,12 @@ export const GAME_INFO = {
   plate: ['Kasdien ar retkarčiais?', '🥦', ['vaisiai ir saldumynai', 'gėrimai', 'apsimetėliai', 'maisto grupės', 'sveikuolio lėkštė']],
   sugar: ['Cukraus detektyvas', '🔎', ['kur daugiau cukraus?', 'iš trijų', 'kiek kubelių?', 'kuo pakeisti?', '5 kubeliai per dieną']],
   qz_sveikuolis: ['Sveikuolio paslaptys', '💪', ['vanduo', 'vaisiai ir daržovės', 'cukrus ir dantys', 'geri įpročiai', 'iš kur jėgos?']],
+  parts: ['Kūno dalys', '🧍', ['galva, ranka, koja…', 'petys, kelis, blauzda…', 'veidas', 'plaštaka ir pirštai', 'kam ji reikalinga?']],
+  organs: ['Kas viduje?', 'bd:plauciai', ['5 organai', '8 organai', 'ką jis veikia?', 'sudėk į vietas', 'obuolio ir oro kelionė']],
+  systems: ['Kūno sistemos', 'bs:kraujotaka', ['atpažink', 'ką ji daro?', 'rūšiuok organus', 'spėk, kas nutiks', 'kas dabar dirba?']],
+  qz_organizmas: ['Kūno paslaptys', '🔬', ['pojūčiai', 'kaulai ir raumenys', 'širdis ir plaučiai', 'smegenys', 'nuostabus kūnas']],
+  cities: ['Lietuvos miestai', '🗺️', ['5 didieji miestai', '13 miestų', 'be užuominų', 'šiaurė, pietūs…', 'sudėk į žemėlapį']],
+  encyc: ['Enciklopedija', '📚', ['', '', '', '', '']],
   travel: ['Kelionė po Lietuvą', '🧭', ['bronzinis antspaudas', 'sidabrinis', 'auksinis', '', '']],
   en_listen: ['Klausyk ir rask', '👂', ['gyvūnai', 'ir maistas', 'visas klausimas', '5 paveikslėliai', 'visi žodžiai']],
   en_word: ['Kaip angliškai?', '💬', ['gyvūnai', 'maistas', 'daiktai ir gamta', 'panašūs žodžiai', 'mandagūs žodžiai']],

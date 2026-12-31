@@ -29,11 +29,13 @@ export const KINDS = {
   quiz: { icon: '🏆', title: 'Atsakyk į klausimus', units: ['klausimas', 'klausimai', 'klausimų'], games: gamesOf('quiz', 'riddles'), n: [10, 15, 25], go: 'world:quiz' },
   manners: { icon: '🤗', title: 'Mokykis gražaus elgesio', units: ['klausimas', 'klausimai', 'klausimų'], games: gamesOf('manners'), n: [6, 12, 24], go: 'world:manners' },
   health: { icon: '🥗', title: 'Tapk sveikuoliu', units: TASKS, games: gamesOf('health'), n: [10, 15, 25], go: 'world:health' },
+  body: { icon: 'bd:sirdis', title: 'Pažink savo kūną', units: TASKS, games: gamesOf('body'), n: [6, 12, 24], go: 'world:body' },
   adventure: { icon: '🗺️', title: 'Baik dienos nuotykį', units: ['nuotykis', 'nuotykiai', 'nuotykių'], event: 'adventure', n: [1, 2, 4], go: 'adventure', fun: true },
   move: { icon: '🤸', title: 'Pajudėk', units: ['kartas', 'kartai', 'kartų'], event: 'move', n: [2, 3, 5], go: 'own:move', fun: true },
   story: { icon: '🐉', title: 'Klausykis pasakų', units: ['pasaka', 'pasakos', 'pasakų'], event: 'story', n: [1, 2, 4], go: 'own:stories', fun: true },
   draw: { icon: '🎨', title: 'Nupiešk ir išsaugok', units: ['piešinys', 'piešiniai', 'piešinių'], event: 'draw', n: [1, 3, 5], go: 'own:draw', fun: true },
   travel: { icon: '🧭', title: 'Keliauk po Lietuvą', units: ['vieta', 'vietos', 'vietų'], event: 'travel', n: [1, 2, 4], go: 'own:travel', fun: true },
+  facts: { icon: '💡', title: 'Skaityk enciklopediją', units: ['puslapis', 'puslapiai', 'puslapių'], event: 'fact', n: [5, 10, 20], go: 'own:encyc', fun: true, quiet: true },          // quiet – apie kiekvieną puslapį nepranešama
   book: { icon: '📚', title: 'Sukurk knygelę', units: ['knygelė', 'knygelės', 'knygelių'], event: 'book', n: [1, 1, 2], go: 'books', fun: true },
   pet: { icon: '🐾', title: 'Rūpinkis augintiniu', units: ['diena', 'dienos', 'dienų'], event: 'pet', n: [2, 4, 5], go: 'pet', fun: true },
 };
@@ -74,6 +76,7 @@ store.onEvent((kind, d) => {
     const K = KINDS[x.k], add = done(x) ? 0 : K.event === kind ? 1 : kind === 'round' && K.games?.includes(d.game) ? d.tasks : 0;
     if (!add) continue;
     x.have = Math.min(x.n, x.have + add);
+    if (K.quiet && !done(x)) continue;
     out.push(done(x) ? { html: `🎯 Misija įvykdyta: ${K.title}!`, say: allDone(m) ? 'mis:all' : 'mis:one' } : { html: `🎯 ${K.title}: <b>${x.have} / ${x.n}</b>` });
   }
   return out;
