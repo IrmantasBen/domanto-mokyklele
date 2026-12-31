@@ -119,6 +119,7 @@ export const PETS = {
 };
 export const PET_IDS = Object.keys(PETS);
 const dims = (kind, stage) => (PETS[kind].dim || DIM)[stage];
+export const bodyDims = dims;                                 // kur galva ir kūnas – ten dedamos išdaigų dalys (js/pet-mess.js)
 
 // Kaklo papuošalai: (0, 0) – kaklo vidurys, plotis apie 60
 export const NECK = {

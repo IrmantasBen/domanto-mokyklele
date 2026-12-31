@@ -266,6 +266,9 @@ export const sfx = {
   splash() { hiss(0, 0.45, 'bandpass', 1100, 0.32); hiss(0.05, 0.3, 'highpass', 3000, 0.1); tone(420, 0.02, 0.2, 'sine', 0.12, 140); },
   pour() { [0, 1, 2, 3, 4, 5].forEach(i => tone(300 + i * 55, i * 0.12, 0.12, 'sine', 0.09, 420 + i * 70)); },
   chirp(f = 700) { tone(f, 0, 0.12, 'triangle', 0.16, f * 1.5); tone(f * 1.35, 0.14, 0.2, 'triangle', 0.15, f * 0.95); },      // augintinio „balsas“
+  fart() { [0, 0.06, 0.13, 0.19, 0.27, 0.36].forEach((t, i) => tone(128 - i * 9, t, 0.08, 'sawtooth', 0.15, 84 - i * 6)); tone(70, 0.44, 0.2, 'sawtooth', 0.12, 118); },      // augintinio išdaigoms
+  hic() { tone(300, 0, 0.09, 'sine', 0.26, 920); hiss(0.08, 0.04, 'bandpass', 1400, 0.14); },
+  boing() { tone(180, 0, 0.32, 'triangle', 0.2, 520); tone(520, 0.12, 0.26, 'sine', 0.12, 240); },
   crack() { [0, 0.09, 0.22].forEach(t => { hiss(t, 0.05, 'highpass', 2600, 0.35); tone(1500, t, 0.04, 'square', 0.05, 700); }); },
   scrub() { hiss(0, 0.12, 'bandpass', 3200, 0.1); },
   // vedlių „balsai“ pasirinkimo lange

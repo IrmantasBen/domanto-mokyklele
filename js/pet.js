@@ -1,6 +1,7 @@
 // Augintinis: vaikas išsirenka kiaušinį, iš jo išsirita gyvūnėlis ir auga nuo kasdienio mokymosi (sužaisti raundai) bei priežiūros.
 // Už žvaigždutes perkamas maistas, žaislai, puošmenos ir vietos. Užaugęs jis iškeliauja į sodą, o vaikas augina naują kiaušinį.
-// Augintinis niekada nesuserga ir nedingsta: ilgai neaplankytas jis tik būna alkanas ir išsipurvinęs.
+// Kasdien jis iškrečia kelias išdaigas (js/pet-mess.js), kurias vaikas sutvarko už kelias žvaigždutes, o to paties maisto du kartus iš eilės nevalgo.
+// Augintinis niekada nesuserga ir nedingsta: ilgai neaplankytas jis tik būna alkanas ir išsipurvinęs, o neišvalyta išdaiga tiesiog palaukia.
 // Frazės: petk:<rūšis>, petn:<vardo nr.>, petp:<vieta>, petw:<papuošalas>, pet:* – visa kita; daiktų pavadinimai – hm:* ir w:* iš kitų skilčių.
 import * as audio from './audio.js';
 import * as store from './store.js';
@@ -10,7 +11,8 @@ import { pic } from './art.js';
 import { addPics } from './pics.js';
 import { scene } from './story-art.js';
 import { payStars } from './pay.js';
-import { PETS, PET_IDS, NECK, NEST, petSVG, eggSVG, eyesAt } from './pet-art.js';
+import { PETS, PET_IDS, NECK, NEST, petSVG, eggSVG, eyesAt, bodyDims } from './pet-art.js';
+import { MESS, MESS_IDS, MESS_PHRASES, messNodes, trouble, countRound, solved } from './pet-mess.js';
 
 const STEPS = [0, 4, 24, 70];                                  // kiek augimo taškų reikia: išsiristi, paaugti, užaugti
 const ROUNDS_A_DAY = 6, MAX = 4;                               // kiek raundų per dieną augina; kiek telpa į vieną poreikį
@@ -52,8 +54,8 @@ function grow(p) {
 store.onEvent(kind => {
   const p = S().pet;
   if (kind !== 'round' || !p) return null;
-  const d = dayOf(p);
-  return d.rounds >= ROUNDS_A_DAY ? null : (d.rounds++, grow(p));
+  const d = dayOf(p), prank = countRound(p) ? { html: `${MESS[p.mess.now.id].icon} ${petName(p)} iškrėtė išdaigą! Eik pažiūrėti!`, say: 'pet:note:mess' } : null;
+  return [d.rounds >= ROUNDS_A_DAY ? null : (d.rounds++, grow(p)), prank].filter(Boolean);
 });
 // Pasirūpinta: poreikis pasipildo, o pirmą kartą per dieną dar ir paaugama
 function care(p, need, n) {
@@ -70,7 +72,8 @@ function care(p, need, n) {
 export const petFace = p => (p.stage ? petSVG(p.kind, p.color, p.stage, p.wear) : eggSVG(p.kind, p.color, Math.min(3, p.g)));
 export function petBadge() {
   const p = S().pet;
-  return !p ? '' : petReady(p) ? '❗' : { food: '🍎', clean: '🧽', joy: '⚽' }[wants(p)] || '';
+  const m = petReady(p) ? null : trouble(p);
+  return !p ? '' : petReady(p) ? '❗' : m ? MESS[m.id].icon : { food: '🍎', clean: '🧽', joy: '⚽' }[wants(p)] || '';
 }
 
 // ---------- kiaušinio pasirinkimas ----------
@@ -110,7 +113,7 @@ export function showPet(app, openTab) {
   if (!p) { showEggs(app); return; }
   if (!app.enter('pet-screen', 'pet', app.hub)) return;
   const { screen } = app;
-  let alive = true, busy = false, tab = null;
+  let alive = true, busy = false, tab = null, rubbed = 0, mess = null, parts = [];       // mess – dabartinė išdaiga, parts – kas dar neišvalyta
   const top = el('div', 'world-top'), title = el('h2', 'world-title'), growth = el('div', 'pill growth'), needs = el('div', 'pet-needs'), money = el('div', 'pill stars');
   top.append(button('round home', '<span>⬅</span>', app.back), title, growth, needs, money);
   const yard = el('div', 'pet-yard'), me = el('div', 'pet-me'), bubble = el('div', 'bubble pet-bubble'), shop = el('div', 'home-shop pet-shop');
@@ -136,7 +139,7 @@ export function showPet(app, openTab) {
     me.className = 'pet-me s' + p.stage;
     me.innerHTML = p.stage ? petSVG(p.kind, p.color, p.stage, p.wear) : `<div class="nest back">${NEST}</div>${eggSVG(p.kind, p.color, Math.min(3, p.g))}`;
     yard.append(me, bubble);
-    dirt();
+    dirt(); showMess();
   }
   // Purvo dėmės ant augintinio: kuo seniau maudytas, tuo jų daugiau
   function dirt() {
@@ -148,10 +151,11 @@ export function showPet(app, openTab) {
   const chirp = () => audio.sfx.chirp(CHIRP[p.kind] * [1, 1.35, 1.1, 0.8][p.stage]);
   function talk() {
     const w = wants(p);
+    if (mess) { audio.say((mess.paid ? 'messf:' : 'mess:') + mess.id); return; }
     audio.say(w ? { food: 'pet:hungry', clean: 'pet:dirty', joy: 'pet:bored' }[w] : p.stage === 3 && Math.random() < 0.4 ? 'pet:adult' : 'pet:hi:' + (1 + rnd(3)));
   }
-  tap(me, () => {
-    if (busy) return;
+  tap(me, e => {
+    if (busy || mess && (mess.paid || touched(e).length)) return;
     if (!p.stage) {
       if (petReady(p)) return hatch();
       audio.sfx.crack(); animate(me, 'egg-shake', 700);
@@ -198,7 +202,7 @@ export function showPet(app, openTab) {
   }
 
   // ---------- skirtukai ----------
-  const TABS = [['food', '🍎'], ['wash', '🛁'], ['toys', '⚽'], ['wear', '🎀'], ['places', '🏞️'], ['garden', '🌳']];
+  const TABS = [['food', '🍎'], ['wash', '🛁'], ['toys', '⚽'], ['wear', '🎀'], ['places', '🏞️'], ['pranks', '🙈'], ['garden', '🌳']];
   const own = (cat, id) => p.own.includes(cat + ':' + id);
   const row = el('div', 'shop-row'), tabs = el('div', 'shop-tabs');
   function open(id) {
@@ -207,7 +211,7 @@ export function showPet(app, openTab) {
     tab = id;
     if (!tabs.isConnected) {
       shop.innerHTML = ''; tabs.innerHTML = '';
-      TABS.forEach(([t, icon]) => { const b = button('shop-tab', icon, () => { audio.sfx.tap(); open(t); if (t === 'wash') audio.say(me.querySelector('.dirt') ? 'pet:wash' : 'pet:isclean'); }); b.dataset.cat = t; tabs.appendChild(b); });
+      TABS.forEach(([t, icon]) => { const b = button('shop-tab', icon, () => { audio.sfx.tap(); open(t); if (t === 'wash') audio.say(me.querySelector('.dirt') ? 'pet:wash' : 'pet:isclean'); if (t === 'pranks') audio.say('pet:mess:book'); }); b.dataset.cat = t; tabs.appendChild(b); });
       shop.append(tabs, row);
     }
     tabs.querySelectorAll('.shop-tab').forEach(b => { b.classList.toggle('on', b.dataset.cat === id); b.classList.toggle('ready', b.dataset.cat === 'garden' && p.stage === 3); });
@@ -218,10 +222,18 @@ export function showPet(app, openTab) {
       c.dataset.id = itemId; c.append(el('b', '', has ? (on ? '✔' : cat === 'toys' ? '▶' : '📦') : `⭐ ${price}`)); if (fav) c.append(el('i', 'fav', '💛'));
       row.appendChild(c);
     };
-    if (id === 'food') FOOD.forEach(f => card('food', f[0], pic(f[1]), f[2], false, false, () => buy(f, () => feed(f)), PETS[p.kind].food === f[0]));
+    if (id === 'food') FOOD.forEach(f => { card('food', f[0], pic(f[1]), f[2], false, false, () => buy(f, () => feed(f)), PETS[p.kind].food === f[0]); row.lastChild.classList.toggle('same', p.ate === f[0]); });
     if (id === 'toys') TOYS.forEach(t => { const has = !t[2] || own('toys', t[0]); card('toys', t[0], pic(t[1]), t[2], has, false, () => (has ? play(t) : buy(t, () => { p.own.push('toys:' + t[0]); open(id); play(t); }))); });
     if (id === 'wear') WEAR.forEach(w => { const has = own('wear', w[0]), slot = w[1].split(':')[0], on = p.wear[slot] === w[0]; card('wear', w[0], pic(w[1]), w[2], has, on, () => (has ? dress(w, !on) : buy(w, () => { p.own.push('wear:' + w[0]); dress(w, true); }))); });
     if (id === 'places') PLACES.forEach(([b, price]) => { const has = !price || own('places', b); card('places', b, el('div', 'pic place', scene(b)), price, has, p.place === b, () => (has ? move(b) : buy([b, null, price, 'petp:' + b], () => { p.own.push('places:' + b); move(b); }, el('div', 'pic place', scene(b))))); });
+    if (id === 'pranks') {
+      const { seen } = S().pranks;
+      row.append(el('div', 'prank-count', `<span>🙈</span><b>${Object.keys(seen).length} / ${MESS_IDS.length}</b>`));
+      MESS_IDS.forEach(k => {
+        const c = button('shop-card prank' + (seen[k] ? '' : ' unknown'), seen[k] ? pic('mess:' + k) : pic('❓'), () => { if (seen[k]) { audio.sfx[MESS[k].sound](); app.later(() => audio.say('mess:' + k), 350); } else { audio.sfx.flip(); animate(c, 'shake', 500); audio.say('pet:mess:unknown'); } });
+        c.dataset.id = k; c.title = seen[k] ? MESS[k].title : ''; row.appendChild(c);
+      });
+    }
     if (id === 'wash') row.append(el('div', 'wash-tip', '<span>🧽</span><b>Trink kempine, kol dėmės dings!</b>'));
   }
   function eggShop() {
@@ -232,8 +244,9 @@ export function showPet(app, openTab) {
     if (left) shop.append(button('egg-go', '<span>🎮</span><b>Žaisk ir sušildyk!</b>', () => { audio.sfx.tap(); app.hub(); }));
     me.classList.toggle('wobble', !left);
   }
-  function buy([, p1, price, say], done, node) {
-    if (tab === 'food' && level(p, 'food') >= MAX) { audio.sfx.tap(); animate(me, 'pet-no', 600); audio.say('pet:full'); return; }
+  function buy([id, p1, price, say], done, node) {
+    const no = tab !== 'food' ? null : level(p, 'food') >= MAX ? 'pet:full' : p.ate === id ? 'pet:same:' + (1 + rnd(2)) : null;
+    if (no) { audio.sfx.tap(); animate(me, 'pet-no', 600); audio.say(no); return; }
     if (store.purse() < price) { audio.sfx.bad(); audio.say(say, 'pet:poor'); return; }
     const paid = () => { store.spend(price); status(); done(); };
     if (price === 1) { audio.sfx.count(1); audio.say(say); paid(); return; }              // vienos žvaigždutės skaičiuoti nereikia
@@ -249,18 +262,80 @@ export function showPet(app, openTab) {
     await wait(40); if (!alive) return;
     f.style.top = 100 * eyesAt(p.kind, p.stage) + 8 + '%';
     for (let i = 0; i < 3; i++) { await wait(i ? 270 : 620); if (!alive) return; audio.sfx.munch(); animate(me, 'pet-munch', 240); f.style.setProperty('--k', 0.75 - i * 0.3); }
-    f.remove(); busy = false;
+    f.remove(); busy = false; p.ate = id;
     care(p, 'food', fav ? 2 : 1);
     burst(me); after(fav ? 'pet:fav' : 'pet:yum');
   }
-  function after(say) {
+  function after(...say) {
     status(); if (tab) open(tab);
     if (petReady(p)) { app.later(growUp, 900); return; }
-    audio.say(say);
+    audio.say(...say);
   }
-  let rubbed = 0;
+
+  // ---------- išdaigos: sumokama už įrankį, tada bėda nutrinama ar surenkama pirštu ----------
+  function showMess() {
+    yard.querySelectorAll('.mess, .pet-fix, .mess-tool').forEach(n => n.remove());
+    parts = []; mess = trouble(p); yard.dataset.m = mess && MESS[mess.id].cls || '';
+    if (!mess) return;
+    parts = messNodes(mess.id, bodyDims(p.kind, p.stage), me, yard); me.style.setProperty('--f', 1);
+    if (mess.paid) takeTool(); else offer();
+  }
+  function offer() {
+    const M = MESS[mess.id], box = el('div', 'pet-fix'), far = store.purse() < M.price, b = button('fix-go' + (far ? ' far' : ''), pic(M.tool), fix);
+    b.append(el('b', '', `⭐ ${M.price}`)); box.append(b);
+    if (far) box.append(button('fix-play', '🎮', () => { audio.sfx.tap(); app.hub(); }));       // trūksta žvaigždučių – yra kur jų užsidirbti
+    yard.append(box);
+  }
+  function fix() {
+    if (busy || !mess || mess.paid || document.querySelector('.overlay.pay')) return;
+    const M = MESS[mess.id], say = 'messt:' + mess.id;
+    if (store.purse() < M.price) { audio.sfx.bad(); audio.say(say, 'pet:mess:poor'); return; }
+    audio.sfx.tap();
+    payStars({ node: pic(M.tool), price: M.price, say: [say], onPaid() {
+      if (!mess || mess.paid) return;
+      store.spend(M.price); mess.paid = true; store.save(); status(); if (tab) open(tab);
+      takeTool(); audio.say('messf:' + mess.id);
+    } });
+  }
+  function takeTool() {
+    yard.querySelector('.pet-fix')?.remove();
+    const t = el('div', 'mess-tool'); t.appendChild(pic(MESS[mess.id].tool)); yard.appendChild(t);
+    requestAnimationFrame(() => { if (parts[0]) { const q = parts[0].getBoundingClientRect(); toolAt(q.left + q.width / 2, q.top + q.height / 2); } });
+  }
+  function toolAt(x, y) { const t = yard.querySelector('.mess-tool'), r = yard.getBoundingClientRect(); if (t) { t.style.left = x - r.left + 'px'; t.style.top = y - r.top + 'px'; } }
+  function touched(e) {
+    const pad = Math.min(innerWidth, innerHeight) * 0.02;
+    return e.target.closest?.('.btn') ? [] : parts.filter(n => { const q = n.getBoundingClientRect(); return Math.abs(q.left + q.width / 2 - e.clientX) < q.width / 2 + pad && Math.abs(q.top + q.height / 2 - e.clientY) < q.height / 2 + pad; });
+  }
+  function rubMess(e) {
+    const hit = touched(e), down = e.type === 'pointerdown', M = MESS[mess.id];
+    if (!mess.paid) { if (down && hit.length) fix(); return; }
+    toolAt(e.clientX, e.clientY);
+    if (!hit.length) return;
+    for (const n of hit) {
+      n._left -= (down ? 0.4 : 0.09) / n._hard; n.style.setProperty('--left', Math.max(0, n._left));
+      if (n._left > 0) continue;
+      parts = parts.filter(x => x !== n); n.classList.add('gone'); audio.sfx.pop(); setTimeout(() => n.remove(), 350);
+    }
+    me.style.setProperty('--f', parts.length ? parts.reduce((a, n) => a + n._left, 0) / parts.length : 0);
+    const now = performance.now();
+    if (down || now - rubbed > 130) { rubbed = now; if (down) audio.sfx[M.sound](); else audio.sfx.scrub(); }
+    if (!parts.length) tidy();
+  }
+  async function tidy() {
+    const id = mess.id, all = solved(p);
+    busy = true; mess = null; yard.dataset.m = '';
+    yard.querySelector('.mess-tool')?.remove();
+    care(p, 'joy', 1); status();
+    audio.sfx.sparkle(); confetti(50); animate(me, 'pet-jump', 1800);
+    await wait(700); if (!alive) return;
+    busy = false; burst(me); chirp(); if (all) confetti();
+    after('messd:' + id, all ? 'pet:mess:all' : null);
+  }
+
   yard.addEventListener('pointermove', rub); yard.addEventListener('pointerdown', rub);
   function rub(e) {
+    if (mess && !busy) { if (e.type === 'pointerdown' || e.buttons || e.pointerType !== 'mouse') rubMess(e); if (!mess || mess.paid) return; }
     if (tab !== 'wash' || busy || (e.type === 'pointermove' && !e.buttons && e.pointerType === 'mouse')) return;
     const r = me.getBoundingClientRect(), near = r.width * 0.12;
     let hit = false;
@@ -311,7 +386,7 @@ export function showPet(app, openTab) {
   if (!p.stage) { app.later(() => audio.say(petReady(p) ? 'pet:egg:ready' : p.g >= 2 ? 'pet:egg:warm' : 'pet:egg:hi'), 350); return; }
   if (p.name == null) { busy = true; app.later(() => { askName(); audio.say('pet:hatched'); }, 400); return; }
   if (petReady(p)) { app.later(growUp, 700); return; }
-  app.later(() => { chirp(); app.later(talk, 450); }, 300);
+  app.later(() => { if (mess) audio.sfx[MESS[mess.id].sound](); else chirp(); app.later(talk, 450); }, 300);
 }
 
 // ---------- sodas: užaugę augintiniai ir visa kolekcija ----------
@@ -362,4 +437,5 @@ export function showGarden(app) {
 
 export const PET_PHRASES = ['pet:egg:pick', 'pet:egg:hi', 'pet:egg:warm', 'pet:egg:ready', 'pet:note:egg', 'pet:note:grow', 'pet:hatched', 'pet:named', 'pet:grow:2', 'pet:grow:3', 'pet:hi:1', 'pet:hi:2', 'pet:hi:3', 'pet:hungry', 'pet:dirty', 'pet:bored',
   'pet:full', 'pet:yum', 'pet:fav', 'pet:clean', 'pet:isclean', 'pet:wash', 'pet:fun', 'pet:pretty', 'pet:place', 'pet:poor', 'pet:adult', 'pet:release', 'pet:newegg', 'pet:notyet', 'pet:garden', 'pet:garden:empty',
+  'pet:note:mess', 'pet:mess:poor', 'pet:mess:book', 'pet:mess:unknown', 'pet:mess:all', 'pet:same:1', 'pet:same:2', ...MESS_PHRASES,
   ...PET_IDS.map(k => 'petk:' + k), ...NAMES.map((_, i) => 'petn:' + i), ...PLACES.map(x => 'petp:' + x[0]), ...[...FOOD, ...TOYS, ...WEAR].map(x => x[3])];
