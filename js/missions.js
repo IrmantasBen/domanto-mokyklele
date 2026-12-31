@@ -27,10 +27,13 @@ export const KINDS = {
   english: { icon: 'flag:GB', title: 'Mokykis angliškai', units: TASKS, games: gamesOf('english'), n: [10, 15, 25], go: 'world:english' },
   cars: { icon: '🏎️', title: 'Mašinų užduotys', units: TASKS, games: gamesOf('cars'), n: [5, 10, 15], go: 'world:cars' },
   quiz: { icon: '🏆', title: 'Atsakyk į klausimus', units: ['klausimas', 'klausimai', 'klausimų'], games: gamesOf('quiz', 'riddles'), n: [10, 15, 25], go: 'world:quiz' },
+  manners: { icon: '🤗', title: 'Mokykis gražaus elgesio', units: ['klausimas', 'klausimai', 'klausimų'], games: gamesOf('manners'), n: [6, 12, 24], go: 'world:manners' },
+  health: { icon: '🥗', title: 'Tapk sveikuoliu', units: TASKS, games: gamesOf('health'), n: [10, 15, 25], go: 'world:health' },
   adventure: { icon: '🗺️', title: 'Baik dienos nuotykį', units: ['nuotykis', 'nuotykiai', 'nuotykių'], event: 'adventure', n: [1, 2, 4], go: 'adventure', fun: true },
   move: { icon: '🤸', title: 'Pajudėk', units: ['kartas', 'kartai', 'kartų'], event: 'move', n: [2, 3, 5], go: 'own:move', fun: true },
   story: { icon: '🐉', title: 'Klausykis pasakų', units: ['pasaka', 'pasakos', 'pasakų'], event: 'story', n: [1, 2, 4], go: 'own:stories', fun: true },
   draw: { icon: '🎨', title: 'Nupiešk ir išsaugok', units: ['piešinys', 'piešiniai', 'piešinių'], event: 'draw', n: [1, 3, 5], go: 'own:draw', fun: true },
+  travel: { icon: '🧭', title: 'Keliauk po Lietuvą', units: ['vieta', 'vietos', 'vietų'], event: 'travel', n: [1, 2, 4], go: 'own:travel', fun: true },
   book: { icon: '📚', title: 'Sukurk knygelę', units: ['knygelė', 'knygelės', 'knygelių'], event: 'book', n: [1, 1, 2], go: 'books', fun: true },
   pet: { icon: '🐾', title: 'Rūpinkis augintiniu', units: ['diena', 'dienos', 'dienų'], event: 'pet', n: [2, 4, 5], go: 'pet', fun: true },
 };

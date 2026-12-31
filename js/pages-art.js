@@ -6,17 +6,17 @@ const e = (x, y, a, b, rot = 0) => `<ellipse class="r" cx="${x}" cy="${y}" rx="$
 const m = d => r(d, 'transform="matrix(-1 0 0 1 200 0)"');            // ta pati sritis veidrodyje (ašis x = 100)
 const both = d => r(d) + m(d);
 const ln = d => `<path d="${d}" fill="none"/>`;
-const eye = (x, y, rad = 3) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${INK}" stroke="none"/><circle cx="${x + rad * 0.35}" cy="${y - rad * 0.35}" r="${rad * 0.35}" fill="#fff" stroke="none"/>`;
-const eyes = (a, b, y, rad) => eye(a, y, rad) + eye(b, y, rad);
-const page = body => `<svg viewBox="0 0 200 125" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
-const F = n => Math.round(n * 10) / 10;
-const range = n => Array.from({ length: n }, (_, i) => i);
-const box = (x, y, w, h, q = 0) => (q ? `M${x + q} ${y}H${x + w - q}Q${x + w} ${y} ${x + w} ${y + q}V${y + h - q}Q${x + w} ${y + h} ${x + w - q} ${y + h}H${x + q}Q${x} ${y + h} ${x} ${y + h - q}V${y + q}Q${x} ${y} ${x + q} ${y}Z` : `M${x} ${y}H${x + w}V${y + h}H${x}Z`);
+export const eye = (x, y, rad = 3) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${INK}" stroke="none"/><circle cx="${x + rad * 0.35}" cy="${y - rad * 0.35}" r="${rad * 0.35}" fill="#fff" stroke="none"/>`;
+export const eyes = (a, b, y, rad) => eye(a, y, rad) + eye(b, y, rad);
+export const page = body => `<svg viewBox="0 0 200 125" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+export const F = n => Math.round(n * 10) / 10;
+export const range = n => Array.from({ length: n }, (_, i) => i);
+export const box = (x, y, w, h, q = 0) => (q ? `M${x + q} ${y}H${x + w - q}Q${x + w} ${y} ${x + w} ${y + q}V${y + h - q}Q${x + w} ${y + h} ${x + w - q} ${y + h}H${x + q}Q${x} ${y + h} ${x} ${y + h - q}V${y + q}Q${x} ${y} ${x + q} ${y}Z` : `M${x} ${y}H${x + w}V${y + h}H${x}Z`);
 const land = y => r(`M0 0H200V${y + 6}H0Z`) + r(`M0 ${y} Q50 ${y - 5} 100 ${y} T200 ${y} V125 H0Z`);
 const sea = y => r(`M0 0H200V${y + 6}H0Z`) + r(`M0 ${y} Q12 ${y - 7} 25 ${y} T50 ${y} T75 ${y} T100 ${y} T125 ${y} T150 ${y} T175 ${y} T200 ${y} V125 H0Z`);
 const cloud = (x, y, k = 1) => r(`M${F(x - 16 * k)} ${F(y + 6 * k)} Q${F(x - 24 * k)} ${F(y - 4 * k)} ${F(x - 11 * k)} ${F(y - 5 * k)} Q${F(x - 7 * k)} ${F(y - 15 * k)} ${F(x + 3 * k)} ${F(y - 9 * k)} Q${F(x + 15 * k)} ${F(y - 11 * k)} ${F(x + 14 * k)} ${F(y - 1 * k)} Q${F(x + 23 * k)} ${F(y + 5 * k)} ${F(x + 12 * k)} ${F(y + 6 * k)}Z`);
 const sun = (x, y, k = 11) => c(x, y, k) + ln(range(8).map(i => { const a = i * Math.PI / 4; return `M${F(x + Math.cos(a) * (k + 4))} ${F(y + Math.sin(a) * (k + 4))}L${F(x + Math.cos(a) * (k + 9))} ${F(y + Math.sin(a) * (k + 9))}`; }).join(''));
-const starD = (x, y, R, q = 0.45, n = 5, turn = 0) => range(n * 2).map(i => { const a = -Math.PI / 2 + turn + i * Math.PI / n, k = i % 2 ? R * q : R; return `${i ? 'L' : 'M'}${F(x + k * Math.cos(a))} ${F(y + k * Math.sin(a))}`; }).join('') + 'Z';
+export const starD = (x, y, R, q = 0.45, n = 5, turn = 0) => range(n * 2).map(i => { const a = -Math.PI / 2 + turn + i * Math.PI / n, k = i % 2 ? R * q : R; return `${i ? 'L' : 'M'}${F(x + k * Math.cos(a))} ${F(y + k * Math.sin(a))}`; }).join('') + 'Z';
 const star = (x, y, R) => r(starD(x, y, R));
 const heart = (x, y, k) => r(`M${x} ${F(y + 9 * k)} C${F(x - 13 * k)} ${y} ${F(x - 9 * k)} ${F(y - 9 * k)} ${F(x - 4 * k)} ${F(y - 8 * k)} Q${F(x - k)} ${F(y - 7 * k)} ${x} ${F(y - 4 * k)} Q${F(x + k)} ${F(y - 7 * k)} ${F(x + 4 * k)} ${F(y - 8 * k)} C${F(x + 9 * k)} ${F(y - 9 * k)} ${F(x + 13 * k)} ${y} ${x} ${F(y + 9 * k)}Z`);
 // Žiedlapiai aplink tašką: n vienetų, atstumas R, pusašės a × b

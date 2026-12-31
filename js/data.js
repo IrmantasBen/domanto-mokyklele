@@ -201,7 +201,7 @@ export const TREASURES = ['💎', '👑', '🗝️', '🧭', '🔭', '🏺', '�
 export const QUIZ_TOPICS = ['lietuva', 'vilnius', 'pasaulis', 'gyvunai', 'gamta', 'kosmosas', 'kunas', 'saugumas',
   'dinozaurai', 'pasakos', 'sportas', 'maistas', 'profesijos', 'muzika'];
 // Klausimų rinkiniai, kurie yra kitose skiltyse: tema -> pasaulis
-export const QUIZ_ELSEWHERE = { misles: 'riddles', masinos: 'cars' };
+export const QUIZ_ELSEWHERE = { misles: 'riddles', masinos: 'cars', mandagumas: 'manners', saugiai: 'manners', kodeksas: 'manners', sveikuolis: 'health' };
 const QUIZ_LEVELS = ['lengvi klausimai', 'sunkesni klausimai', 'žinovams', 'tikras iššūkis', 'viktorinos meistrams'];
 
 // Pasauliai ir jų žaidimai (žaidimų moduliai – js/games/*)
@@ -215,11 +215,14 @@ export const WORLDS = [
   { id: 'logic',   title: 'Galvosūkiai', icon: '🧩', color: '#14B8C4', games: ['robot', 'maze', 'sort', 'pattern', 'odd', 'shadow'] },
   { id: 'science', title: 'Tyrinėtojas', icon: '🔬', color: '#2E8B57', games: ['float', 'paint', 'plant', 'season'] },
   { id: 'daily',   title: 'Kasdienybė', icon: '🏡', color: '#5468D4', games: ['clock', 'shop', 'feel'] },
+  { id: 'manners', title: 'Geras elgesys', icon: '🤗', color: '#D9569B', games: ['qz_mandagumas', 'qz_saugiai', 'qz_kodeksas'] },
+  { id: 'health',  title: 'Sveika mityba', icon: '🥗', color: '#4E9F3D', games: ['plate', 'sugar', 'qz_sveikuolis'] },
   { id: 'english', title: 'Anglų kalba', icon: 'flag:GB', color: '#2E5FC2', games: ['en_listen', 'en_word', 'en_pairs', 'en_num', 'en_count', 'en_color'] },
   { id: 'cars',    title: 'Mašinos', icon: '🏎️', color: '#D93A3A', games: ['car_logo', 'car_sign', 'car_park', 'qz_masinos'] },
   { id: 'riddles', title: 'Mįslės', icon: '🔮', color: '#A24BC9', games: ['qz_misles'] },
   { id: 'quiz',    title: 'Viktorina', icon: '🏆', color: '#E8703A', games: QUIZ_TOPICS.map(t => 'qz_' + t) },
-  // toliau – skiltys su savo langu: js/family.js, jokes.js, stories.js, draw.js, studio.js, duel.js, move.js
+  // toliau – skiltys su savo langu: js/travel.js, family.js, jokes.js, stories.js, draw.js, studio.js, duel.js, move.js
+  { id: 'travel',  title: 'Kelionė po Lietuvą', icon: '🧭', color: '#0E9F77', games: [] },
   { id: 'family',  title: 'Šeimos klausimai', icon: '👨‍👩‍👦', color: '#C94F7C', games: [] },
   { id: 'jokes',   title: 'Juokeliai', icon: '😂', color: '#7DB928', games: [] },
   { id: 'stories', title: 'Pasakos', icon: '🐉', color: '#7C5CE6', games: [] },
@@ -273,6 +276,13 @@ export const GAME_INFO = {
   clock: ['Kiek valandų?', '🕐', ['sveikos valandos', 'pusvalandžiai', 'dienos eilė', 'ketvirčiai', 'kiek bus po…?']],
   shop: ['Parduotuvė', '🛒', ['2 prekės', '3 prekės', 'iš atminties, su grąža', '4 prekės', 'grąža iš 20 €']],
   feel: ['Kaip jaučiasi?', '😊', ['3 jausmai', '6 jausmai', 'kaip pasielgti', 'nauji jausmai', 'sunkūs sprendimai']],
+  qz_mandagumas: ['Stebuklingi žodžiai', '🙏', ['ačiū ir prašau', 'atsiprašau', 'labas ir skanaus', 'ką pasakysi?', 'kas pamiršta?']],
+  qz_saugiai: ['Saugiai elkis', '🛡️', ['svetimi žmonės', 'namie', 'jei pasiklydai', 'kūnas ir paslaptys', 'gudrūs atvejai']],
+  qz_kodeksas: ['Gražu ar negražu?', '👍', ['prie stalo', 'namie', 'darželyje', 'tarp žmonių', 'tikras draugas']],
+  plate: ['Kasdien ar retkarčiais?', '🥦', ['vaisiai ir saldumynai', 'gėrimai', 'apsimetėliai', 'maisto grupės', 'sveikuolio lėkštė']],
+  sugar: ['Cukraus detektyvas', '🔎', ['kur daugiau cukraus?', 'iš trijų', 'kiek kubelių?', 'kuo pakeisti?', '5 kubeliai per dieną']],
+  qz_sveikuolis: ['Sveikuolio paslaptys', '💪', ['vanduo', 'vaisiai ir daržovės', 'cukrus ir dantys', 'geri įpročiai', 'iš kur jėgos?']],
+  travel: ['Kelionė po Lietuvą', '🧭', ['bronzinis antspaudas', 'sidabrinis', 'auksinis', '', '']],
   en_listen: ['Klausyk ir rask', '👂', ['gyvūnai', 'ir maistas', 'visas klausimas', '5 paveikslėliai', 'visi žodžiai']],
   en_word: ['Kaip angliškai?', '💬', ['gyvūnai', 'maistas', 'daiktai ir gamta', 'panašūs žodžiai', 'mandagūs žodžiai']],
   en_pairs: ['Angliškos poros', '🃏', ['3 poros', '4 poros', '6 porų', '8 poros', '10 porų']],
