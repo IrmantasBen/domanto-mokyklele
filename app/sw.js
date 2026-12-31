@@ -1,7 +1,7 @@
 // Darbas be interneto: visi failai talpinami planšetėje. Pakeitus žaidimą – padidinti VERSION.
-const VERSION = 'dm-v1.13.0';
+const VERSION = 'dm-v1.14.0';
 // Balsas (apie 40 MB) laikomas atskirai ir siunčiamas iš naujo tik jam pasikeitus. Šią reikšmę pats įrašo tools\deploy.ps1.
-const AUDIO = 'dm-audio-a034eac3';
+const AUDIO = 'dm-audio-a422075d';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'data/phrases.json',
   'data/phrases-extra.json', 'data/quiz.json', 'data/jokes.json', 'data/jokes2.json', 'data/english.json',

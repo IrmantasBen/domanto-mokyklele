@@ -2,14 +2,14 @@
 # API raktas: tools\tts-key.txt (viena eilutė). Raktas niekur nespausdinamas.
 # Naudojimas:
 #   .\tts.ps1 -Voices                                         # parodo prieinamus lt-LT balsus
-#   .\tts.ps1 -Text "Labas, Domantai!" -Out test.mp3          # viena frazė (test.ogg – geresnės kokybės, kaip pagyrimai)
+#   .\tts.ps1 -Text "Labas, Domantai!" -Out test.ogg          # viena frazė (kaip žaidime; test.mp3 – prastesnės kokybės)
 #   .\tts.ps1 -Build                                          # visos frazės: phrases.json -> app\audio\pack.bin + index.json,
 #                                                             # viktorina ir juokeliai (phrases-extra.json) -> extra.bin + extra.json
 #   .\tts.ps1 -Usage                                          # kiek simbolių šį mėnesį jau išsiųsta
 #
 # NEMOKAMAS LIMITAS: Google Chirp 3 HD balsams nemokamai duoda 1 000 000 simbolių per mėnesį.
 # Šis skriptas pats skaičiuoja kiekvieną išsiųstą simbolį (ir pakartojimus) faile tools\tts-usage.json ir
-# sustoja PRIEŠ siųsdamas, jei būtų viršyta $MonthlyLimit riba (200 000, t. y. penktadalis nemokamo kiekio).
+# sustoja PRIEŠ siųsdamas, jei būtų viršyta $MonthlyLimit riba (800 000, t. y. 80 % nemokamo kiekio).
 # Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto ir groja iš planšetės.
 param(
     [string]$Text,
@@ -17,11 +17,11 @@ param(
     [switch]$Build,
     [switch]$Voices,
     [switch]$Usage,
-    [int]$MonthlyLimit = 200000,
-    [string]$Voice = 'lt-LT-Chirp3-HD-Leda',
-    [string]$EnglishVoice = 'en-GB-Chirp3-HD-Leda',    # frazėms, kurių ID prasideda „en:“
-    [double]$Rate = 0.92,
-    [double]$PraiseRate = 1.0                           # pagyrimai – gyvesni ir geresnės kokybės (Opus)
+    [int]$MonthlyLimit = 800000,
+    [string]$Voice = 'lt-LT-Chirp3-HD-Achird',         # bendras balsas – drakoniuko Liepsniaus (nuo 1.14.0; anksčiau Leda, MP3, tempas 0.92)
+    [string]$EnglishVoice = 'en-GB-Chirp3-HD-Achird',  # frazėms, kurių ID prasideda „en:“
+    [double]$Rate = 1.0,
+    [double]$SlowRate = 0.92                            # raidės, skiemenys, skaitomi žodžiai, skaičiai ir angliški žodžiai – lėčiau
 )
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -36,9 +36,9 @@ $Api = 'https://texttospeech.googleapis.com/v1'
 $GuideVoices = @{}
 (ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'guide-voices.json')))).PSObject.Properties | ForEach-Object { $GuideVoices[$_.Name] = "lt-LT-Chirp3-HD-$($_.Value)" }
 function Get-Style([string]$id) {
-    $praise = $id -match '^(ok|okd|end|endp|endk|pr[fhmstw]|en:pr|mas:(?!pick|invite)[a-z]+)(:|$)'
+    $slow = $id -cmatch '^(abc|l|find|syl|w|n|en)(:|$)' -and $id -notmatch '^en:pr(:|$)'
     $name = if ($id.StartsWith('en:')) { $EnglishVoice } elseif ($id -match '^(?:mas|prm):([a-z]+)' -and $GuideVoices[$Matches[1]]) { $GuideVoices[$Matches[1]] } else { $Voice }
-    @{ Voice = $name; Rate = $(if ($praise) { $PraiseRate } else { $Rate }); HQ = $praise }
+    @{ Voice = $name; Rate = $(if ($slow) { $SlowRate } else { $Rate }) }
 }
 
 # ---- nemokamo limito saugiklis ----
@@ -71,16 +71,16 @@ function Show-Usage {
 }
 if ($Usage) { Show-Usage; return }
 
-function Get-Body([string]$text, [string]$name = $Voice, [double]$speed = $Rate, [bool]$hq = $false) {
+function Get-Body([string]$text, [string]$name = $Voice, [double]$speed = $Rate) {
     @{
         input       = @{ text = $text }
         voice       = @{ languageCode = $name.Substring(0, 5); name = $name }
-        audioConfig = @{ audioEncoding = $(if ($hq) { 'OGG_OPUS' } else { 'MP3' }); speakingRate = $speed; sampleRateHertz = 24000 }
+        audioConfig = @{ audioEncoding = $(if ($Out -like '*.mp3') { 'MP3' } else { 'OGG_OPUS' }); speakingRate = $speed; sampleRateHertz = 24000 }
     } | ConvertTo-Json -Depth 5
 }
 
 function Invoke-Tts([string]$text) {
-    $body = if ($Out -like '*.ogg') { Get-Body $text $Voice $PraiseRate $true } else { Get-Body $text }
+    $body = Get-Body $text
     Register-Chars $text.Length
     $resp = Invoke-RestMethod -Method Post -Uri "$Api/text:synthesize" -Headers @{ 'X-Goog-Api-Key' = $Key } `
         -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
@@ -116,7 +116,7 @@ if ($Build) {
         $json = [IO.File]::ReadAllText((Join-Path $Root "app\data\$($set.Src)"), [Text.Encoding]::UTF8)
         (ConvertFrom-Json $json).PSObject.Properties | ForEach-Object {
             $style = Get-Style $_.Name
-            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src; Voice = $style.Voice; Rate = $style.Rate; HQ = $style.HQ }
+            [pscustomobject]@{ Id = $_.Name; Text = $_.Value; Src = $set.Src; Voice = $style.Voice; Rate = $style.Rate }
         }
     }
 
@@ -124,7 +124,7 @@ if ($Build) {
     $MinBytes = 1500
     $todo = @()
     foreach ($it in $items) {
-        $file = Join-Path $cacheDir ((Get-Hash "$($it.Voice)|$($it.Rate)|$($it.Text)") + $(if ($it.HQ) { '.ogg' } else { '.mp3' }))
+        $file = Join-Path $cacheDir ((Get-Hash "$($it.Voice)|$($it.Rate)|$($it.Text)") + '.ogg')
         $it | Add-Member File $file
         if ((Test-Path $file) -and (Get-Item $file).Length -lt $MinBytes) { Remove-Item $file }
         if (-not (Test-Path $file)) { $todo += $it }
@@ -143,7 +143,7 @@ if ($Build) {
             $batch = @($todo[$i..([Math]::Min($i + $Parallel, $todo.Count) - 1)])
             Register-Chars (($batch | ForEach-Object { $_.Text.Length } | Measure-Object -Sum).Sum)
             $tasks = @($batch | ForEach-Object {
-                $content = New-Object Net.Http.StringContent((Get-Body $_.Text $_.Voice $_.Rate $_.HQ), [Text.Encoding]::UTF8, 'application/json')
+                $content = New-Object Net.Http.StringContent((Get-Body $_.Text $_.Voice $_.Rate), [Text.Encoding]::UTF8, 'application/json')
                 $http.PostAsync("$Api/text:synthesize", $content)
             })
             try { [Threading.Tasks.Task]::WaitAll($tasks) } catch { $lastError = $_.Exception.Message }

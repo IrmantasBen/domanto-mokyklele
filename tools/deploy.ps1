@@ -11,6 +11,20 @@ function Assert-Git([string]$step) {
     if ($LASTEXITCODE -ne 0) { Write-Host "KLAIDA: $step (kodas $LASTEXITCODE)" -ForegroundColor Red; exit 1 }
 }
 
+# Kiek vietos užimta GitHub: svetainė iki 1 GB, vienas failas iki 100 MB, projektas su istorija – rekomenduojama iki 1 GB
+function Show-Size {
+    $files = Get-ChildItem (Join-Path $PWD 'app') -Recurse -File
+    $big = $files | Sort-Object Length -Descending | Select-Object -First 1
+    # tikrasis dydis GitHub serveryje (vietinė kopija mažiau suspausta, todėl didesnė – ji tik atsarginis variantas)
+    $kb = 0; $where = 'GitHub'; $gh = 'C:\Program Files\GitHub CLI\gh.exe'
+    if ((Test-Path $gh) -and "$(& $git remote get-url origin)" -match 'github\.com[:/](.+?)(\.git)?$') { $n = "$(& $gh api "repos/$($Matches[1])" --jq .size 2>$null)"; if ($n -match '^\d+$') { $kb = [int]$n } }
+    if (-not $kb) { $where = 'vietinė kopija'; & $git count-objects -v | ForEach-Object { if ($_ -match '^size(-pack)?: (\d+)') { $kb += [int]$Matches[2] } } }
+    foreach ($r in @('Svetainė', (($files | Measure-Object Length -Sum).Sum / 1MB), 1000), @("Didžiausias failas $($big.Name)", ($big.Length / 1MB), 100), @("Projektas su istorija ($where)", ($kb / 1KB), 1000)) {
+        $pc = [int](100 * $r[1] / $r[2]); $t = "$($r[0]): $([int]$r[1]) MB iš $($r[2]) MB ($pc %)"
+        if ($pc -ge 70) { Write-Host "DĖMESIO, artėja GitHub riba. $t" -ForegroundColor Yellow } else { Write-Host $t }
+    }
+}
+
 # Google raktas niekada neturi patekti į viešą repozitoriją
 & $git check-ignore -q tools/tts-key.txt
 Assert-Git 'tools/tts-key.txt neignoruojamas - skelbimas sustabdytas'
@@ -25,7 +39,7 @@ $sha = [Security.Cryptography.SHA1]::Create()
 $mark = -join ($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($hashes -join '|')) | Select-Object -First 4 | ForEach-Object { $_.ToString('x2') })
 $new = [regex]::Replace($swText, "dm-audio-[0-9a-f]+", "dm-audio-$mark")
 if ($new -ne $swText) { [IO.File]::WriteAllText($sw, $new, (New-Object Text.UTF8Encoding $false)); Write-Host "Balsas pasikeitė: dm-audio-$mark" }
-if ($CheckOnly) { Write-Host "Versija $v1, balsas dm-audio-$mark"; exit 0 }
+if ($CheckOnly) { Write-Host "Versija $v1, balsas dm-audio-$mark"; Show-Size; exit 0 }
 
 & $git add -A
 Assert-Git 'git add'
@@ -43,3 +57,4 @@ Assert-Git 'git subtree split'
 & $git push -q -f origin "$($split | Select-Object -Last 1):refs/heads/gh-pages"
 Assert-Git 'git push gh-pages'
 Write-Host 'Paskelbta. GitHub Pages atsinaujins per ~1 min.'
+Show-Size

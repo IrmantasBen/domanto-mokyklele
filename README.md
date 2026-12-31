@@ -77,7 +77,7 @@ app\            – visa programėlė (tai, kas publikuojama)
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\
-  tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB)
+  tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB); bendras balsas – drakoniuko Liepsniaus („Achird“, Opus formatu), raidės, skiemenys, skaitomi žodžiai, skaičiai ir angliški žodžiai sakomi lėčiau
   guide-voices.json – kuriuo balsu kalba kiekvienas vedlys (prisistatymai ir pagyrimai)
   autotest.js   – automatinis žaidėjas: sužaidžia visus žaidimus visuose lygiuose, pereina visas pasakas, nuotykį, laiko užraktą ir kt.
   parking-gen.js – galvosūkių „Išlaisvink mašiną“ generatorius
@@ -98,6 +98,8 @@ cd tools
 
 Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`, namelio, muzikos studijos, tyrinėtojo ir šeimos klausimų – faile `tools/phrases-lab.json`, miestų, kūno ir enciklopedijos – faile `tools/phrases-world.json`, knygelių, augintinio ir misijų – faile `tools/phrases-mine.json`. Pagyrimai – `tools/phrases-praise.json` (trumpi, su vardu ir raundo pabaigos – `app/data/phrases.json`): norint pridėti naują, užtenka įrašyti eilutę su kitu numeriu. Pagyrimai įgarsinami kiek greičiau ir geresnės kokybės („Opus“) formatu.
 
-**Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 200 000 per mėnesį (nemokamai – 1 000 000).
+**Nemokamas Google limitas.** Pats žaidimas Google nenaudoja: visos frazės sugeneruotos iš anksto. Simboliai naudojami tik paleidus `tts.ps1 -Build`, ir tik naujoms frazėms. Skriptas skaičiuoja kiekvieną išsiųstą simbolį ir sustoja ties 800 000 per mėnesį (nemokamai – 1 000 000).
+
+**„GitHub“ vieta.** Svetainė gali užimti iki 1 GB, vienas failas – iki 100 MB, o visam projektui su senomis versijomis rekomenduojama iki 1 GB. Kaskart skelbiant (arba paleidus `tools\deploy.ps1 -CheckOnly`) parodoma, kiek jau užimta, o nuo 70 % – įspėjama.
 
 **Atnaujinus žaidimą** padidinkite `VERSION` dviejose vietose – `app\sw.js` ir `app\js\main.js` (vienodai, kitaip `tools\deploy.ps1` neskelbs). Naujos versijos žaidimas ieško pats: paleidus, kaskart jį vėl atvėrus ir atsiradus internetui. Parsiuntus viską, pradžios languose atsiranda mygtukas „✨ Yra naujovių – atnaujinti“ (`app\js\update.js`). Balso failai (apie 40 MB) laikomi atskirai ir siunčiami iš naujo tik jiems pasikeitus – jų žymę į `sw.js` įrašo `deploy.ps1`.
