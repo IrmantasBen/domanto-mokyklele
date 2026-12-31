@@ -19,11 +19,13 @@ async function stale() {
   return keys.length > 0 && !keys.includes('dm-v' + version);
 }
 const watched = new WeakSet();
+let newest = null;
 function watch(sw) {
   if (!sw || watched.has(sw)) return;
-  watched.add(sw);
+  watched.add(sw); newest = sw;
   if (navigator.serviceWorker.controller) set('loading');      // pirmą kartą diegiant tai dar ne atnaujinimas
   sw.addEventListener('statechange', async () => {
+    if (sw !== newest) return;                                 // senoji versija, kai ją pakeičia nauja, irgi tampa „redundant“ – tai ne klaida
     if (sw.state === 'activated') set(await stale() ? 'ready' : 'idle');
     else if (sw.state === 'redundant') set('idle');            // nepavyko parsiųsti – bus bandoma kitą kartą
   });

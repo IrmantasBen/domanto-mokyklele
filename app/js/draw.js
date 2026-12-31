@@ -6,9 +6,11 @@ import { el, button, tap, animate, overlay } from './ui.js';
 import { avatar, avatarSVG, photoOf, pic } from './art.js';
 import { MASCOTS, mascotSVG } from './mascots.js';
 import { INK, DRAWN, ANIMALS, VEHICLES, TALES, PATTERNS } from './pages-art.js';
+import { colored, PLACES, DINOS, SPACE, OCEAN, FOOD, PARTY, FARM } from './pages-more.js';
+import { COLORS, palette, isFx, fillOf, addFx, loadFx, inkOf } from './paints.js';
 
 const W = 1600, H = 1000, MAX_SAVED = 500, THUMB = 360;
-const COLORS = ['#222222', '#F2343B', '#FF8A1F', '#FFD21F', '#8BD94C', '#1F9E48', '#7FD3FF', '#2F6BFF', '#8E44D9', '#FF7EB9', '#8B5A2B', '#F6CDA8'];
+
 const STAMPS = ['⭐', '❤️', '☀️', '🌈', '☁️', '🌸', '🌳', '🏠', '🚗', '🚂', '🚀', '✈️', '⛵', '🦖', '🐶', '🐱', '🦋', '🐟', '⚽', '👑'];
 
 // ---------- studijos langas ----------
@@ -17,7 +19,7 @@ export function showDraw(app) {
   const top = el('div', 'world-top');
   top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', '🎨 Piešimo studija'));
   const grid = el('div', 'game-grid n4 draw-menu');
-  [['Laisvas piešimas', '🖌️', () => showCanvas(app)], ['Spalvinimas', '🖍️', () => showPages(app)],
+  [['Laisvas piešimas', '🖌️', () => showCanvas(app)], ['Spalvinimas', '🖍️', () => showThemes(app)],
     [GAME_INFO.dots[0], GAME_INFO.dots[1], () => app.levels('dots')], ['Mano darbeliai', '🖼️', () => showGallery(app)]].forEach(([title, icon, go], i) => {
     const t = button('game-tile', '', () => { audio.sfx.tap(); go(); });
     t.style.setProperty('--c', ['#EC4F9A', '#F2711C', '#3D8BFF', '#22B573'][i]);
@@ -29,18 +31,7 @@ export function showDraw(app) {
   audio.say('wd:draw');
 }
 
-// ---------- bendra: spalvų juosta ir išsaugojimas ----------
-function palette(onPick, extra = []) {
-  const box = el('div', 'palette'), items = [...COLORS, ...extra];
-  items.forEach((c, i) => {
-    const b = el('button', 'swatch' + (c === 'rainbow' ? ' rainbow' : '') + (i === 1 ? ' on' : ''));
-    if (c !== 'rainbow') b.style.background = c;
-    b.dataset.c = c;
-    tap(b, () => { box.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); audio.sfx.tap(); onPick(c); });
-    box.appendChild(b);
-  });
-  return box;
-}
+// ---------- išsaugojimas ----------
 // Darbelis saugomas WebP (kelis kartus mažesnis už PNG) kartu su maža nuotrauka galerijai
 const webp = (cv, q) => new Promise(r => cv.toBlob(r, 'image/webp', q));
 function thumbOf(src, w, h) {
@@ -85,7 +76,7 @@ export async function showCanvas(app) {
 
   function segment(c, o, i) {                       // atkarpa tarp taškų i-1 ir i (glodi kreivė per vidurio taškus)
     const p = o.p, at = k => p[Math.max(0, Math.min(p.length - 1, k))], [ax, ay] = at(i - 2), [bx, by] = at(i - 1), [x, y] = at(i);
-    c.strokeStyle = o.c === 'rainbow' ? `hsl(${(o.h + i * 5) % 360} 95% 55%)` : o.c;
+    c.strokeStyle = o.c === 'rainbow' ? `hsl(${(o.h + i * 5) % 360} 95% 55%)` : inkOf(c, o.c);
     c.lineWidth = o.w; c.lineCap = c.lineJoin = 'round';
     c.beginPath(); c.moveTo((ax + bx) / 2, (ay + by) / 2); c.quadraticCurveTo(bx, by, (bx + x) / 2, (by + y) / 2); c.stroke();
   }
@@ -103,7 +94,7 @@ export async function showCanvas(app) {
       }
       return;
     }
-    if (o.p.length === 1) { c.fillStyle = o.c === 'rainbow' ? `hsl(${o.h} 95% 55%)` : o.c; c.beginPath(); c.arc(o.p[0][0], o.p[0][1], o.w / 2, 0, 7); c.fill(); return; }
+    if (o.p.length === 1) { c.fillStyle = o.c === 'rainbow' ? `hsl(${o.h} 95% 55%)` : inkOf(c, o.c); c.beginPath(); c.arc(o.p[0][0], o.p[0][1], o.w / 2, 0, 7); c.fill(); return; }
     for (let i = 1; i < o.p.length; i++) segment(c, o, i);
     const n = o.p.length;                                                     // paskutinė pusė atkarpos iki piršto
     c.beginPath(); c.moveTo((o.p[n - 2][0] + o.p[n - 1][0]) / 2, (o.p[n - 2][1] + o.p[n - 1][1]) / 2); c.lineTo(...o.p[n - 1]); c.stroke();
@@ -136,7 +127,8 @@ export async function showCanvas(app) {
   // įrankiai
   const toolBtn = (cls, label, fn) => button('tool ' + cls, `<span>${label}</span>`, fn);
   const setTool = t => { tool = t; [pen, rubber, stampBtn].forEach(b => b.classList.toggle('on', b === { pen, rubber, stamp: stampBtn }[t])); if (t !== 'stamp') stamps.classList.remove('open'); };
-  const pal = palette(c => { color = c; setTool('pen'); }, ['rainbow']);
+  const pal = palette(c => { color = c; setTool('pen'); });
+  loadFx();
   const pen = toolBtn('pen', '🖌️', () => setTool('pen')), rubber = toolBtn('rubber', '🧽', () => setTool('rubber'));
   const stampBtn = toolBtn('stamp-btn', '⭐', () => { setTool('stamp'); stamps.classList.toggle('open'); });
   const sizes = el('div', 'sizes');
@@ -205,52 +197,81 @@ function outline(svg) {
 const drawn = (set, ids = Object.keys(set)) => ids.map(id => ({ id, svg: () => set[id] }));
 const DRESSED = { giliukas: 'crown', robotas: 'party', dinozauras: 'wizard', masinyte: 'cowboy', suniukas: 'helmet', kaciukas: 'bow',
   zuikis: 'tophat', lape: 'bow', meskiukas: 'cap', panda: 'party', pingvinas: 'winter', peleda: 'wizard', varle: 'crown', vienaragis: 'crown', drakonas: 'helmet', ateivis: 'cowboy', traktorius: 'cap', herojus: 'crown' };
-// Spalvinimo skyriai: [id, paveikslėlis, pavadinimas, puslapiai]
+// viršelis senesniems piešiniams, kurie savo spalvų neturi: sritys nuspalvinamos iš eilės
+const cover = (svg, cols) => { let i = 0; return svg.replace(/class="r"/g, () => `fill="${cols[i++ % cols.length]}"`); };
+const more = (prefix, set) => Object.keys(set).map(k => ({ id: prefix + k, svg: () => set[k] }));
+// Spalvinimo temos: [id, pavadinimas, viršelis, puslapiai]
 const SECTIONS = [
-  ['animals', '🐾', 'Gyvūnai', [...drawn(ANIMALS), ...drawn(DRAWN, ['zuvis', 'drugelis'])]],
-  ['cars', '🚗', 'Transportas', [...drawn(DRAWN, ['masina', 'gaisrine', 'raketa', 'traukinys']), ...drawn(VEHICLES)]],
-  ['tales', '🏰', 'Pasakos', [...drawn(TALES), ...drawn(DRAWN, ['pilis', 'namas'])]],
-  ['patterns', '❄️', 'Raštai', drawn(PATTERNS)],
-  ['friends', '😀', 'Draugai', [
+  ['animals', 'Gyvūnai', () => mascotSVG('kaciukas'), [...drawn(ANIMALS), ...drawn(DRAWN, ['zuvis', 'drugelis'])]],
+  ['farm', 'Ūkis', () => colored(FARM.kiaulyte), more('fm-', FARM)],
+  ['ocean', 'Jūros gelmės', () => colored(OCEAN.delfinas), more('oc-', OCEAN)],
+  ['dinos', 'Dinozaurai', () => colored(DINOS.tireksas), more('dn-', DINOS)],
+  ['cars', 'Transportas', () => cover(DRAWN.traukinys, ['#F2343B', '#FFD21F', '#2F9BFF', '#8BD94C', '#FF8A1F', '#7FD3FF']), [...drawn(DRAWN, ['masina', 'gaisrine', 'raketa', 'traukinys']), ...drawn(VEHICLES)]],
+  ['space', 'Kosmosas', () => colored(SPACE.planetos), more('sp-', SPACE)],
+  ['lietuva', 'Lietuva', () => colored(PLACES.trakai), more('lt-', PLACES)],
+  ['tales', 'Pasakos', () => cover(DRAWN.pilis, ['#C9A7F5', '#FF7EB9', '#FFD21F', '#7FD3FF', '#C9A7F5', '#FFB74D']), [...drawn(TALES), ...drawn(DRAWN, ['pilis', 'namas'])]],
+  ['food', 'Skanėstai', () => colored(FOOD.arbuzas), more('fd-', FOOD)],
+  ['party', 'Šventės', () => colored(PARTY.balionai), more('pt-', PARTY)],
+  ['patterns', 'Raštai', () => cover(Object.values(PATTERNS)[0], ['#F2343B', '#FFD21F', '#2F9BFF', '#8BD94C', '#FF7EB9', '#8E44D9', '#FF8A1F']), drawn(PATTERNS)],
+  ['friends', 'Draugai', () => avatarSVG('domantas'), [
     ...MASCOTS.map(m => ({ id: 'm-' + m.id, svg: () => outline(mascotSVG(m.id)) })),
     ...FAMILY_IDS.map(f => ({ id: 'f-' + f, svg: () => outline(avatarSVG(f)) })),
     ...MASCOTS.map(m => ({ id: 'mk-' + m.id, svg: () => outline(mascotSVG(m.id, DRESSED[m.id])) }))]],
 ];
 export const PAGE_IDS = SECTIONS.flatMap(s => s[3].map(p => p.id));
-let section = 'animals';                                       // paskutinis atverstas skyrius
-const applyFill = (n, col) => n.setAttribute(n.classList.contains('rs') ? 'stroke' : 'fill', col);
+export const PAGE_THEMES = SECTIONS.map(([id, name, , pages]) => ({ id, name, n: pages.length }));
+const applyFill = (n, col) => n.setAttribute(n.classList.contains('rs') ? 'stroke' : 'fill', fillOf(col));
 function pageNode(p, fills) {
   const d = el('div', 'color-page', p.svg());
-  if (fills) d.querySelectorAll('.r').forEach((n, i) => { if (fills[i]) applyFill(n, fills[i]); });
+  if (fills) {
+    if (fills.some(isFx)) addFx(d.querySelector('svg'));
+    d.querySelectorAll('.r').forEach((n, i) => { if (fills[i]) applyFill(n, fills[i]); });
+  }
   return d;
 }
 
-export async function showPages(app, pick) {
-  if (!app.enter('world theme-draw', 'pages', () => showDraw(app))) return;
-  const top = el('div', 'world-top');
-  section = pick || section;
-  top.append(button('round home', '<span>⬅</span>', app.back));
-  SECTIONS.forEach(([id, icon, name]) => {
-    const b = button('pill page-tab' + (id === section ? ' on' : ''), `${icon} <b>${name}</b>`, () => { if (id !== section) { audio.sfx.flip(); showPages(app, id); } });
-    b.dataset.s = id; top.appendChild(b);
+// Temų langas: viršeliai ir kiek paveikslėlių jau nuspalvinta
+export async function showThemes(app) {
+  if (!app.enter('world theme-draw', 'themes', () => showDraw(app))) return;
+  const top = el('div', 'world-top'), grid = el('div', 'theme-grid');
+  top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', '🖍️ Spalvinimas'));
+  const notes = SECTIONS.map(([id, name, art, pages], i) => {
+    const b = button('theme-tile', '', () => { audio.sfx.flip(); showPages(app, id); }), n = el('small', '', String(pages.length));
+    b.dataset.s = id; b.style.animationDelay = i * 0.04 + 's';
+    const label = el('b', '', name); label.append(n);
+    b.append(el('span', 'theme-pic', art()), label);
+    grid.appendChild(b);
+    return { n, pages };
   });
-  const grid = el('div', 'page-grid');
   app.screen.append(top, grid);
-  audio.say(pick ? 'draw:c:' + pick : 'draw:pick');
-  for (const p of SECTIONS.find(s => s[0] === section)[3]) {
+  audio.say('draw:pick');
+  const done = new Set((await mediaKeys().catch(() => [])).filter(k => String(k).startsWith('color:')).map(k => k.slice(6)));
+  for (const { n, pages } of notes) { const k = pages.filter(p => done.has(p.id)).length; if (k) { n.textContent = `🖍️ ${k} / ${pages.length}`; n.classList.toggle('all', k === pages.length); } }
+}
+
+export async function showPages(app, id) {
+  if (!app.enter('world theme-draw', 'pages', () => showThemes(app))) return;
+  const top = el('div', 'world-top'), [, name, , pages] = SECTIONS.find(s => s[0] === id);
+  top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', name));
+  const grid = el('div', 'page-grid');
+  grid.dataset.s = id;
+  app.screen.append(top, grid);
+  audio.say('draw:c:' + id);
+  for (const p of pages) {
     const saved = await mediaGet('color:' + p.id).catch(() => null);
     if (!app.screen.contains(grid)) return;
     const b = button('page-tile', pageNode(p, saved));
     // sąrašas slenkamas, todėl atidaroma tik pilnai paspaudus
-    b.addEventListener('click', () => { audio.sfx.tap(); showColoring(app, p, saved); });
+    b.addEventListener('click', () => { audio.sfx.tap(); showColoring(app, p, saved, id); });
     grid.appendChild(b);
   }
 }
 
-function showColoring(app, p, saved) {
-  if (!app.enter('draw color theme-draw', 'color', () => showPages(app))) return;
+function showColoring(app, p, saved, theme) {
+  if (!app.enter('draw color theme-draw', 'color', () => showPages(app, theme))) return;
   let color = COLORS[1], changed = false;
   const undoList = [], node = pageNode(p, saved), regions = [...node.querySelectorAll('.r')], fills = saved ? [...saved] : [];
+  addFx(node.querySelector('svg'));
   regions.forEach((n, i) => {
     n.dataset.i = i;
     n.addEventListener('pointerdown', e => {
@@ -269,7 +290,7 @@ function showColoring(app, p, saved) {
     toolBtn('clean', '📄', () => { regions.forEach((n, i) => { if (fills[i] && fills[i] !== '#fff') { undoList.push([i, fills[i]]); fills[i] = '#fff'; applyFill(n, '#fff'); } }); changed = true; audio.sfx.flip(); }),
     toolBtn('save', '💾', async () => saveDrawing(await svgCanvas(node.querySelector('svg')), node)));
   mid.appendChild(node);
-  app.screen.append(left, mid, right, palette(x => { color = x; }, ['#FFFFFF']));
+  app.screen.append(left, mid, right, palette(x => { color = x; }));
   audio.setCaptionElement(null);
   const keep = () => { if (changed) { changed = false; mediaPut('color:' + p.id, Array.from({ length: regions.length }, (_, i) => fills[i] || '')).catch(() => {}); } };
   const onHide = () => { if (document.visibilityState === 'hidden') keep(); };

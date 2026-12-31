@@ -37,6 +37,8 @@ const defaults = () => ({
   pet: null,        // auginamas augintinis (js/pet.js)
   pets: [],         // užaugę augintiniai, gyvenantys sode
   eggs: null,       // kiaušiniai, iš kurių dabar renkamasi
+  travel: null,     // kelionė po Lietuvą { at: kur dabar, by: kuo keliauja, s: { vieta: apsilankymai } } (js/travel.js)
+  water: null,      // šiandien išgertos stiklinės { day, cups, grown } (js/habits.js)
   missions: null,   // savaitės misijos (js/missions.js)
   won: [],          // laimėti tėvų prizai { day, text, icon, given }
   settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true, tune: 'saule' },
@@ -46,7 +48,7 @@ const defaults = () => ({
 let state = load();
 
 // ---- įvykiai ----
-// Augintinis ir misijos klausosi, kas nuveikta: 'round' ({ game, tasks, stars }), 'adventure', 'move', 'story', 'draw', 'book', 'pet'.
+// Augintinis ir misijos klausosi, kas nuveikta: 'round' ({ game, tasks, stars }), 'adventure', 'move', 'story', 'draw', 'book', 'pet', 'travel'.
 // Klausytojas gali grąžinti žinutes { html, say }: jas parodo raundo pabaigos langas, o jei jo nėra – trumpas pranešimas viršuje.
 const listeners = new Set();
 let notes = [], noteTimer = null, showNotes = null;

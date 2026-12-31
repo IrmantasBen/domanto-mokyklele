@@ -15,7 +15,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 $drawn = [regex]::Matches([IO.File]::ReadAllText("$Root\app\js\pics.js"), '(?m)^  ([a-z]+): `') | ForEach-Object { $_.Groups[1].Value }
 $quiz = [ordered]@{}; $phr = [ordered]@{}; $topic = ''; $level = 0; $lineNo = 0; $total = 0
 
-foreach ($file in 'quiz.txt', 'quiz-2.txt') { $lineNo = 0
+foreach ($file in 'quiz.txt', 'quiz-2.txt', 'quiz-3.txt') { $lineNo = 0
 foreach ($line in [IO.File]::ReadAllLines("$PSScriptRoot\$file")) {
     $lineNo++; $line = $line.Trim()
     if (-not $line) { continue }
@@ -26,8 +26,10 @@ foreach ($line in [IO.File]::ReadAllLines("$PSScriptRoot\$file")) {
         continue
     }
     if (-not $level) { throw "$file eilutė ${lineNo}: nenurodytas lygis" }
+    # [paveikslėliai] prieš klausimą – scena klausimo kortelėje
+    $scene = @(); if ($line -match '^\[([^\]]+)\]\s*(.+)$') { $scene = @($Matches[1] -split '\s+'); $line = $Matches[2] }
     $parts = $line -split '\s*\|\s*'
-    if ($parts.Count -lt 5 -or $parts[-1] -notmatch '^=\s*\S') { throw "$file eilutė ${lineNo}: bloga struktūra" }
+    if ($parts.Count -lt $(if ($topic -eq 'kodeksas') { 4 } else { 5 }) -or $parts[-1] -notmatch '^=\s*\S') { throw "$file eilutė ${lineNo}: bloga struktūra" }
     $fact = $parts[-1].Substring(1).Trim()
     $answers = @(foreach ($p in $parts[1..($parts.Count - 2)]) {
         $pic, $text = $p -split '\s+', 2
@@ -40,7 +42,8 @@ foreach ($line in [IO.File]::ReadAllLines("$PSScriptRoot\$file")) {
     $list = $quiz[$topic][$level - 1]
     $key = "${topic}:${level}:$($list.Count)"
     $phr["qz:$key"] = $parts[0]; $phr["qf:$key"] = $fact
-    [void]$list.Add([ordered]@{ q = $parts[0]; f = $fact; a = $answers })
+    $item = [ordered]@{ q = $parts[0]; f = $fact; a = $answers }; if ($scene) { $item.s = $scene }
+    [void]$list.Add($item)
     $total++
 } }
 foreach ($t in $quiz.Keys) { for ($l = 0; $l -lt 5; $l++) { if ($quiz[$t][$l].Count -lt 6) { throw "Temai '$t' $($l + 1) lygyje reikia bent 6 klausimų" } } }
@@ -54,7 +57,7 @@ foreach ($set in @(@('jk', 'jokes.json'), @('jk2', 'jokes2.json'))) {
 
 # kitų žaidimų frazės (laikrodis, parduotuvė, jausmai, robotukas, skirtumai; 4–5 lygiai, mašinos; piešimas, judėjimas, žaidimas dviese;
 # namelis, muzikos studija, tyrinėtojas, šeimos klausimai; knygelės, augintinis, misijos; pagyrimai)
-foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json', 'phrases-mine.json', 'phrases-praise.json') {
+foreach ($file in 'phrases-more.json', 'phrases-levels.json', 'phrases-play.json', 'phrases-lab.json', 'phrases-mine.json', 'phrases-praise.json', 'phrases-life.json') {
     foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
         if ($phr.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
         $phr[$p.Name] = $p.Value
@@ -79,6 +82,23 @@ foreach ($s in $stories) {
         $phr["sq:$($s.id):$i"] = $s.quiz[$i].q
         if ($s.quiz[$i].if -and $s.quiz[$i].if -notin $names) { throw "pasaka $($s.id), klausimas ${i}: nėra scenos '$($s.quiz[$i].if)'" }
         foreach ($a in $s.quiz[$i].a) { $phr["qa:$($a[1])"] = "$($a[1])." }
+    }
+}
+
+# kelionė po Lietuvą: pasakojimai, klausimai (po 2 kiekvienam iš 3 lygių) ir užduočių tekstai
+$travel = ConvertFrom-Json ([IO.File]::ReadAllText("$Root\app\data\travel.json"))
+foreach ($p in $travel) {
+    $phr["tv:n:$($p.id)"] = "$($p.name)."; $phr["tv:go:$($p.id)"] = "Keliaujame į $($p.to)!"; $phr["tv:map:$($p.id)"] = "Kur žemėlapyje – $($p.name)?"
+    $phr["tv:card:$($p.id)"] = "Surask atviruką: $($p.name)."; $phr["tv:cnt:$($p.id)"] = $p.cnt
+    if ($p.s.Count -ne 3) { throw "kelionė, $($p.id): reikia 3 pasakojimo dalių" }
+    for ($i = 0; $i -lt 3; $i++) { $phr["tv:s:$($p.id):$i"] = $p.s[$i][0] }
+    foreach ($l in 1..3) { if (@($p.q | Where-Object { $_[0] -eq $l }).Count -lt 2) { throw "kelionė, $($p.id): $l lygiui reikia bent 2 klausimų" } }
+    for ($i = 0; $i -lt $p.q.Count; $i++) {
+        $phr["tv:q:$($p.id):$i"] = $p.q[$i][1]; $phr["tv:f:$($p.id):$i"] = $p.q[$i][2]
+        foreach ($a in $p.q[$i][3..5]) {
+            if ($a[0] -match '^[a-z]+$' -and $a[0] -notin $drawn) { throw "kelionė, $($p.id): nėra piešinio '$($a[0])'" }
+            $phr["qa:$($a[1])"] = "$($a[1])."
+        }
     }
 }
 

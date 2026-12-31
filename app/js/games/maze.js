@@ -155,34 +155,47 @@ export const sort = {
     const per = Math.ceil(api.tasks / cats.length);
     // dėžės pavyzdys tarp daiktų nesikartoja; pomidoro nėra, nes dėl jo galima ginčytis
     const queue = shuffle(cats.flatMap(c => sample((PROPS[c] || CATEGORIES[c]).filter(x => x !== CAT_INFO[c][1] && x !== '🍅'), per).map(x => ({ c, x })))).slice(0, api.tasks);
-    const holder = el('div', 'sort-item'), boxes = el('div', 'sort-boxes n' + cats.length);
-    let i = 0, busy = false, resolveAll;
-    const show = () => { holder.innerHTML = ''; holder.dataset.cat = queue[i].c; const p = pic(queue[i].x); holder.appendChild(p); animate(p, 'pop', 400); busy = false; };
-    for (const c of cats) {
-      const b = el('button', 'sbox'), inn = el('div', 'sbox-in');
-      b.dataset.cat = c;
-      b.append(el('div', 'sbox-label', `<span>${CAT_INFO[c][1]}</span>${CAT_INFO[c][0]}`), inn);
-      tap(b, async () => {
-        if (busy || !api.alive || i >= queue.length) return;
-        if (queue[i].c !== c) { api.wrong(b); return; }
-        busy = true;
-        audio.sfx.snap();
-        inn.appendChild(pic(queue[i].x));
-        animate(b, 'pop', 400);
-        holder.innerHTML = '';
-        api.step();
-        i++;
-        await api.say('cat:' + c);
-        if (i < queue.length) show(); else resolveAll();
-      });
-      boxes.appendChild(b);
-    }
-    api.stage.append(holder, boxes);
-    const all = new Promise(r => (resolveAll = r));
-    show();
     if (api.level >= 4) api.screen.classList.add('cap-top');
-    api.prompt(api.level === 5 ? 'sort:prop' : 'sort:q');
-    await all;
-    await api.correct(boxes);
+    await sortInto(api, { cats: cats.map(c => ({ id: c, label: CAT_INFO[c][0], icon: CAT_INFO[c][1] })), queue, node: q => pic(q.x), ask: api.level === 5 ? 'sort:prop' : 'sort:q', drop: q => 'cat:' + q.c });
+    await api.correct(api.stage.querySelector('.sort-boxes'));
   },
 };
+// Daiktai po vieną dedami į dėžes. cats – [{ id, label, icon }], queue – [{ c: dėžė, x }], ask – užduoties frazė;
+// node / small – kaip daiktas atrodo laukdamas ir dėžėje, name – daikto pavadinimo frazė, wrong – paaiškinimas suklydus, drop – ką pasakyti įdėjus
+export async function sortInto(api, { cats, queue, node, small = node, ask, name, wrong, drop }) {
+  const holder = el('div', 'sort-item'), boxes = el('div', 'sort-boxes n' + cats.length);
+  let i = 0, busy = false, resolveAll;
+  const show = () => {
+    const q = queue[i], n = node(q);
+    holder.innerHTML = ''; holder.dataset.cat = q.c; holder.appendChild(n); animate(n, 'pop', 400); busy = false;
+    if (name) { if (i) api.prompt(name(q)); else api.prompt(ask, name(q)); } else if (!i) api.prompt(ask);
+  };
+  for (const c of cats) {
+    const b = el('button', 'sbox'), inn = el('div', 'sbox-in'), label = el('div', 'sbox-label'), icon = el('span');
+    icon.appendChild(pic(c.icon)); label.append(icon, c.label);
+    b.dataset.cat = c.id;
+    b.append(label, inn);
+    tap(b, async () => {
+      if (busy || !api.alive || i >= queue.length) return;
+      const q = queue[i];
+      if (q.c !== c.id) {
+        if (!wrong) { api.wrong(b); return; }
+        api.mistake(); audio.sfx.bad(); animate(b, 'shake', 500); api.say(wrong(q)); return;
+      }
+      busy = true;
+      audio.sfx.snap();
+      inn.appendChild(small(q));
+      animate(b, 'pop', 400);
+      holder.innerHTML = '';
+      api.step();
+      i++;
+      const id = drop?.(q); if (id) await api.say(id); else await api.wait(350);
+      if (i < queue.length) show(); else resolveAll();
+    });
+    boxes.appendChild(b);
+  }
+  api.stage.append(holder, boxes);
+  const all = new Promise(r => (resolveAll = r));
+  show();
+  await all;
+}

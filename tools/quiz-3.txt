@@ -1,0 +1,182 @@
+# mandagumas
+## 1
+[@mociute 🍎] Močiutė Sandra padavė tau obuolį. Ką pasakysi? | 🙏 Ačiū | 👋 Viso gero | 🌙 Labanakt | = Kai ką nors gauni, sakyk „ačiū“. Tai mažas žodis, kuris pradžiugina.
+[@mama 🥛] Nori, kad mama įpiltų pieno. Kaip paprašysi? | 🤲 Prašau, įpilk pieno | 😠 Duok pieno! | 📢 Greičiau! | = Žodis „prašau“ atveria visas duris ir net šaldytuvą!
+[@tetis 🚲] Tėtis sutaisė tavo dviratį. Ką jam pasakysi? | 🙏 Ačiū | 🍽️ Skanaus | 🙇 Atsiprašau | = Padėkoti verta ir už daiktus, ir už pagalbą.
+[@benas 🍪] Davei Benui sausainį, ir jis pasakė „ačiū“. Ką atsakysi? | 😊 Prašom | 🙇 Atsiprašau | 👋 Viso gero | = Kai tau padėkoja, atsakyk „prašom“.
+[@mikas 🖍️] Nori pasiskolinti Miko pieštuką. Ką darysi? | 🤲 Pasakysiu: prašau, paskolink | ✋ Tiesiog paimsiu | 😠 Pareikalausiu | = Kito daikto visada pirma paprašome.
+[@senelis 🎁] Senelis Danas atnešė tau dovaną. Ką pasakysi? | 🙏 Ačiū | 🌙 Labanakt | 🤧 Į sveikatą | = Padėkok ir pažvelk į akis – senelis tikrai nusišypsos.
+[@mama 🧥] Niekaip neužsegi striukės. Kaip paprašysi mamos? | 🤲 Prašau, padėk | 😠 Užsek tuoj pat! | 😭 Tik verksiu | = Paprašyti pagalbos yra drąsu ir protinga.
+[@azuolas 🧸] Ąžuolas padavė tau nukritusį žaisliuką. Ką pasakysi? | 🙏 Ačiū | 👋 Labas | 🍽️ Skanaus | = Dėkojame ir dideliems, ir mažiems.
+## 2
+[@vytis 🦶] Netyčia užmynei Vyčiui ant kojos. Ką pasakysi? | 🙇 Atsiprašau | 😂 Cha cha! | 🙏 Ačiū | = Kai kam nors suskauda, sakome „atsiprašau“ ir paklausiame, ar labai skauda.
+[@mama 🥛] Netyčia išpylei pieną. Ką darysi? | 🙇 Atsiprašysiu ir padėsiu išvalyti | 🏃 Pabėgsiu | 🐱 Pasakysiu, kad čia katė | = Suklysti gali kiekvienas. Svarbu pasakyti tiesą ir sutvarkyti.
+[@tetis 📱] Tėtis kalba telefonu, o tau labai reikia pagalbos. Ką darysi? | 🙇 Tyliai pasakysiu: atsiprašau | 📢 Šauksiu kuo garsiau | ✋ Atimsiu telefoną | = Žodis „atsiprašau“ tinka ir tada, kai reikia pertraukti pokalbį.
+[🚌 🧍] Autobuse nori praeiti pro žmones. Ką darysi? | 🙇 Pasakysiu: atsiprašau, ar galiu praeiti? | 💪 Stumsiuosi alkūnėmis | 📢 Šauksiu: traukitės! | = Mandagiai paprašius žmonės mielai pasitraukia.
+[@mikas 🏰] Netyčia sugriovei Miko smėlio pilį. Ką pasakysi? | 🙇 Atsiprašau, pastatykim kartu | 🤷 Pats kaltas | 🤐 Nieko nesakysiu | = Atsiprašyti gera, o padėti pataisyti – dar geriau.
+[@benas 😢] Pasakei Benui negražų žodį, ir jis nuliūdo. Ką darysi? | 🙇 Atsiprašysiu ir taip nebesakysiu | 😝 Pasakysiu dar kartą | 🚶 Nueisiu šalin | = Žodžiai irgi gali skaudinti. Geras žodis nuoskaudą užgydo.
+[@azuolas 🤧] Prie stalo garsiai nusičiaudėjai. Ką pasakysi? | 🙇 Atsiprašau | 😝 Dar kartą! | 🌙 Labanakt | = Čiaudėti normalu. Prisidenk alkūne ir pasakyk „atsiprašau“.
+[@mociute 🕐] Pietūs jau ant stalo, o tu pavėlavai. Ką pasakysi močiutei? | 🙇 Atsiprašau, kad vėluoju | 🥱 Aš nealkanas | 🤐 Nieko | = Kai kas nors mūsų laukia, atsiprašome, kad pavėlavome.
+## 3
+[☀️ 🧸] Rytą ateini į darželį. Ką pasakysi auklėtojai? | ☀️ Labas rytas | 🌙 Labanakt | 🍽️ Skanaus | = Pasisveikinti – tai parodyti, kad džiaugiesi matydamas kitą.
+[🌙 @mama] Jau eini miegoti. Ką pasakysi mamai? | 🌙 Labanakt | ☀️ Labas rytas | 🎂 Su gimtadieniu | = Labanakt! Ir saldžių sapnų.
+[🍲 @senelis] Visi sėda pietauti. Ko palinkėsi? | 🍽️ Skanaus | 👋 Viso gero | 🤧 Į sveikatą | = Prieš valgį linkime „skanaus“.
+[🎂 @mikas] Mikas švenčia gimtadienį. Ką pasakysi? | 🎂 Su gimtadieniu! | 🌙 Labanakt | 🙇 Atsiprašau | = Pasveikink, apkabink ir palinkėk ko nors gražaus.
+[🤧 @tetis] Tėtis nusičiaudėjo. Ką pasakysi? | 🤧 Į sveikatą! | 🍽️ Skanaus | 👋 Labas | = „Į sveikatą“ – tai linkėjimas būti sveikam.
+[🏪 🧑] Įeini į parduotuvę. Ką pasakysi pardavėjui? | 👋 Laba diena | 🌙 Labanakt | 🎂 Su gimtadieniu | = Suaugusiems sakome „laba diena“, o draugams – „labas“.
+[🚪 @mociute] Išeini iš močiutės namų. Ką pasakysi? | 👋 Viso gero | ☀️ Labas rytas | 🍽️ Skanaus | = Išeidami atsisveikiname ir padėkojame už svetingumą.
+[📞 @senelis] Paskambino senelis. Kaip pradėsi pokalbį? | 👋 Labas, seneli! | 🤐 Tylėsiu | 🌙 Labanakt | = Ir telefonu pirmiausia pasisveikiname.
+## 4
+[@vytis 🏆] Vytis laimėjo žaidimą, o tu – ne. Ką pasakysi? | 👏 Sveikinu! | 😠 Taip nesąžininga! | 🙈 Daugiau nežaisiu | = Mokėti pralaimėti gražiai – tikro čempiono savybė.
+[@benas 😢] Benas sėdi ir verkia. Ką pasakysi? | 🤗 Ar galiu tau padėti? | 😂 Verksnys! | 🤐 Nieko nesakysiu | = Kartais užtenka pabūti šalia ir apkabinti.
+[🚌 🧓] Į autobusą įlipo senutė, o laisvų vietų nėra. Ką pasakysi? | 💺 Prašom, sėskitės | ✋ Čia mano vieta | 😴 Apsimesiu, kad miegu | = Vyresniems, kuriems sunku stovėti, užleidžiame vietą.
+[@mociute 🥣] Močiutė siūlo dar sriubos, o tu jau sotus. Ką pasakysi? | 🙏 Ačiū, jau sotus | 🤢 Fui! | 😠 Nenoriu! | = Atsisakyti galima labai gražiai – su žodžiu „ačiū“.
+[@mikas 🚗] Mikas nori pažaisti tavo mašinėle. Ką pasakysi? | 🤝 Žaiskim kartu! | 😠 Neduosiu! | 🙈 Paslėpsiu mašinėlę | = Dalytis smagu: kartu žaidimas dvigubai linksmesnis.
+[🧓 🛍️] Kaimynei iš krepšio iškrito obuoliai. Ką pasakysi? | 🤲 Ar galiu padėti? | 😂 Cha cha! | 🚶 Nieko, eisiu pro šalį | = Pasiūlyti pagalbą – labai gražus poelgis.
+[@azuolas 🎨] Ąžuolas rodo tau savo piešinį. Ką pasakysi? | 😍 Kaip gražiai nupiešei! | 😝 Negražu | 🥱 Man neįdomu | = Geras žodis priduoda sparnų.
+[@mama 💬] Mama kalbasi su kaimyne, o tu nori kai ką papasakoti. Ką darysi? | ⏳ Palauksiu, kol baigs | 📢 Šauksiu | 👕 Tampysiu už rankovės | = Kai kiti kalbasi, palaukiame savo eilės.
+## 5
+[@tetis 🍦] Berniukas sako: „Tėti, nupirk ledų!“ Kokio žodžio jis pamiršo? | 🤲 Prašau | 🙇 Atsiprašau | 🌙 Labanakt | = „Tėti, prašau, nupirk ledų.“ Skamba daug gražiau!
+[@mociute 🧦] Močiutė numezgė kojines, o mergaitė tylėdama nubėgo žaisti. Ką ji pamiršo pasakyti? | 🙏 Ačiū | 🍽️ Skanaus | ☀️ Labas rytas | = Močiutė mezgė daug vakarų. „Ačiū“ jai bus geriausia dovana.
+[@benas 💨] Berniukas bėgdamas pargriovė Beną ir nubėgo toliau. Ką jis pamiršo pasakyti? | 🙇 Atsiprašau | 👋 Labas | 🙏 Ačiū | = Net kai skubame, sustojame, padedame atsikelti ir atsiprašome.
+[🏪 🥐] Mergaitė įėjo į parduotuvę ir sako: „Prašau bandelės.“ Ko ji nepasakė įėjusi? | 👋 Laba diena | 🤧 Į sveikatą | 🙇 Atsiprašau | = Pirmiausia pasisveikiname, tik tada prašome.
+[@senelis 👋] Svečiai jau išeina, o vaikas nepakelia akių nuo planšetės. Ką reikėtų pasakyti? | 👋 Viso gero | 🍽️ Skanaus | 🎂 Su gimtadieniu | = Svečius pasitinkame ir palydime. Planšetė palauks.
+[🍕 @mikas] Mikas pasiūlė picos, o draugas burbtelėjo: „Ne!“ Kaip pasakyti gražiau? | 🙏 Ne, ačiū | 🤢 Ne, fui! | 😠 Ne ir viskas! | = Du maži žodžiai – „ne, ačiū“ – ir niekas nesupyks.
+[📖 @mama] Mama perskaitė pasaką, o vaikas šaukia: „Dar vieną!“ Kaip paprašyti gražiau? | 🤲 Ačiū! Prašau, dar vieną | 📢 Dar! Dar! Dar! | 😠 Skaityk greičiau! | = Kai padėkoji ir paprašai, mamai norisi skaityti dar.
+[🚪 🧍] Moteris prilaikė duris, o vaikas tylėdamas praėjo. Ką jis pamiršo pasakyti? | 🙏 Ačiū | 🌙 Labanakt | 🍽️ Skanaus | = Dėkojame ir nepažįstamiems, kai jie mums padeda.
+
+# saugiai
+## 1
+[🧍 🍬] Nepažįstamas žmogus siūlo tau saldainį. Ką darysi? | 🙅 Pasakysiu „ne“ ir nueisiu | 🍬 Paimsiu ir suvalgysiu | 🤫 Paimsiu ir niekam nesakysiu | = Iš svetimų žmonių saldainių neimame, net jei jie labai gražūs. Pasakyk „ne“, eik šalin ir papasakok mamai ar tėčiui.
+[🧍 🐶] Svetimas žmogus kviečia: „Eime, parodysiu šuniuką.“ Ką darysi? | 🙅 Neisiu ir pasakysiu tėvams | 🐶 Eisiu pažiūrėti | 🏃 Nubėgsiu pirmas | = Su svetimais niekur neiname, net jei jie žada ką nors labai smagaus.
+[🚗 🧍] Nepažįstamas žmogus kviečia įlipti į mašiną. Ką darysi? | 🏃 Nelipsiu ir bėgsiu pas savus | 🚗 Įlipsiu | 🚙 Įkišiu galvą pro langą | = Prie svetimos mašinos neiname. Bėk ten, kur yra tavo suaugusieji.
+[🧍 🍫] Aikštelėje nepažįstama teta vaišina šokoladu. Ką darysi? | 🙋 Pirma paklausiu mamos ar tėčio | 🍫 Paimsiu du gabaliukus | 🏃 Pasiimsiu ir pabėgsiu | = Net jei žmogus atrodo malonus, pirma visada paklausiame mamos ar tėčio.
+[🧍 🏠] Nepažįstamas klausia, kur tu gyveni. Ką darysi? | 🤐 Nesakysiu | 🏠 Pasakysiu adresą | 👉 Nuvesiu parodyti | = Savo adreso ir telefono svetimiems nesakome.
+[🧍 🎁] Svetimas žmogus duoda žaislą ir sako: „Tik niekam nesakyk.“ Ką darysi? | 🗣️ Neimsiu ir pasakysiu tėvams | 🤫 Paimsiu ir tylėsiu | 🎁 Paprašysiu dar | = Jei kas nors liepia slėpti nuo tėvų, būtinai jiems papasakok.
+[🧍 ✋] Svetimas žmogus tempia tave už rankos. Ką darysi? | 📢 Garsiai šauksiu: padėkite! | 🤐 Tylėsiu | 🚶 Eisiu kartu | = Tada galima ir reikia šaukti kuo garsiau: „Padėkite, aš jo nepažįstu!“
+[🍬 👶] Radai ant suoliuko saldainį. Ką darysi? | 🙅 Neliesiu | 😋 Suvalgysiu | 🎁 Duosiu broliukui | = Rasto maisto nevalgome: nežinia, kieno jis ir kur gulėjo.
+## 2
+[🚪 🔔] Kažkas skambina į duris. Ką darysi? | 🙋 Pakviesiu mamą ar tėtį | 🔓 Iškart atidarysiu | 📢 Šauksiu: užeikit! | = Duris atidaro suaugusieji.
+[📞 🧍] Telefonu svetimas klausia, ar esi vienas namie. Ką darysi? | 🙋 Nesakysiu ir pakviesiu suaugusįjį | 👍 Pasakysiu, kad vienas | 🏠 Pasakysiu adresą | = Svetimiems nesakome, kas yra namie.
+[💊] Radai spalvotų tablečių. Jos panašios į saldainius. Ką darysi? | 🙅 Neliesiu ir pasakysiu suaugusiajam | 😋 Paragausiu vieną | 🧸 Pamaitinsiu meškiuką | = Vaistai – ne saldainiai. Juos duoda tik tėvai arba gydytojas.
+[🔥] Radai degtukus. Ką darysi? | 🙅 Neliesiu ir pasakysiu suaugusiajam | 🔥 Uždegsiu vieną | 🎒 Įsidėsiu į kišenę | = Ugnis labai greitai plinta, todėl degtukai – ne žaislas.
+[🧴] Po kriaukle stovi spalvotas butelis su valikliu. Ką darysi? | 🙅 Neliesiu | 😋 Paragausiu | 🛁 Pilsiu į vonią | = Valikliai nuodingi, net jei gražiai kvepia.
+[🔌] Matai laisvą elektros lizdą. Ką darysi? | 🙅 Nieko į jį nekišiu | 🔑 Įkišiu raktą | 👉 Įkišiu pirštą | = Elektros nematyti, bet ji labai pavojinga.
+[lf:window] Langas atidarytas. Ką darysi? | 🙅 Nelipsiu ant palangės | 🧗 Lipsiu pasižiūrėti | 🧸 Mėtysiu žaislus | = Prie atviro lango nelipame. Paprašyk, kad suaugusieji jį uždarytų.
+[📱 🧍] Planšetėje nepažįstamas prašo atsiųsti savo nuotrauką. Ką darysi? | 🙋 Nesiųsiu ir parodysiu tėvams | 📸 Nusifotografuosiu ir siųsiu | 🤫 Niekam nesakysiu | = Internete svetimi žmonės irgi yra svetimi.
+## 3
+[🏬 😟] Parduotuvėje nebematai mamos. Ką darysi? | 🧍 Sustosiu ir garsiai pašauksiu | 🏃 Bėgsiu į gatvę | 🙈 Pasislėpsiu | = Kai stovi vietoje, mama tave ras greičiau.
+[🏬 🙋] Pasiklydai parduotuvėje. Ko paprašysi pagalbos? | 🧑‍💼 Pardavėjo | 🐕 Šuniuko | 🗿 Statulos | = Pardavėjas žino, kaip per garsiakalbį pakviesti tavo tėvus.
+[🚨 📞] Kokiu numeriu skambiname, kai atsitinka tikra nelaimė? | 🚨 Vienas, vienas, du | 🍕 Penki, penki, penki | 🎈 Vienas, du, trys | = Vienas, vienas, du – pagalbos numeris. Juo skambiname tik tada, kai tikrai reikia pagalbos.
+[🙋 ❓] Ką svarbu mokėti pasakyti, jei pasiklystum? | 💬 Savo vardą ir pavardę | 🎨 Mėgstamą spalvą | 🦖 Dinozaurų vardus | = Vardas, pavardė ir tėvų vardai padės tave greitai grąžinti namo.
+[🌲 😟] Pasiklydai miške. Ką darysi? | 🌳 Liksiu prie medžio ir šauksiu | 🏃 Bėgsiu kuo toliau | 🍄 Valgysiu grybus | = Pasirink vieną medį ir lauk prie jo. Taip ieškantiems bus lengviau tave rasti.
+[👮 😟] Gatvėje pasimetei. Kam gali pasakyti? | 👮 Policininkui | 🐿️ Voverei | 🚦 Šviesoforui | = Policininkai padeda pasiklydusiems vaikams.
+[🎡 👨‍👩‍👦] Einate į didelę šventę. Dėl ko verta susitarti iš anksto? | 📍 Kur susitiksime, jei pasimesime | 🍭 Kiek suvalgysime ledinukų | 🎈 Kieno balionas didesnis | = Susitarta vieta padeda greitai vieniems kitus rasti.
+[📱 🔢] Kieno telefono numerį verta mokėti mintinai? | 📱 Mamos arba tėčio | 🦖 Dinozauro | 🍦 Ledų pardavėjo | = Išmokite numerį kartu – galite jį net sudainuoti!
+## 4
+[🧍 🤗] Kažkas nori tave apkabinti, o tu nenori. Ką darysi? | 🙅 Pasakysiu: ne, nenoriu | 😖 Kentėsiu ir tylėsiu | 🙈 Užsimerksiu | = Tavo kūnas priklauso tau. Pasakyti „ne“ – nėra nemandagu.
+[🤫 🎂] Tėtis prašo mamai nesakyti apie gimtadienio staigmeną. Kokia tai paslaptis? | 🎁 Gera paslaptis | 😟 Bloga paslaptis | 🤷 Visai ne paslaptis | = Staigmena pradžiugina ir greitai visiems atskleidžiama. Tai gera paslaptis.
+[🤫 😟] Nuo vienos paslapties tau liūdna ir baisu. Ką darysi? | 🗣️ Papasakosiu mamai ar tėčiui | 🤐 Laikysiu savyje | 🧸 Pasakysiu tik meškiukui | = Blogų paslapčių nesaugome, net jei kas nors prašė tylėti.
+[🩱] Kieno yra kūno vietos, kurias dengia maudymosi kostiumėlis? | 🙋 Tik mano | 👥 Visų | 🤷 Nieko | = Jų kitiems liesti negalima. Padėti nusiprausti gali tėvai, o apžiūrėti – gydytojas, kai mama ar tėtis šalia.
+[😣 🗣️] Kažkas tave skaudina ir liepia tylėti. Ką darysi? | 🗣️ Pasakysiu suaugusiajam, kuriuo pasitikiu | 🤐 Tylėsiu | 🙈 Slėpsiuosi | = Tu dėl to nekaltas. Pasakyk, ir tau padės.
+[🙅] Kaip sakyti „ne“, kai tau kas nors nepatinka? | 📢 Garsiai ir tvirtai | 🤫 Tyliai po nosimi | 😄 Juokiantis | = Garsus „ne“ parodo, kad kalbi rimtai.
+[👨‍👩‍👦 💬] Kam gali papasakoti apie viską, kas tau neramu? | 🤗 Mamai ir tėčiui | 🧍 Nepažįstamam | sci:stone Akmeniui | = Mama ir tėtis visada tave išklausys, net jei suklydai.
+[🧒 😢] Draugas sako, kad jį kažkas skriaudžia. Ką darysi? | 🤝 Kartu pasakysime suaugusiajam | 😂 Pasijuoksiu | 🤐 Niekam nesakysiu | = Taip padedi draugui. Tai ne skundimas, o pagalba.
+## 5
+[🧍 👋] Nepažįstamas žmogus žino tavo vardą. Ar jis jau savas? | 🙅 Ne, jis vis tiek svetimas | 👍 Taip, galiu eiti kartu | 😄 Taip, jei šypsosi | = Vardą jis galėjo išgirsti, kai tave kas nors pašaukė.
+[🏫 🚗] Svetimas žmogus sako: „Mama prašė tave parvežti.“ Ką darysi? | 🔑 Liksiu su auklėtoja ir lauksiu savų | 🚗 Eisiu kartu | 🏃 Bėgsiu į mašiną | = Susigalvokite slaptą šeimos žodį. Kas jo nežino, su tuo neik.
+[🐕 🧍] Svetimas prašo padėti ieškoti pabėgusio šuniuko. Ką darysi? | 🙅 Neisiu, pakviesiu tėvus | 🐕 Eisiu ieškoti | 🌲 Bėgsiu į mišką | = Suaugusieji pagalbos prašo suaugusiųjų, o ne vaikų.
+[👧 🍬] Draugė sako: „Čia geras dėdė, imk saldainį!“ O tu jo nepažįsti. Ką darysi? | 🙋 Pirma paklausiu savo tėvų | 🍬 Paimsiu | 🍭 Paimsiu ir draugei | = Ar žmogus savas, sprendžia tavo tėvai, o ne draugai.
+[👮 🧍] Žmogus be uniformos sako, kad jis policininkas, ir kviečia eiti kartu. Ką darysi? | 🙋 Pakviesiu tėvus ar auklėtoją | 🚶 Eisiu kartu | 🚓 Prašysiu pavėžinti | = Tikras policininkas supras ir palauks tavo tėvų.
+[🎮 🧍] Žaidime internete nepažįstamas kviečia susitikti. Ką darysi? | 🙅 Nesutiksiu ir pasakysiu tėvams | 📍 Pasakysiu, kur esu | 🤫 Eisiu slapta | = Už vaikiško paveikslėlio gali slėptis visai kitas žmogus.
+[@mama 🍪] Kaimynė, kurią mama gerai pažįsta, vaišina sausainiais. Mama linkteli. Ką darysi? | 🙏 Paimsiu ir padėkosiu | 📢 Šauksiu: padėkite! | 🏃 Pabėgsiu | = Kai mama ar tėtis šalia ir leidžia, vaišintis galima.
+[🧍 😟] Žmogus kalba gražiai, bet tau viduje neramu. Ką darysi? | 🏃 Nueisiu pas savo suaugusįjį | 🤐 Liksiu stovėti | 😄 Apsimesiu, kad viskas gerai | = Pasitikėk savo jausmu. Jei neramu – eik pas savus.
+
+# kodeksas
+## 1
+[🧼 🙌] Prieš valgį nusiplauname rankas. | 👍 Gražu | 👎 Negražu | = Švariomis rankomis valgyti sveika.
+[📺 🍝] Valgydami žiūrime filmukus. | 👎 Negražu | 👍 Gražu | = Be ekrano maistas skanesnis, o prie stalo smagu pasikalbėti.
+[👄 💬] Kalbame pilna burna. | 👎 Negražu | 👍 Gražu | = Pirma sukramtyk ir nuryk, tada papasakok.
+[🍴 🍲] Sriubą valgome šaukštu, o makaronus – šakute. | 👍 Gražu | 👎 Negražu | = Su įrankiais valgyti patogu ir švaru.
+[🥦 👇] Nepatikusį maistą mėtome ant grindų. | 👎 Negražu | 👍 Gražu | = Nepatiko? Palik lėkštės krašte ir pasakyk „ačiū, nenorėsiu“.
+[@mama 🙏] Pavalgę padėkojame tam, kas gamino. | 👍 Gražu | 👎 Negražu | = „Ačiū, buvo skanu!“ – maloniausi žodžiai virėjui.
+[🍽️ 🧽] Pavalgę nunešame savo lėkštę. | 👍 Gražu | 👎 Negražu | = Taip padedi visai šeimai.
+[🪑 🤸] Prie stalo supamės ant kėdės. | 👎 Negražu | 👍 Gražu | = Kėdė gali apvirsti, ir labai skaudės.
+## 2
+[🧸 📦] Pažaidę sudedame žaislus į vietą. | 👍 Gražu | 👎 Negražu | = Tada kitą kartą viską greitai rasi.
+[😴 📢] Kai kiti miega, garsiai šūkaujame. | 👎 Negražu | 👍 Gražu | = Kai kas nors ilsisi, kalbame pašnibždomis.
+[🧦 🚪] Nešvarias kojines paliekame vidury kambario. | 👎 Negražu | 👍 Gražu | = Kojinių vieta – skalbinių krepšyje.
+[🛏️ ☀️] Rytą padedame pakloti lovą. | 👍 Gražu | 👎 Negražu | = Vienas mažas darbelis – ir diena prasideda puikiai.
+[☕ 🤥] Sudaužėme puodelį ir sakome, kad čia ne mes. | 👎 Negražu | 👍 Gražu | = Pasakyti tiesą kartais baisu, bet tai labai drąsu.
+[🚪 😠] Supykę trankome duris. | 👎 Negražu | 👍 Gražu | = Pykti galima, trankyti – ne. Giliai įkvėpk ir pasakyk, kas nutiko.
+[🐕 💧] Pasirūpiname, kad augintinis turėtų vandens. | 👍 Gražu | 👎 Negražu | = Gyvūnėlis pats čiaupo neatsuks, jam reikia tavęs.
+[@tetis 🧹] Padedame tėčiui tvarkyti namus. | 👍 Gražu | 👎 Negražu | = Kai dirba visi, darbas greitai baigiasi.
+## 3
+[✋ 🧒] Norėdami pasakyti, pakeliame ranką. | 👍 Gražu | 👎 Negražu | = Tada visi spėja vieni kitus išgirsti.
+[😠 ✊] Supykę mušamės. | 👎 Negražu | 👍 Gražu | = Skriausti negalima. Pasakyk: „Man nepatinka, liaukis“, ir pakviesk auklėtoją.
+[🧩 🤝] Dalijamės žaislais. | 👍 Gražu | 👎 Negražu | = Žaidžiame paeiliui arba kartu.
+[🚶 🚶] Eilėje stumdomės. | 👎 Negražu | 👍 Gražu | = Kiekvienas sulauks savo eilės, net nestumdydamas kitų.
+[👂 📖] Klausomės, kai auklėtoja pasakoja. | 👍 Gražu | 👎 Negražu | = Klausydamas sužinosi daug įdomių dalykų.
+[😝 😢] Pravardžiuojame draugus. | 👎 Negražu | 👍 Gražu | = Kiekvienas turi gražų vardą. Juo ir kviečiame.
+[👋 🙂] Naują vaiką pakviečiame žaisti kartu. | 👍 Gražu | 👎 Negražu | = Naujokui drąsiau, kai kas nors nusišypso pirmas.
+[🎒 ✋] Neatsiklausę imame kito daiktus. | 👎 Negražu | 👍 Gražu | = Pirma paklausk: „Ar galiu paimti?“
+## 4
+[🗑️ 🍌] Šiukšlę nešame iki šiukšliadėžės. | 👍 Gražu | 👎 Negražu | = Švarus kiemas priklauso ir nuo tavęs.
+[🚌 📢] Autobuse garsiai rėkaujame. | 👎 Negražu | 👍 Gražu | = Autobuse važiuoja daug žmonių. Kalbame ramiai.
+[🚪 🧍] Prilaikome duris einančiam iš paskos. | 👍 Gražu | 👎 Negražu | = Mažas mandagumas – didelė šypsena.
+[👉 🧍] Rodome į žmogų pirštu ir juokiamės. | 👎 Negražu | 👍 Gražu | = Visi žmonės skirtingi. Jei kas įdomu, tyliai paklausk mamos.
+[📚 🤫] Bibliotekoje kalbame tyliai. | 👍 Gražu | 👎 Negražu | = Taip netrukdome tiems, kurie skaito.
+[🌷 ✂️] Parke nuskiname gėles iš gėlyno. | 👎 Negražu | 👍 Gražu | = Gėlynas žydi visiems. Pasigrožėk ir palik.
+[🤧 💪] Čiaudėdami prisidengiame alkūne. | 👍 Gražu | 👎 Negražu | = Taip mikrobai neaplanko kitų.
+[🏪 🏃] Parduotuvėje slepiamės nuo tėvų. | 👎 Negražu | 👍 Gražu | = Tėvai išsigąsta, o tu gali pasiklysti.
+## 5
+[🎲 🤥] Žaisdami sukčiaujame, kad laimėtume. | 👎 Negražu | 👍 Gražu | = Tikra pergalė ta, kuri sąžininga.
+[🤗 😢] Paguodžiame nuliūdusį draugą. | 👍 Gražu | 👎 Negražu | = Draugas – tas, kuris būna šalia, kai liūdna.
+[🩹 😂] Juokiamės, kai draugas pargriūva. | 👎 Negražu | 👍 Gražu | = Padėk atsikelti ir paklausk, ar neskauda.
+[🏆 👏] Pasidžiaugiame, kai draugui pasiseka. | 👍 Gražu | 👎 Negražu | = Džiaugsmas dviese – dvigubas džiaugsmas.
+[🤝 🌈] Susipykę susitaikome. | 👍 Gražu | 👎 Negražu | = Susipyksta visi. Geri draugai moka susitaikyti.
+[🙉 💬] Draugas kalba, o mes nesiklausome. | 👎 Negražu | 👍 Gražu | = Kai klausaisi, draugas jaučiasi svarbus.
+[💪 🧒] Užstojame tą, kurį skriaudžia. | 👍 Gražu | 👎 Negražu | = Pasakyk „liaukis“ ir pakviesk suaugusįjį. Taip elgiasi tikri herojai.
+[🤝 ⏰] Pažadėjome ir nepadarėme. | 👎 Negražu | 👍 Gražu | = Pažadus tesime, o jei nepavyksta – pasakome ir atsiprašome.
+
+# sveikuolis
+## 1
+[💧 🥵] Ką geriausia gerti, kai ištroškai? | 💧 Vandenį | 🥤 Limonadą | ☕ Kavą | = Vanduo geriausiai numalšina troškulį, ir jame visai nėra cukraus.
+[☀️ 🏃] Kada reikia gerti daugiau vandens? | ☀️ Kai karšta ir daug bėgioji | 😴 Kai miegi | 📖 Kai klausai pasakos | = Prakaituodamas kūnas netenka vandens, todėl jį reikia papildyti.
+[🚰 🔢] Kiek stiklinių gėrimo per dieną reikia tavo kūnui? | num:6 Apie šešias | num:1 Vieną | num:50 Penkiasdešimt | = Geriausia, kai dauguma jų – paprastas vanduo.
+[🌱 🏜️] Kas nutinka augalui, kai jam trūksta vandens? | 🥀 Jis nuvysta | 🌸 Jis pražysta | 🏃 Jis nubėga | = Be vandens ir tu pavargtum, o galva galėtų įskausti.
+[🧍 💧] Kuriai kūno daliai reikia vandens? | 💪 Visam kūnui | 👃 Tik nosiai | 👂 Tik ausims | = Daugiau kaip pusė tavo kūno yra vanduo!
+[🎒 🏕️] Ką verta įsidėti į kuprinę kelionei? | 🚰 Gertuvę su vandeniu | 🍬 Maišą saldainių | 🛋️ Sofą | = Su gertuve vanduo visada šalia.
+[🥤 🍋] Kaip vandenį paskaninti be cukraus? | 🍋 Įdėti citrinos ar uogų | 🍬 Įdėti saldainių | 🧂 Įberti druskos | = Vanduo su citrina, mėta ar braškėmis – tikras skanėstas!
+## 2
+[🥕 🔢] Kiek saujų vaisių ir daržovių verta suvalgyti kasdien? | num:5 Penkias | num:0 Nė vienos | num:50 Penkiasdešimt | = Penkios saujos per dieną – sveikuolio taisyklė.
+[✋ 🍓] Kokio dydžio yra viena vaisių porcija vaikui? | ✋ Kaip tavo sauja | 🚗 Kaip mašina | 🐜 Kaip skruzdėlė | = Tavo sauja auga kartu su tavimi, todėl ir porcija didėja.
+[🥕 👀] Kam ypač naudingos morkos? | 👀 Akims | 👟 Batams | 🎈 Balionams | = Morkose yra medžiagos, iš kurios kūnas pasigamina akims reikalingo vitamino A.
+[🍊 🛡️] Ko daug apelsinuose ir juoduosiuose serbentuose? | 🛡️ Vitamino C | 🧂 Druskos | 🧈 Sviesto | = Vitaminas C padeda kūnui gintis nuo ligų.
+[🌈 🥗] Kodėl verta valgyti įvairių spalvų daržoves? | 🌈 Kiekviena naudinga kitaip | 👕 Nusidažys marškiniai | 🎨 Iš jų darosi dažai | = Raudona, žalia, oranžinė – suvalgyk vaivorykštę!
+[🍎 🚿] Ką reikia padaryti prieš valgant obuolį? | 🚿 Nuplauti | 🎨 Nudažyti | 📦 Paslėpti | = Vanduo nuplauna dulkes ir mikrobus.
+[🥦 🤔] Nauja daržovė nelabai patiko. Ką daryti? | 😋 Kada nors paragauti dar kartą | 🚫 Niekada nebeliesti | 👇 Mesti po stalu | = Prie naujo skonio priprantama ne iš karto. Ragauk po truputį.
+## 3
+[🦷 🍬] Kas gali nutikti dantims nuo saldumynų? | 🦷 Atsiras skylučių | ✨ Jie sužibės | 📏 Jie pailgės | = Burnos bakterijos iš cukraus pasidaro rūgštį, o ji ardo dantis.
+[🍬 📅] Kada galima pasmaližiauti? | 🎉 Retkarčiais, po valgio | 🌙 Prieš pat miegą | 🔁 Visą dieną | = Vienas skanėstas po pietų – nieko baisaus. Visą dieną – jau per daug.
+[🌙 toothbrush] Ką būtina padaryti prieš miegą? | toothbrush Išsivalyti dantis | 🍫 Suvalgyti šokoladą | 🥤 Išgerti limonado | = Dantis valome du kartus per dieną, po dvi minutes.
+[🔎 🍬] Kur slepiasi daugiausia cukraus? | 🥤 Limonade | 💧 Vandenyje | 🥒 Agurke | = Vienoje limonado skardinėje – apie devynis cukraus kubelius!
+[🍬 🍭] Kas gali nutikti suvalgius labai daug saldainių iš karto? | 🤢 Įskaus pilvą | 🦸 Išmoksi skraidyti | 🌈 Pasikeis plaukų spalva | = O sveikam maistui pilve nebeliks vietos.
+[🍓 😋] Kas saldu ir kartu sveika? | 🍓 Uogos | 🍭 Ledinukas | 🍩 Spurga | = Uogos ir vaisiai saldūs patys, be to, juose yra vitaminų.
+[🍲 🍬] Kodėl prieš pietus nevalgome saldainių? | 🍲 Nebenorėsime pietų | 👃 Užaugs nosis | 🧦 Pradings kojinės | = Saldainis pasotina trumpam, o jėgų duoda mažai.
+## 4
+[🌅 🥣] Kuris valgymas suteikia jėgų dienos pradžiai? | 🥣 Pusryčiai | 🌙 Naktipiečiai | 🍬 Saldainiai | = Po nakties kūnui reikia kuro, kaip mašinai degalų.
+[🐢 🍴] Kaip geriausia valgyti? | 🐢 Lėtai, gerai sukramtant | 🐇 Kuo greičiau | 🤸 Stovint ant galvos | = Gerai sukramtytas maistas pilvukui lengvesnis.
+[🍽️ 😌] Pilvukas sako, kad jau sotus. Ką darysi? | ✋ Baigsiu valgyti | 🍰 Prikimšiu dar | 🙈 Nekreipsiu dėmesio | = Klausyk savo pilvuko – jis gudrus.
+[📺 🍽️] Ką geriau išjungti valgant? | 📺 Televizorių | 💡 Šviesą | 🌞 Saulę | = Tada geriau jauti skonį ir pastebi, kada esi sotus.
+[🏃 💪] Kas be sveiko maisto dar stiprina kūną? | 🏃 Judėjimas | 🛋️ Gulėjimas ant sofos | 📱 Telefonas | = Vaikams verta judėti bent valandą per dieną.
+[😴 📏] Kada kūnas ilsisi ir auga? | 😴 Kai miegi | 📺 Kai žiūri filmukus | 🍬 Kai valgai saldainius | = Penkerių metų vaikui reikia bent dešimties valandų miego.
+[🎒 🍏] Kuris užkandis sveikiausias? | 🍏 Obuolys ir sūris | 🍟 Bulvytės | 🍫 Šokoladas | = Toks užkandis pasotina ilgam.
+## 5
+[🦴 💪] Kas stiprina kaulus ir dantis? | 🥛 Pienas ir sūris | 🍭 Ledinukai | 🥤 Limonadas | = Juose daug kalcio, o kaulams jo labai reikia.
+[🧠 ❤️] Koks maistas labai naudingas smegenims ir širdžiai? | 🐟 Žuvis | 🍩 Spurga | 🍟 Bulvytės | = Žuvį verta valgyti kartą ar du per savaitę.
+[🔋 🏃] Kas suteikia jėgų ilgam? | 🍞 Pilno grūdo duona | 🍬 Saldainis | 🥤 Limonadas | = Grūdai atiduoda energiją pamažu, todėl jos užtenka ilgam.
+[💪 🥚] Iš ko kūnas augina raumenis? | 🥚 Iš baltymų | 🍬 Iš cukraus | 🧂 Iš druskos | = Baltymų yra kiaušiniuose, mėsoje, žuvyje, pupelėse ir varškėje.
+[🥦 🧹] Kas padeda pilvukui gerai dirbti? | 🥦 Daržovės | 🍬 Guminukai | 🍟 Bulvytės | = Daržovėse yra skaidulų – jos lyg šluotelė pilvukui.
+[🧂 🤏] Ko nereikėtų berti per daug? | 🧂 Druskos | 🌿 Krapų | 🥬 Salotų | = Druskos užtenka vos žiupsnelio.
+[🍽️ 🥇] Ko lėkštėje turėtų būti daugiausia? | 🥦 Daržovių ir vaisių | 🍰 Saldumynų | 🧈 Sviesto | = Pusė lėkštės – daržovėms ir vaisiams.

@@ -15,13 +15,16 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 | 🔬 Tyrinėtojas | Skęsta ar plaukia?, Dažų laboratorija, Kaip auga augalas, Metai ir oras: vaikas pirmiausia spėja, tada pamato, kas įvyksta |
 | 🏡 Kasdienybė | Kiek valandų? (laikrodis), Parduotuvė, Kaip jaučiasi? |
 | 🧩 Galvosūkiai | Vesk robotuką, Labirintas, Rūšiuok, Kas bus toliau?, Kas netinka?, Šešėliai |
+| 🤗 Geras elgesys | Stebuklingi žodžiai (ačiū, prašau, atsiprašau, labas), Saugiai elkis (svetimi žmonės, namie, pasiklydus, kūnas ir paslaptys), Gražu ar negražu? ir **Mano kodeksas** – 15 taisyklių, kurias vaikas atrakina įveikęs lygius |
+| 🥗 Sveika mityba | Kasdien ar retkarčiais?, Cukraus detektyvas (kiek cukraus kubelių slepiasi produkte), Sveikuolio paslaptys ir **Mano vanduo** – 6 stiklinės per dieną augina gėlytę |
+| 🧭 Kelionė po Lietuvą | Žemėlapis su 12 vietų: Vilnius, Trakai, Kaunas, Marijampolė, Druskininkai, Anykščiai, Biržai, Šiauliai, Telšiai, Palanga, Klaipėda, Nida. Kiekvienoje – pasakojimas, 5 užduotys ir antspaudas į keliautojo pasą (bronzinis, sidabrinis, auksinis) |
 | 🇬🇧 Anglų kalba | Klausyk ir rask, Kaip angliškai?, Angliškos poros, Skaičiai angliškai, Skaičiuok angliškai, Spalvos angliškai (kalba angliškas balsas) |
 | 🏎️ Mašinos | Atspėk ženkliuką (20 markių), Kelio ženklai (21 ženklas), Išlaisvink mašiną (stumdomas galvosūkis), Mašinų viktorina |
 | 🔮 Mįslės | 40 mįslių, po 8 kiekviename lygyje |
 | 🏆 Viktorina | 14 temų: Lietuva, Vilnius, Apie viską, Gyvūnai, Gamta, Kosmosas, Kūnas ir sveikata, Saugumas, Dinozaurai, Pasakos, Sportas, Maistas, Profesijos, Muzika ir menas (po 30 klausimų) |
 | 😂 Juokeliai | 80 vaikiškų anekdotų dviejuose rinkiniuose: „Pirmieji juokeliai“ ir „Nauji juokeliai“ |
 | 🐉 Pasakos | 6 įgarsintos pasakos, kuriose vaikas renkasi, kas bus toliau (po 3 pabaigas), ir klausimai apie tai, ką išgirdo; **Mano knygelės** – vaikas pats kuria pasaką: išsirenka veikėjus ir vietą, sudėlioja lapus (tinka ir savo piešiniai), įrašo savo balsą ir varto knygelę |
-| 🎨 Piešimas | Laisvas piešimas, spalvinimas (99 paveikslėliai penkiuose skyriuose: gyvūnai, transportas, pasakos, raštai, draugai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija (telpa 500 darbelių) |
+| 🎨 Piešimas | Laisvas piešimas, spalvinimas (150 paveikslėlių 12 temų: gyvūnai, ūkis, jūra, dinozaurai, transportas, kosmosas, Lietuva, pasakos, skanėstai, šventės, raštai, draugai; 31 spalva ir 9 raštuoti dažai), Sujunk taškelius (skaičiai ir raidės), darbelių galerija (telpa 500 darbelių) |
 | 🎹 Muzikos studija | Pianinas (4 garsai, melodijos įrašymas), Būgnai, Dainelės pagal spalvotus klavišus, Ritmo kartojimas |
 | 👨‍👩‍👦 Šeimos klausimai | Tėvų sukurti klausimai su nuotraukomis ir balsu; kol jų nėra – 8 paruošti apie šeimos narius |
 | 🤝 Žaidimas dviese | Padalytas ekranas: Skaičiai, Raidės, Paveikslėliai, Poros ir „Kartu“ (pilies statymas); kiekvienas žaidėjas turi savo lygį |
@@ -68,7 +71,7 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 ```
 app\            – visa programėlė (tai, kas publikuojama)
   js\games\     – žaidimų moduliai
-  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), missions, book (knygelės), mic (įrašymas), praise (pagyrimų parinkimas), parent…
+  js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), missions, book (knygelės), travel (kelionė po Lietuvą), habits (kodeksas ir vanduo), paints (dažai), mic (įrašymas), praise (pagyrimų parinkimas), parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas (pack.bin + index.json)
 tools\
@@ -89,7 +92,7 @@ cd tools
 .\tts.ps1 -Build                  # sugeneruoja tik naujas/pakeistas frazes
 ```
 
-**Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt` ir `tools/quiz-2.txt` (viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`, pasakos – `app/data/stories.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
+**Viktorinos klausimai ir juokeliai.** Klausimai ir mįslės surašyti failuose `tools/quiz.txt`, `tools/quiz-2.txt` ir `tools/quiz-3.txt` (geras elgesys, sveika mityba; viena eilutė – vienas klausimas, pirmas atsakymas teisingas, formatas aprašytas `tools/make-quiz.ps1` pradžioje), juokeliai – `app/data/jokes.json` ir `app/data/jokes2.json`, angliški žodžiai – `app/data/english.json`, pasakos – `app/data/stories.json`, kelionės vietos – `app/data/travel.json` (piešiniai `app/js/pages-more.js`), kelionės, elgesio ir mitybos frazės – `tools/phrases-life.json`. Pakeitus paleiskite `.\tts.ps1 -Build`: jis patikrins failą, atnaujins žaidimo duomenis ir įgarsins tik naujas frazes.
 
 Žaidimų „Kiek valandų?“, „Parduotuvė“, „Kaip jaučiasi?“, „Vesk robotuką“ ir „Rask skirtumus“ frazės yra faile `tools/phrases-more.json`, 4–5 lygių, anglų kalbos paaiškinimų ir mašinų – faile `tools/phrases-levels.json`, piešimo, judėjimo ir žaidimo dviese – faile `tools/phrases-play.json`, namelio, muzikos studijos, tyrinėtojo ir šeimos klausimų – faile `tools/phrases-lab.json`, knygelių, augintinio ir misijų – faile `tools/phrases-mine.json`. Pagyrimai – `tools/phrases-praise.json` (trumpi, su vardu ir raundo pabaigos – `app/data/phrases.json`): norint pridėti naują, užtenka įrašyti eilutę su kitu numeriu. Pagyrimai įgarsinami kiek greičiau ir geresnės kokybės („Opus“) formatu.
 
