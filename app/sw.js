@@ -1,7 +1,7 @@
 // Darbas be interneto: visi failai talpinami planšetėje. Pakeitus žaidimą – padidinti VERSION.
-const VERSION = 'dm-v1.14.0';
+const VERSION = 'dm-v1.15.0';
 // Balsas (apie 40 MB) laikomas atskirai ir siunčiamas iš naujo tik jam pasikeitus. Šią reikšmę pats įrašo tools\deploy.ps1.
-const AUDIO = 'dm-audio-a422075d';
+const AUDIO = 'dm-audio-850b6b38';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'data/phrases.json',
   'data/phrases-extra.json', 'data/quiz.json', 'data/jokes.json', 'data/jokes2.json', 'data/english.json',
@@ -16,7 +16,7 @@ const CORE = [
   'js/mascots.js', 'js/adventure.js', 'js/stories.js', 'js/story-art.js', 'js/draw.js', 'js/duel.js', 'js/move.js', 'js/games/dots.js', 'data/stories.json',
   'js/learn.js', 'js/home.js', 'js/home-art.js', 'js/studio.js', 'js/family.js', 'js/parent-kit.js', 'js/games/science.js', 'js/games/nature.js', 'js/games/tunes.js',
   'js/pay.js', 'js/albums.js', 'js/pages-art.js', 'js/pages-more.js', 'js/paints.js', 'js/life-art.js', 'js/travel.js', 'js/habits.js', 'js/games/health.js', 'data/travel.json',
-  'js/pet.js', 'js/pet-art.js', 'js/missions.js', 'js/book.js', 'js/mic.js', 'js/praise.js', 'js/update.js',
+  'js/pet.js', 'js/pet-art.js', 'js/pet-mess.js', 'js/missions.js', 'js/book.js', 'js/mic.js', 'js/praise.js', 'js/update.js',
   'js/lt-map.js', 'js/games/cities.js', 'js/body-art.js', 'js/games/body.js', 'js/body.js', 'js/encyc-art.js', 'js/encyc.js', 'data/encyclopedia.json',
 ];
 const SOUNDS = ['audio/index.json', 'audio/pack.bin', 'audio/extra.json', 'audio/extra.bin'];

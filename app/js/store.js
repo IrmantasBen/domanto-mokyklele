@@ -36,6 +36,7 @@ const defaults = () => ({
   song: null,       // vaiko sukurta melodija (js/studio.js)
   pet: null,        // auginamas augintinis (js/pet.js)
   pets: [],         // užaugę augintiniai, gyvenantys sode
+  pranks: { seen: {}, bag: [] },   // augintinių išdaigos: kiek kartų kuri sutvarkyta ir kokios dar laukia (js/pet-mess.js)
   eggs: null,       // kiaušiniai, iš kurių dabar renkamasi
   travel: null,     // kelionė po Lietuvą { at: kur dabar, by: kuo keliauja, s: { vieta: apsilankymai } } (js/travel.js)
   body: null,       // „Kūno rentgene“ jau apžiūrėti sluoksniai (js/body.js)
