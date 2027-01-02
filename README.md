@@ -38,7 +38,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
   - **Cirkas** – bilietas 10 ⭐, trys atsitiktiniai numeriai iš 12; nesikartoja, kol neparodyti visi. Kartais pasirodo ir vaiko augintinis.
   - **Taupyklė** – padėjus 10 ⭐, po 7 dienų randama 12 ⭐. Vienu metu augti gali 5 paršeliai; atsiėmus anksčiau, grįžta 10 ⭐.
   - **Prieglauda** (gerų darbų dėžutė) – aštuoniems gyvūnėliams po tris dovanas (po 5 ⭐): maistas, guolis, žaislas. Už kiekvieną laimingą – širdelė, už 3, 8 ir 16 širdelių – medaliai.
-  - Kodas – `app/js/town.js`, `town-art.js`, `circus.js`, `prizes.js`, sakiniai – `tools/phrases-town.json`.
+  - Kodas – `app/js/town.js`, `town-art.js`, `circus.js`, `prizes.js`, sakiniai – `tools/phrases-town.json`, o nuo 1.17.0 – žvaigždutės už darbus (`app/js/jobs.js`) ir naujas atskiras paketas `tools/phrases-jobs.json` → `app/data/phrases-more.json`.
 - **Vedlio namelis** (🏠 pradžios lange) – už žvaigždutes perkami baldai, puošmenos, žaislai, kepurės, sienos ir maistas vedliui. Mokėdamas vaikas pats suskaičiuoja žvaigždutes, o brangesniam pirkiniui taupo. Lygiai ir surinktų žvaigždučių skaičius nuo pirkinių nesikeičia.
 - **Augintinis** (🥚 pradžios lange) – vaikas išsirenka kiaušinį, iš jo išsirita gyvūnėlis ir auga nuo žaidimų (iki 6 raundų per dieną) bei priežiūros (maitinti, prausti, žaisti). Už žvaigždutes perkamas maistas, žaislai, puošmenos ir vietos. Užaugęs jis iškeliauja į sodą, o vaikas augina naują: iš viso 8 rūšys po 3 spalvas. Augintinis nesuserga ir nedingsta, tik būna alkanas ar išsipurvinęs. To paties maisto du kartus iš eilės jis nevalgo.
 - **Augintinio išdaigos** (nuo 1.15.0) – kasdien augintinis iškrečia bent tris juokingas išdaigas: pakakoja, susivynioja į tualetinį popierių, užstringa puode, paslepia tėčio kojines ir pan. (iš viso 16). Vaikas už 2–5 ⭐ nusiperka įrankį ir pirštu viską sutvarko. Pirmoji laukia iš ryto, kitos dvi – kas 4 raundus arba 4 valandas, vėlesnės – kas 10 raundų. Nesutvarkyta išdaiga tiesiog palaukia, jos nesikaupia; pritrūkus žvaigždučių, šalia yra mygtukas 🎮 į žaidimus. Matytos išdaigos surenkamos į knygą (skirtukas 🙈). Sąrašas, kainos ir dažnis – `app/js/pet-mess.js`, sakiniai – `mess*` faile `tools/phrases-mine.json`.
@@ -60,6 +60,7 @@ Mokomasis žaidimas 5 metų vaikui Android planšetei. Tai web programėlė (PWA
 Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame kampe ir išspręskite daugybos užduotį.
 
 - **Laikas.** Kiek žaista šiandien ir per savaitę, žaidimo riba (minutėmis arba valandomis), „Užrakinti dabar“, judėjimo pertraukėlės priminimas. Pasibaigus laikui žaidimas užsirakina; atrakina tėvai: 2 s palaikyti spyną, daugybos klausimas ir pasirinkti, kiek dar leisti žaisti.
+- **⭐ Darbai.** Žvaigždutės už buities darbus ir gerus įpročius: 25 paruošti darbai (kambario tvarkymas, žaidimas lauke, dantys…) arba savas, kiekis 1–100 ⭐, pasirinktinai – savo balsu įrašyta priežastis. Vaikas pradžios lange randa dovanos dėžutę ir išgirsta, už ką gavo. Skyrimą galima atšaukti, kol žvaigždutės neišleistos.
 - **Ataskaita.** Ką per savaitę išmoko, ką dar painioja, kas sekasi geriausiai ir ką verta pažaisti kartu; raidžių, skaičių ir skiemenų lentelės.
 - **Misijos.** Savaitės misijų keitimas ir sunkumas, prizas (užrašas, ženkliukas, nuotrauka, balsu įrašytas sveikinimas), laimėtų prizų sąrašas.
 - **Prizai.** Prizų parduotuvė: iki 8 tikrų prizų su kaina (10–500 ⭐), ženkliuku, nuotrauka ir balso įrašu; nupirktų ir laimėtų prizų sąrašas su mygtuku „Atiduota“.
@@ -85,7 +86,7 @@ app\            – visa programėlė (tai, kas publikuojama)
   js\games\     – žaidimų moduliai
   js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), pet-mess (jo išdaigos), missions, book (knygelės), travel (kelionė po Lietuvą), body (kūno rentgenas), encyc (enciklopedija), habits (kodeksas ir vanduo), paints (dažai), mic (įrašymas), praise (pagyrimų parinkimas), parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
-  audio\        – sugeneruotas balsas (pack.bin + index.json)
+  audio\        – sugeneruotas balsas: pack.bin + index.json (pagrindinės frazės), extra.bin + extra.json (iki 1.16.0, 65 MB), more.bin + more.json (nuo 1.17.0)
 tools\
   tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB); bendras balsas – drakoniuko Liepsniaus („Achird“, Opus formatu), raidės, skiemenys, skaitomi žodžiai, skaičiai ir angliški žodžiai sakomi lėčiau
   guide-voices.json – kuriuo balsu kalba kiekvienas vedlys (prisistatymai ir pagyrimai)

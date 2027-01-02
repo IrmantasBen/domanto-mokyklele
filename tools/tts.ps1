@@ -4,7 +4,8 @@
 #   .\tts.ps1 -Voices                                         # parodo prieinamus lt-LT balsus
 #   .\tts.ps1 -Text "Labas, Domantai!" -Out test.ogg          # viena frazė (kaip žaidime; test.mp3 – prastesnės kokybės)
 #   .\tts.ps1 -Build                                          # visos frazės: phrases.json -> app\audio\pack.bin + index.json,
-#                                                             # viktorina ir juokeliai (phrases-extra.json) -> extra.bin + extra.json
+#                                                             # viktorina ir juokeliai (phrases-extra.json) -> extra.bin + extra.json,
+#                                                             # nuo 1.17.0 pridėtos frazės (phrases-more.json) -> more.bin + more.json
 #   .\tts.ps1 -Usage                                          # kiek simbolių šį mėnesį jau išsiųsta
 #
 # NEMOKAMAS LIMITAS: Google Chirp 3 HD balsams nemokamai duoda 1 000 000 simbolių per mėnesį.
@@ -110,7 +111,8 @@ if ($Build) {
     & (Join-Path $PSScriptRoot 'make-quiz.ps1')
     $sets = @(
         @{ Src = 'phrases.json'; Pack = 'pack.bin'; Index = 'index.json' },
-        @{ Src = 'phrases-extra.json'; Pack = 'extra.bin'; Index = 'extra.json' }
+        @{ Src = 'phrases-extra.json'; Pack = 'extra.bin'; Index = 'extra.json' },
+        @{ Src = 'phrases-more.json'; Pack = 'more.bin'; Index = 'more.json' }
     )
     $items = foreach ($set in $sets) {
         $json = [IO.File]::ReadAllText((Join-Path $Root "app\data\$($set.Src)"), [Text.Encoding]::UTF8)

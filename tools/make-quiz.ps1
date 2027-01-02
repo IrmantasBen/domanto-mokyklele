@@ -157,5 +157,15 @@ foreach ($a in 4..10) { foreach ($b in 1..5) { if ($b -lt $a) { Add-En "sub:${a}
 
 [IO.File]::WriteAllText("$Root\app\data\quiz.json", ($quiz | ConvertTo-Json -Depth 8 -Compress), $utf8)
 [IO.File]::WriteAllText("$Root\app\data\phrases-extra.json", ($phr | ConvertTo-Json -Compress), $utf8)
+
+# Nuo 1.17.0 naujos frazės dedamos į atskirą paketą (more.bin), kad nesikeistų 65 MB extra.bin. Naujus failus pridėti ČIA, o ne aukščiau.
+$new = [ordered]@{}
+foreach ($file in @('phrases-jobs.json')) {
+    foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
+        if ($phr.Contains($p.Name) -or $new.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
+        $new[$p.Name] = $p.Value
+    }
+}
+[IO.File]::WriteAllText("$Root\app\data\phrases-more.json", ($new | ConvertTo-Json -Compress), $utf8)
 $chars = ($phr.Values | Measure-Object -Property Length -Sum).Sum
 Write-Host ("Viktorina: {0} temos, {1} klausimai; juokeliai: {2}; frazių {3}, {4} simb." -f $quiz.Count, $total, $jokeCount, $phr.Count, $chars)

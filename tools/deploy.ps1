@@ -34,12 +34,16 @@ $sw = Join-Path $PWD 'app\sw.js'; $swText = [IO.File]::ReadAllText($sw)
 $v1 = [regex]::Match($swText, "VERSION = 'dm-v([\d.]+)'").Groups[1].Value
 $v2 = [regex]::Match([IO.File]::ReadAllText((Join-Path $PWD 'app\js\main.js')), "VERSION = '([\d.]+)'").Groups[1].Value
 if (-not $v1 -or $v1 -ne $v2) { Write-Host "KLAIDA: nesutampa versijos: sw.js $v1, main.js $v2" -ForegroundColor Red; exit 1 }
-$hashes = 'index.json', 'pack.bin', 'extra.json', 'extra.bin' | ForEach-Object { (Get-FileHash (Join-Path $PWD "app\audio\$_") -Algorithm SHA1).Hash }
-$sha = [Security.Cryptography.SHA1]::Create()
-$mark = -join ($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($hashes -join '|')) | Select-Object -First 4 | ForEach-Object { $_.ToString('x2') })
-$new = [regex]::Replace($swText, "dm-audio-[0-9a-f]+", "dm-audio-$mark")
-if ($new -ne $swText) { [IO.File]::WriteAllText($sw, $new, (New-Object Text.UTF8Encoding $false)); Write-Host "Balsas pasikeitė: dm-audio-$mark" }
-if ($CheckOnly) { Write-Host "Versija $v1, balsas dm-audio-$mark"; Show-Size; exit 0 }
+# Kiekviena sw.js PACKS eilutė: 'dm-vardas-žymė': [failai]; žymė – tų failų turinio santrauka
+$sha = [Security.Cryptography.SHA1]::Create(); $new = $swText; $marks = @()
+foreach ($m in [regex]::Matches($swText, "'(dm-[a-z]+)-[0-9a-f]{8}': \[([^\]]+)\]")) {
+    $hashes = [regex]::Matches($m.Groups[2].Value, "'([^']+)'") | ForEach-Object { (Get-FileHash (Join-Path $PWD "app\$($_.Groups[1].Value)") -Algorithm SHA1).Hash }
+    $mark = "$($m.Groups[1].Value)-" + (-join ($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($hashes -join '|')) | Select-Object -First 4 | ForEach-Object { $_.ToString('x2') }))
+    $new = [regex]::Replace($new, "$($m.Groups[1].Value)-[0-9a-f]{8}", $mark); $marks += $mark
+}
+if ($marks.Count -lt 2) { Write-Host 'KLAIDA: sw.js nerasti balso paketai (PACKS)' -ForegroundColor Red; exit 1 }
+if ($new -ne $swText) { [IO.File]::WriteAllText($sw, $new, (New-Object Text.UTF8Encoding $false)); Write-Host "Balsas pasikeitė: $($marks -join ', ')" }
+if ($CheckOnly) { Write-Host "Versija $v1, balsas $($marks -join ', ')"; Show-Size; exit 0 }
 
 & $git add -A
 Assert-Git 'git add'

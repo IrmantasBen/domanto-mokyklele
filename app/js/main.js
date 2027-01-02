@@ -50,13 +50,14 @@ import { showPet, petFace, petBadge, petReady, petName } from './pet.js';
 import { showMissions, missionsReady, missionDots } from './missions.js';
 import { showBooks } from './book.js';
 import { showTown, townBadge, townGoal, BUILD_IDS } from './town.js';
+import { showGift, waiting as giftWaiting } from './jobs.js';
 import { showTravel, showPassport, loadTravel } from './travel.js';
 import { showCode, showWater, codeCount, CODE_ALL, cups, CUPS } from './habits.js';
 import { showBody, bodySeen, LAYERS } from './body.js';
 import { showEncyc, loadFacts } from './encyc.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.16.0';                               // tokia pati ir sw.js
+export const VERSION = '1.17.0';                               // tokia pati ir sw.js
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames, ...healthGames, ...cityGames, ...bodyGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -245,6 +246,7 @@ function showHub() {
   screen.append(head, adv, house, pet, town, mis, grid, guide);
   updateTime();
 
+  if (giftWaiting().length) { later(() => showGift(showHub), 450); return; }                    // tėvai skyrė žvaigždučių už darbus
   if (store.breakDue()) { later(() => offerBreak().then(yes => { if (yes) showMove(app); }), 500); return; }
   if (!greeted) {
     greeted = true;

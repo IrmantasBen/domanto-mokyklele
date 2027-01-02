@@ -489,7 +489,7 @@
   };
   window.__lifetest = async () => {
     const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.best, st.water, st.missions, st.unlocked, st.levels]); await __dm.extra;
-    const all = await (await fetch('data/phrases-extra.json')).json(); const mute = Object.keys(all).filter(k => !__dm.audio.hasVoice(k)); if (mute.length) bad.push(`be balso ${mute.length}: ${mute.slice(0, 8)}`);
+    const all = { ...await (await fetch('data/phrases-extra.json')).json(), ...await (await fetch('data/phrases-more.json')).json() }; const mute = Object.keys(all).filter(k => !__dm.audio.hasVoice(k)); if (mute.length) bad.push(`be balso ${mute.length}: ${mute.slice(0, 8)}`);
     await errorsOf(bad, async () => {
       // pradžios langas: visos skiltys telpa, pavadinimai nenukirsti
       __dm.hub(); await sl(1600); const g = $('.world-grid').getBoundingClientRect(), tiles = $$('.world-tile'); ok(tiles.length === 25, 'skilčių ' + tiles.length);
@@ -809,6 +809,42 @@
         for (let i = 0; i < 12; i++) if (!b('Pridėti prizą').disabled) click(b('Pridėti prizą')); ok(shop().length === 8 && b('Pridėti prizą').disabled, 'riba ' + shop().length); shop().forEach((x, i) => { x.text = 'Ilgas prizo pavadinimas numeris ' + i; }); P.showPrizes(__dm.app, __dm.hub); await sl(60); const g = $('.pz-grid'); ok($$('.pz-card').length === 8 && g.scrollHeight <= g.clientHeight + 4 && $$('.pz-card').every(c => c.scrollHeight <= c.clientHeight + 3), 'aštuoni prizai netelpa');
       });
     } finally { window.confirm = ask; body.remove(); $$('.overlay').forEach(o => o.remove()); for (const k of await S.mediaKeys()) if (String(k).startsWith('shop:') && !(JSON.parse(saved)[4] || []).some(x => String(k).includes(x.id))) await S.mediaDel(k); let s; [st.won, st.stars, st.spent, st.prizeGoal, s] = JSON.parse(saved); if (s) st.settings.shop = s; else delete st.settings.shop; S.save(); __dm.hub(); }
+    return { bad: [...new Set(bad)] };
+  };
+
+  // Žvaigždutės už darbus: skyrimas, kiekis, savas darbas, atšaukimas, dovanos dėžutė, įrašas savo balsu
+  window.__jobtest = async () => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, st = S.getState(), saved = JSON.stringify([st.awards, st.stars, st.rounds, st.spent, st.settings.jobs ?? null, st.mascot, st.visits]), ask = window.confirm, al = window.alert; await __dm.extra;
+    const J = await import('/js/jobs.js'), { openParent } = await import('/js/parent.js'), body = () => $('.p-body'), rows = () => $$('.p-job'), row = t => rows().find(r => r.textContent.includes(t)), btn = (t, r = body()) => $$('button', r).find(b => b.textContent.includes(t)), set = (i, v) => { i.value = v; i.dispatchEvent(new Event('change')); }, tab = () => openParent({ onClose: __dm.hub, tab: '⭐ Darbai' });
+    J.JOB_PHRASES.forEach(x => ok(__dm.audio.hasVoice(x) && __dm.audio.phraseText(x), 'nėra balso ' + x)); ok(J.PRESET_IDS.length === 25, 'darbų ' + J.PRESET_IDS.length);
+    let alerts = 0; window.confirm = () => true; window.alert = () => { alerts++; };
+    try {
+      await errorsOf(bad, async () => {
+        st.awards = []; st.stars = { test: 7 }; st.spent = 0; delete st.settings.jobs; __dm.hub(); await sl(600); ok(!$('.jobgift'), 'dėžutė be dovanos');
+        tab(); ok($('.p-tab.on').textContent === '⭐ Darbai' && rows().length === 8 && $$('.p-idea').length === 17, `sąrašas ${rows().length} ${$$('.p-idea').length}`);
+        const r = row('Sutvarkytas kambarys'); btn('+', r).click(); ok($('.p-num', r).value === '15', 'didinimas'); btn('−', r).click(); btn('−', r).click(); btn('−', r).click(); ok($('.p-num', r).value === '3', 'mažinimas ' + $('.p-num', r).value);
+        set($('.p-num', r), '999'); ok($('.p-num', r).value === '100', 'riba'); set($('.p-num', r), '-4'); ok($('.p-num', r).value === '1', 'apatinė riba'); set($('.p-num', r), 'x'); ok($('.p-num', r).value === '1', 'ne skaičius'); set($('.p-num', r), '12'); ok(st.settings.jobs[0].stars === 12, 'kiekis neišsaugotas');
+        const go = btn('Skirti', r); go.click(); go.click(); ok(S.purse() === 19 && st.awards.length === 1 && go.disabled, 'skirta dukart ' + S.purse()); ok($('.p-h3 b').textContent === '19' && $$('.p-joblog .p-line').length === 1 && /neatidaryta/.test($('.p-joblog').textContent), 'istorija');
+        btn('Skirti', row('Žaidimas lauke')).click(); btn('Skirti', $('.p-own')).click(); ok($('.p-own .p-err').textContent && st.awards.length === 2, 'skirta be užrašo');
+        $('.p-own .p-text').value = '<b>Padėjo</b> & sodino'; set($('.p-own .p-num'), '20'); $$('.p-own .p-tab')[3].click(); btn('Skirti', $('.p-own')).click(); ok(S.purse() === 49 && st.awards[2].text === '<b>Padėjo</b> & sodino' && st.awards[2].icon === '🌳' && rows().length === 8, 'vienkartinis darbas ' + JSON.stringify(st.awards[2]));
+        await sl(1700); ok(!go.disabled && go.textContent === 'Skirti', 'mygtukas neatsigavo');
+        $('.p-own .p-text').value = 'Savas darbas'; btn('Įtraukti').click(); ok(rows().length === 9 && st.settings.jobs[8].text === 'Savas darbas', 'neįtraukta'); btn('Sutvarkyti indai').click(); ok(rows().length === 10 && $$('.p-idea').length === 16, 'idėja');
+        btn('✏️', row('Savas darbas')).click(); set($('.p-jobs .p-form .p-text'), 'Mano darbas'); $$('.p-jobs .p-form .p-tab')[2].click(); ok(row('Mano darbas') && st.settings.jobs[8].icon !== '⭐', 'netaisoma');
+        const id = st.settings.jobs[8].id, wav = new Uint8Array(44 + 9600), dv = new DataView(wav.buffer); [...'RIFF'].forEach((c, i) => { wav[i] = c.charCodeAt(0); }); dv.setUint32(4, 36 + 9600, true); [...'WAVEfmt '].forEach((c, i) => { wav[8 + i] = c.charCodeAt(0); }); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 8000, true); dv.setUint32(28, 16000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); [...'data'].forEach((c, i) => { wav[36 + i] = c.charCodeAt(0); }); dv.setUint32(40, 9600, true); for (let i = 0; i < 4800; i++) dv.setInt16(44 + 2 * i, 9000 * Math.sin(i / 4), true);
+        await S.mediaPut(`job:${id}:voice`, new Blob([wav], { type: 'audio/wav' })); st.settings.jobs[8].voice = true; btn('Baigta').click(); btn('Skirti', row('Mano darbas')).click(); ok(st.awards.length === 4 && st.awards[3].job === id, 'įrašas nepriskirtas');
+        __dm.hub(); ok(await until(() => $('.jobgift .job-box')), 'nėra dėžutės'); ok(J.waiting().length === 4, 'pažymėta neatidarius'); dispatchEvent(new PopStateEvent('popstate')); await sl(40); ok($('.jobgift'), '„atgal“ uždarė dovaną');
+        press($('.job-box')); ok(await until(() => $('.job-rows')), 'neatsidarė'); ok($('.job-sum').textContent === '+62 ⭐' && $$('.job-row').length === 4 && $('.job-rows.many') && $$('.job-row b')[0].textContent === 'Sutvarkytas kambarys' && $$('.job-row b')[3].textContent === 'Mano darbas' && $$('.job-row b')[2].textContent === '<b>Padėjo</b> & sodino', 'suma ' + $('.job-sum').textContent); ok(!J.waiting().length, 'liko neatidaryta');
+        press($('.jobgift .next')); await sl(900); ok(!$('.jobgift') && $('.world-grid') && $('.pill.stars').textContent.includes('69'), 'po dovanos ' + $('.pill.stars')?.textContent);
+        tab(); const undo = () => btn('Atšaukti', $('.p-joblog')); undo().click(); ok(S.purse() === 49 && st.awards.length === 3, 'neatšaukta ' + S.purse()); st.spent = 40; undo().click(); ok(alerts === 1 && st.awards.length === 3 && S.purse() === 9, 'atšaukta išleista'); st.spent = 0;
+        btn('✏️', row('Mano darbas')).click(); btn('Pašalinti darbą').click(); ok(rows().length === 9, 'nepašalintas darbas'); let gone = false; for (let i = 0; i < 40 && !gone; i++) { gone = !(await S.mediaKeys()).some(k => String(k).includes(id)); await sl(50); } ok(gone, 'neištrintas įrašas');
+        for (const x of [...st.settings.jobs]) { btn('✏️', rows()[0]).click(); btn('Pašalinti darbą').click(); } ok(!rows().length && !st.settings.jobs.length && $$('.p-idea').length === 25, 'tuščias sąrašas'); $$('.p-idea')[0].click(); ok(rows().length === 1, 'po tuščio'); tab(); ok(rows().length === 1, 'grįžo senas sąrašas');
+        for (let i = 0; i < 40; i++) { const b = btn('Įtraukti'); $('.p-own .p-text').value = 'Darbas ' + i; if (!b.disabled) b.click(); } ok(rows().length === 30 && btn('Įtraukti').disabled && !$$('.p-idea').length, 'riba ' + rows().length);
+        for (let i = 0; i < 70; i++) { J.award({ id: 'x', icon: '⭐', text: 'T' + i, stars: 1 }); st.awards.forEach(a => { a.seen = true; }); } ok(st.awards.length <= 61 && st.awards.at(-1).text === 'T69', 'istorija auga ' + st.awards.length); S.lock(); J.award({ id: 'x', icon: '⭐', text: 'Užrakinta', stars: 2 }); __dm.hub(); await sl(600); ok(!$('.jobgift'), 'dėžutė poilsio ekrane'); S.unlock?.(); 
+      });
+    } finally {
+      window.confirm = ask; window.alert = al; $$('.overlay').forEach(o => o.remove()); for (const k of await S.mediaKeys()) if (String(k).startsWith('job:')) await S.mediaDel(k);
+      const v = JSON.parse(saved); [st.awards, st.stars, st.rounds, st.spent, st.settings.jobs, st.mascot, st.visits] = v; if (!st.settings.jobs) delete st.settings.jobs; st.play.locked = false; S.save(); __dm.hub();
+    }
     return { bad: [...new Set(bad)] };
   };
 
