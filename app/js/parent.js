@@ -149,7 +149,7 @@ function recTab(body) {
       row.append(el('span', '', `Pagyrimas ${i + 1}`),
         button('p-btn', '▶', async () => {
           const r = await store.mediaGet(k);
-          const buf = await audio.audioCtx().decodeAudioData(await r.blob.arrayBuffer());
+          const buf = await audio.decodeData(await r.blob.arrayBuffer());
           audio.say(buf);
         }),
         button('p-btn ghost', '🗑', async () => { await store.mediaDel(k); refresh(); loadRecordings(); }));

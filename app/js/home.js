@@ -134,21 +134,22 @@ export function showHome(app, cat = 'furniture') {
   function draggable(n, it, onTap, onDrop) {
     let from = null, moved = false;
     n.addEventListener('pointerdown', e => {
-      if (e.button > 0 || from) return;
-      from = { x: e.clientX, y: e.clientY, l: parseFloat(n.style.left), t: parseFloat(n.style.top), r: room.getBoundingClientRect() }; moved = false;
+      if (e.button > 0 || (from && from.id !== e.pointerId && Date.now() - from.at < 4000)) return;        // pamestas pirštas daikto neužrakina
+      from = { id: e.pointerId, at: Date.now(), x: e.clientX, y: e.clientY, l: parseFloat(n.style.left), t: parseFloat(n.style.top), r: room.getBoundingClientRect() }; moved = false;
       try { n.setPointerCapture(e.pointerId); } catch {}
     });
     n.addEventListener('pointermove', e => {
-      if (!from) return;
+      if (!from || from.id !== e.pointerId) return;
+      from.at = Date.now();
       const dx = e.clientX - from.x, dy = e.clientY - from.y;
       if (!moved && Math.hypot(dx, dy) < 9) return;
       if (!moved) { moved = true; n.classList.add('drag'); audio.sfx.tap(); }
       place(n, Math.min(97, Math.max(3, from.l + dx / from.r.width * 100)), Math.min(100, Math.max(16, from.t + dy / from.r.height * 100)), it);
     });
-    const end = () => {
-      if (!from) return;
+    const end = e => {
+      if (!from || from.id !== e.pointerId) return;
       from = null;
-      if (!moved) return onTap();
+      if (!moved) return e.type === 'pointerup' && onTap();
       n.classList.remove('drag');
       const x = parseFloat(n.style.left); let y = parseFloat(n.style.top);
       if (it?.wall) y = Math.min(y, 62); else if (!it?.air) y = Math.max(y, FLOOR + 2);

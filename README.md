@@ -78,6 +78,9 @@ Pagrindiniame ekrane **2 sekundes palaikykite 🔒** viršutiniame dešiniajame 
 3. Pagrindiniame ekrane atsiras **Mokyklėlė** ikona su gile.
 4. Pirmą kartą atidarykite su internetu. Vėliau žaidimas veikia ir be jo.
 
+**iPad (iOS).** Atidarykite nuorodą **Safari** naršyklėje, tada **Bendrinti (kvadratas su rodykle) → Pridėti prie pradžios ekrano** ir žaiskite iš atsiradusios ikonos – taip žaidimas užima visą ekraną, o pažanga neišvaloma (paprastame Safari lange „iOS“ po 7 dienų nenaudojimo duomenis gali ištrinti). Pažanga iš kitos planšetės neperkeliama. Jei garso nėra, patikrinkite, ar neįjungtas tylusis režimas.
+  - Garso atsparumas (nuo 1.19.0, `app/js/audio.js`): žaidimas garso niekada nelaukia be galo – jei įrašas neiššifruojamas, garsas pristabdytas ar balso paketas dar siunčiamas, parodomas užrašas ir einama toliau. Jei įrenginys neatidaro „Ogg“ įrašų (senesnė iOS), jie vietoje perpakuojami į „WebM“ arba „CAF“ (`app/js/opus.js`).
+
 **Kad užsirakintų visa planšetė.** Interneto programėlė gali užrakinti tik save, bet ne kitas programas. Android nustatymuose įjunkite **ekrano (programų) prisegimą** su PIN kodu (Settings → Security → App pinning) ir prisekite žaidimą: vaikas iš jo neišeis, o pasibaigus laikui matys tik poilsio ekraną. Kitas būdas – dienos riba programėlėje „Google Family Link“.
 
 ## Kūrėjui
@@ -88,6 +91,7 @@ app\            – visa programėlė (tai, kas publikuojama)
   js\           – ekranai: main (pradžia, laikas, užraktas), adventure, stories, draw, duel, move, mascots, home (namelis), studio, family, learn (kartojimas ir ataskaita), pet (augintinis), pet-mess (jo išdaigos), missions, book (knygelės), travel (kelionė po Lietuvą), body (kūno rentgenas), encyc (enciklopedija), habits (kodeksas ir vanduo), paints (dažai), mic (įrašymas), praise (pagyrimų parinkimas), parent…
   data\phrases.json – visos įgarsinamos frazės (ID → tekstas)
   audio\        – sugeneruotas balsas: pack.bin + index.json (pagrindinės frazės), extra.bin + extra.json (iki 1.16.0, 65 MB), more.bin + more.json (nuo 1.17.0)
+  music\        – fono melodijų įrašai (mp3, nuo 1.18.0)
 tools\
   tts.ps1       – balso generavimas (Google Cloud TTS: lt-LT, o ID „en:“ – en-GB); bendras balsas – drakoniuko Liepsniaus („Achird“, Opus formatu), raidės, skiemenys, skaitomi žodžiai, skaičiai ir angliški žodžiai sakomi lėčiau
   guide-voices.json – kuriuo balsu kalba kiekvienas vedlys (prisistatymai ir pagyrimai)

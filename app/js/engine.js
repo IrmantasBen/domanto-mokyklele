@@ -110,10 +110,11 @@ export async function runGame(screen, game, opts = {}) {
   screen._abort = abort;
   tap(homeBtn, abort);
 
-  const result = await Promise.race([game.play(api).then(() => 'done'), aborted]);
+  // žaidimui netikėtai sugedus grįžtama į meniu, o ne paliekamas neveikiantis langas
+  const result = await Promise.race([game.play(api).then(() => 'done', e => { console.error('Žaidimo klaida', game.id, e); return 'abort'; }), aborted]);
   offSpeak();
   audio.setCaptionElement(null);
-  if (result === 'abort') return 'abort';
+  if (result === 'abort') { alive = false; return 'abort'; }
 
   alive = false;
   screen._abort = null;

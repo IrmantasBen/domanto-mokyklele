@@ -342,6 +342,53 @@
     return { themes, games, bad };
   };
 
+  // Garso gedimai: žaidimas turi eiti toliau, kad ir kas nutiktų garsui (kind: hang, fail, throw, suspend, loading, ogg)
+  window.__voicetest = async (kind = 'formats') => {
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, A = __dm.audio, times = [];
+    if (kind === 'loading') {                                             // balso paketas dar siunčiamas: langelyje paleidžiamas žaidimas, kuriame jis neatkeliauja
+      const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:999;border:0';
+      const html = await (await fetch('index.html')).text();
+      f.srcdoc = html.replace('<head>', `<head><base href="/"><script>const real = fetch; window.fetch = (u, o) => /extra\\.bin|more\\.bin/.test(u.url || u) ? new Promise(() => {}) : real(u, o);</` + 'script>');
+      document.body.appendChild(f);
+      for (let i = 0; i < 100 && !f.contentWindow.__dm; i++) await sl(100);
+      times.push(...await roundIn(f.contentWindow, 'qz_lietuva', 3)); f.remove();
+    } else {
+      await __dm.extra;
+      if (kind === 'formats') {
+        const at = async list => { A.setVoiceFormats(list); const out = []; for (const id of ['n:5', 'pr:0', 'qz:lietuva:1:0']) { const s = A.onPhrase(() => {}); s(); out.push(A.hasVoice(id) ? await A.clip(id) : null); } return out; };
+        const ogg = await at(['ogg']), web = await at(['webm']); ok(ogg.some(Boolean), 'nėra bandomų įrašų'); ok(A.voiceFormat() === 'webm', 'ne webm');
+        ogg.forEach((b, i) => { if (!b) return; ok(web[i], 'webm neiššifruotas ' + i); if (web[i]) { ok(Math.abs(web[i].duration - b.duration) < 0.06, `trukmė ${b.duration} ${web[i].duration}`); const e = x => Math.sqrt(x.getChannelData(0).reduce((s, v) => s + v * v, 0) / x.length); ok(Math.abs(e(web[i]) / e(b) - 1) < 0.03, 'garsumas ' + e(web[i]) + ' ' + e(b)); times.push(+b.duration.toFixed(2)); } });
+        A.setVoiceFormats(['ogg', 'webm', 'caf']); return { kind, times, bad };
+      }
+      const P = BaseAudioContext.prototype, real = [P.decodeAudioData, P.createOscillator, P.createBufferSource];
+      if (kind === 'hang') P.decodeAudioData = () => new Promise(() => {});
+      if (kind === 'fail') P.decodeAudioData = () => Promise.reject(new DOMException('x', 'EncodingError'));
+      if (kind === 'ogg') P.decodeAudioData = function (ab, a, b) { const p = new Uint8Array(ab, 0, 4).join() === '79,103,103,83' ? Promise.reject(new DOMException('ogg', 'EncodingError')) : real[0].call(this, ab); p.then(a, b); return p; };
+      if (kind === 'throw') { P.createOscillator = P.createBufferSource = () => { throw new DOMException('x', 'InvalidStateError'); }; }
+      if (kind === 'suspend') { const c = A.audioCtx(); c.resume = () => new Promise(() => {}); await c.suspend(); }
+      A.setVoiceFormats(['ogg', 'webm', 'caf']);
+      times.push(...await roundIn(window, 'count', 2), ...await roundIn(window, 'qz_lietuva', 2));
+      if (kind === 'ogg') ok(A.voiceFormat() === 'webm', 'dėžutė ' + A.voiceFormat());
+      [P.decodeAudioData, P.createOscillator, P.createBufferSource] = real; A.setVoiceFormats(['ogg', 'webm', 'caf']);
+      if (kind === 'suspend') delete A.audioCtx().resume;
+    }
+    ok(!times.includes('UŽSTRIGO'), 'užstrigo'); ok(times.every(t => t < 13000), 'per ilgai');                    // čia įskaičiuotas ir naršyklės lietuviškas balsas, kuris pakeičia neskambantį įrašą
+    return { kind, times, bad };
+  };
+  // Atsako į n klausimų teisingai ir grąžina, kiek laiko užtruko kiekvienas perėjimas
+  async function roundIn(w, id, n) {
+    const d = w.document, out = [], on = () => d.querySelectorAll('.dots i.on').length;
+    w.__dm.store.setLevel(id, 1); w.__dm.open(id);
+    for (let i = 0; i < n; i++) {
+      let b = null; for (let k = 0; k < 150 && !b; k++) { b = d.querySelector('.choices:not(.solved) .choice[data-ok="1"]'); if (!b) await sl(100); }
+      if (!b) { out.push('UŽSTRIGO'); break; }
+      const n0 = on(), t0 = performance.now(); b.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, pointerId: 1 }));
+      while (on() === n0 && performance.now() - t0 < 14000) await sl(50);
+      out.push(on() === n0 ? 'UŽSTRIGO' : Math.round(performance.now() - t0));
+    }
+    w.__dm.hub(); await sl(150);
+    return out;
+  }
   // Fono muzika: kiekviena melodija pasirenkama, sugeneruojama, įsimenama; „atgal“ veikia; žaidime tylu
   window.__musictest = async () => {
     const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, M = __dm.music, set = S.getState().settings, saved = [set.tune, set.music];

@@ -1,5 +1,5 @@
 // Darbas be interneto: visi failai talpinami planšetėje. Pakeitus žaidimą – padidinti VERSION.
-const VERSION = 'dm-v1.18.0';
+const VERSION = 'dm-v1.19.0';
 // Balsas laikomas atskirose talpyklose ir siunčiamas iš naujo tik pasikeitęs paketas. Žymes (dm-…-xxxxxxxx) pats įrašo tools\deploy.ps1.
 const PACKS = {
   'dm-audio-b6fe0f6c': ['audio/index.json', 'audio/pack.bin', 'audio/extra.json', 'audio/extra.bin'],     // 70 MB
@@ -10,7 +10,7 @@ const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'data/phrases.json',
   'data/phrases-extra.json', 'data/phrases-more.json', 'data/quiz.json', 'data/jokes.json', 'data/jokes2.json', 'data/english.json',
   'icons/icon-192.png', 'icons/icon-512.png',
-  'js/main.js', 'js/audio.js', 'js/music.js', 'js/store.js', 'js/ui.js', 'js/art.js', 'js/data.js', 'js/engine.js', 'js/parent.js',
+  'js/main.js', 'js/audio.js', 'js/opus.js', 'js/music.js', 'js/store.js', 'js/ui.js', 'js/art.js', 'js/data.js', 'js/engine.js', 'js/parent.js',
   'js/games/numbers.js', 'js/games/letters.js', 'js/games/tracing.js', 'js/games/trace-data.js',
   'js/games/reading.js', 'js/games/shapes.js', 'js/games/memory.js', 'js/games/logic.js',
   'js/games/basket.js', 'js/games/bubbles.js', 'js/games/recall.js', 'js/games/maze.js', 'js/games/quiz.js',

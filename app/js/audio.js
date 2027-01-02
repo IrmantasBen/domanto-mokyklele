@@ -1,5 +1,6 @@
 // Garsas: iš anksto sugeneruotos lietuviškos frazės (audio/pack.bin), tėvų įrašai ir sintezuoti efektai.
 import { pick } from './data.js';
+import { WRAPS } from './opus.js';
 
 let ctx = null;
 let phrases = {};
@@ -8,7 +9,8 @@ let pack = null;
 let extraReady = Promise.resolve();   // viktorinos ir juokelių balsai kraunami fone
 let textsReady = Promise.resolve();   // tik jų tekstai (įkeliami daug greičiau)
 const decoded = new Map();
-const MAX_DECODED = 150;              // iškoduotas garsas užima daug atminties – laikom tik paskutines frazes
+const IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MAX_DECODED = IOS ? 70 : 150;   // iškoduotas garsas užima daug atminties – laikom tik paskutines frazes (iOS jos duoda mažiau)
 let current = null;          // groja dabar: { src, resolve }
 let seq = 0;                 // sekos numeris – naujas say() nutraukia seną
 let recordings = [];         // tėvų įrašyti pagyrimai (AudioBuffer)
@@ -23,8 +25,20 @@ export function audioCtx() {
 }
 
 // Naršyklė garsą leidžia tik po palietimo, o grįžus į programėlę gali būti jį pristabdžiusi
-['pointerup', 'touchend', 'click'].forEach(ev =>
-  addEventListener(ev, () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, { capture: true, passive: true }));
+function wake() { try { if (ctx && ctx.state !== 'running') ctx.resume()?.catch(() => {}); } catch {} }
+['pointerup', 'touchend', 'click'].forEach(ev => addEventListener(ev, wake, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+
+// Žaidimas niekada nelaukia garso be galo: jei per ms nesulaukiama – tęsiama be jo (anksčiau mygtukai tada „užstrigdavo“)
+const LATE = Symbol('late');
+const within = (p, ms) => new Promise(r => { const t = setTimeout(r, ms, LATE); Promise.resolve(p).then(v => { clearTimeout(t); r(v); }, () => { clearTimeout(t); r(null); }); });
+let stuck = 0;                        // kiek kartų iš eilės garso nesulaukta – tada laukiama trumpiau
+// Garso sistema nustojo veikti (pasitaiko iOS po skambučio ar kitos programėlės): kuriama nauja, ją pažadina kitas palietimas
+function renew() {
+  const old = ctx; ctx = null;
+  try { old?.close()?.catch(() => {}); } catch {}
+  try { audioCtx(); wake(); } catch {}
+}
 
 export async function initAudio() {
   phrases = await fetch('data/phrases.json').then(r => r.json());
@@ -79,11 +93,13 @@ export function onPhrase(fn) { phraseListeners.add(fn); return () => phraseListe
 function emitPhrase(id) { phraseListeners.forEach(f => f(id)); }
 
 export function unlockAudio() {
-  const c = audioCtx();
-  if (c.state !== 'running') c.resume();
-  // tylus "buferis" iOS/Android atrakinimui
-  const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
-  s.buffer = b; s.connect(c.destination); s.start(0);
+  try {
+    const c = audioCtx();
+    wake();
+    // tylus "buferis" iOS/Android atrakinimui
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+    s.buffer = b; s.connect(c.destination); s.start(0);
+  } catch (e) { console.warn('Garsas neįsijungė:', e); }
 }
 
 // Randa, kur frazėje prasideda ir baigiasi garsas (generatorius palieka tylos)
@@ -96,14 +112,33 @@ function trim(buf) {
   return buf;
 }
 
+// Iššifruoja garso failą (seniau naršyklės rezultatą grąžindavo tik per funkcijas, todėl priimami abu būdai)
+export const decodeData = ab => new Promise((ok, no) => { audioCtx().decodeAudioData(ab, ok, no)?.then(ok, no); });
 // Tėvų balso įrašas (Blob) -> garsas, kurį priima say()
-export const decode = async blob => trim(await audioCtx().decodeAudioData(await blob.arrayBuffer()));
+export const decode = async blob => trim(await decodeData(await blob.arrayBuffer()));
 
-async function getBuffer(id) {
+// Balso įrašas: jei įrenginys Ogg neatidaro (senesnė iOS), bandoma kita „dėžutė“ (js/opus.js); tikusi įsimenama
+let wraps = ['ogg', 'webm', 'caf'];
+async function decodeClip(ab) {
+  let err;
+  for (const w of [...wraps]) {
+    try {
+      const buf = await decodeData(w === 'ogg' ? ab.slice(0) : WRAPS[w](ab));
+      if (wraps[0] !== w) wraps = [w, ...wraps.filter(x => x !== w)];
+      return buf;
+    } catch (e) { err = e; }
+  }
+  throw err;
+}
+export const voiceFormat = () => wraps[0];
+export const clip = id => getBuffer(id);
+export function setVoiceFormats(list) { wraps = list; decoded.clear(); }      // bandymams
+
+function getBuffer(id) {
   if (decoded.has(id)) { const hit = decoded.get(id); decoded.delete(id); decoded.set(id, hit); return hit; }
   if (!index || !index[id]) return null;
   const [off, len, src = pack] = index[id];
-  const p = audioCtx().decodeAudioData(src.slice(off, off + len)).then(trim).catch(() => null);
+  const p = decodeClip(src.slice(off, off + len)).then(trim).catch(() => { if (decoded.get(id) === p) decoded.delete(id); return null; });
   decoded.set(id, p);
   if (decoded.size > MAX_DECODED) decoded.delete(decoded.keys().next().value);
   return p;
@@ -115,32 +150,45 @@ export function preload(ids) { ids.forEach(id => getBuffer(id)); }
 function playBuffer(buf, token) {
   return new Promise(resolve => {
     if (token !== seq) return resolve();
-    const c = audioCtx();
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    src.connect(c.destination);
-    current = { src, resolve };
-    const done = () => { clearTimeout(guard); if (current && current.src === src) current = null; resolve(); };
+    const len = buf.len || buf.duration;
+    let c, src, guard, check, t0;
+    const done = () => { clearTimeout(guard); clearTimeout(check); if (current && current.src === src) current = null; resolve(); };
+    const quit = () => { try { src.stop(); } catch {} done(); };
+    try {
+      c = audioCtx(); src = c.createBufferSource();
+      src.buffer = buf;
+      src.connect(c.destination);
+      current = { src, resolve: done };
+      src.onended = done;
+      wake();
+      src.start(0, buf.from || 0, len);
+      t0 = c.currentTime;
+    } catch (e) { console.warn('Garsas nesuskambo:', e); renew(); guard = setTimeout(done, Math.min(1600, len * 1000)); current = { resolve: done }; return; }
     // jei garsas pristabdytas, 'ended' neateitų ir žaidimas užstrigtų
-    const guard = setTimeout(() => { try { src.stop(); } catch {} done(); }, buf.duration * 1000 + 1500);
-    src.onended = done;
-    if (c.state !== 'running') c.resume().catch(() => {});
-    src.start(0, buf.from || 0, buf.len || buf.duration);
+    guard = setTimeout(quit, len * 1000 + 1200);
+    // garso laikrodis stovi – nelaukiama visos frazės, tik tiek, kad vaikas pamatytų užrašą
+    check = setTimeout(() => {
+      if (c.currentTime > t0) return;
+      const dead = c.state === 'running';
+      clearTimeout(guard); guard = setTimeout(() => { if (c.currentTime > t0) { guard = setTimeout(quit, len * 1000 + 400); return; } quit(); if (dead) renew(); }, Math.min(1300, len * 700));
+    }, 700);
   });
 }
 
-function speakFallback(text, token) {
+// quick – balsas turėjo būti, bet nesuskambo: užrašas rodomas trumpiau, kad vaikas nelauktų
+function speakFallback(text, token, quick) {
   return new Promise(resolve => {
     if (token !== seq) return resolve();
     if (ltVoice && 'speechSynthesis' in window) {
       const u = new SpeechSynthesisUtterance(text);
       u.voice = ltVoice; u.lang = ltVoice.lang; u.rate = 0.9;
-      u.onend = u.onerror = () => resolve();
-      current = { resolve, synth: true };
+      const t = setTimeout(resolve, 2500 + text.length * 110);          // jei telefonas nepraneštų, kad baigė
+      u.onend = u.onerror = () => { clearTimeout(t); resolve(); };
+      current = { resolve, synth: true, timer: t };
       speechSynthesis.speak(u);
     } else {
       // nėra balso – tik užrašas, palaukiam tiek, kiek truktų pasakyti
-      const t = setTimeout(resolve, Math.min(3500, 600 + text.length * 55));
+      const t = setTimeout(resolve, Math.min(quick ? 1500 : 3500, 600 + text.length * 55));
       current = { resolve, timer: t };
     }
   });
@@ -164,6 +212,7 @@ export function stop() {
   emitSpeaking(false);
 }
 
+let packLate = false;
 // Pasako vieną ar kelias frazes iš eilės. Grąžina Promise, kai baigia (arba nutraukiama).
 export async function say(...ids) {
   stop();
@@ -173,15 +222,19 @@ export async function say(...ids) {
   for (const id of list) {
     if (token !== seq) return;
     if (id instanceof AudioBuffer) { showCaption(id.caption || ''); emitPhrase(id); await playBuffer(id, token); continue; }
-    if (!hasVoice(id)) { await extraReady; if (token !== seq) return; }
+    if (!hasVoice(id)) {                                                // didysis paketas dar kraunamas – šiek tiek palaukiama, o paskui tik užrašas
+      packLate = await within(extraReady, packLate ? 250 : 3000) === LATE;
+      if (token !== seq) return;
+    }
     const text = phrases[id];
     if (!text) console.warn('Nėra frazės:', id);
     showCaption(text || '');
     emitPhrase(id);
-    const buf = await getBuffer(id);
+    let buf = await within(getBuffer(id), stuck ? 600 : 2000);
+    if (buf === LATE) { buf = null; decoded.delete(id); if (++stuck === 2) renew(); } else if (buf) stuck = 0;
     if (token !== seq) return;
     if (buf) await playBuffer(buf, token);
-    else if (text) await speakFallback(text, token);
+    else if (text) await speakFallback(text, token, packLate || hasVoice(id));
   }
   if (token === seq) { showCaption(''); emitSpeaking(false); }
 }
@@ -191,7 +244,9 @@ export function setRecordings(bufs) { recordings = bufs; }
 export const getRecordings = () => recordings;
 
 // ---- efektai (sintezuoti, be failų) ----
-function tone(freq, start, dur, type = 'sine', vol = 0.18, slideTo = null) {
+// Efektas niekada negali sustabdyti žaidimo: sugedus garsui tiesiog nutylima
+const quiet = fn => (...a) => { try { fn(...a); } catch (e) { if (!quiet.told) { quiet.told = true; console.warn('Efektas nesuskambo:', e); } } };
+const tone = quiet((freq, start, dur, type = 'sine', vol = 0.18, slideTo = null) => {
   const c = audioCtx(), t = c.currentTime + start;
   const o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -201,16 +256,16 @@ function tone(freq, start, dur, type = 'sine', vol = 0.18, slideTo = null) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(c.destination);
   o.start(t); o.stop(t + dur + 0.05);
-}
+});
 let noise = null;
-function hiss(start, dur, type, freq, vol) {
+const hiss = quiet((start, dur, type, freq, vol) => {
   const c = audioCtx(), t = c.currentTime + start, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
   if (!noise) { noise = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   s.buffer = noise; f.type = type; f.frequency.value = freq;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(c.destination);
   s.start(t); s.stop(t + dur + 0.02);
-}
+});
 // Muzikos studijos instrumentai
 const DRUMS = {
   kick() { tone(150, 0, 0.26, 'sine', 0.6, 46); tone(900, 0, 0.02, 'triangle', 0.1); },
