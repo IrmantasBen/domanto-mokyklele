@@ -57,7 +57,7 @@ import { showBody, bodySeen, LAYERS } from './body.js';
 import { showEncyc, loadFacts } from './encyc.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.17.0';                               // tokia pati ir sw.js
+export const VERSION = '1.18.0';                               // tokia pati ir sw.js
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames, ...healthGames, ...cityGames, ...bodyGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
@@ -289,13 +289,13 @@ function showTunes() {
   if (!enter('mascots tunes', 'tunes')) return;
   const top = el('div', 'world-top');
   top.append(button('round home', '<span>⬅</span>', goBack), el('h2', 'world-title', 'Kokia muzika gros?'));
-  const own = music.ownTune(), grid = el('div', 'mas-grid tunes7'), my = nav;
+  const own = music.ownTune(), grid = el('div', 'mas-grid tunes9');
   if (!own) {                                                  // savos melodijos dar nėra – kvietimas ją sukurti
     const c = button('mas-card own-new', '<span class="tune-icon">🎼</span><span class="own-plus">+</span><b>Mano melodija</b>', () => { audio.sfx.tap(); showPiano(app); audio.say('stu:own'); });
     c.style.setProperty('--c', '#FFC9E3'); c.style.animationDelay = '.36s';
     grid.appendChild(c);
   }
-  [...music.TUNES, ...(own ? [own] : [])].forEach((x, i) => {
+  [...music.TRACKS, ...(own ? [own] : [])].forEach((x, i) => {
     const c = button('mas-card' + (x.id === music.tuneId() ? ' cur' : ''), '', () => {
       store.getState().settings.tune = x.id; store.save();
       grid.querySelectorAll('.cur').forEach(n => n.classList.remove('cur'));
@@ -309,9 +309,8 @@ function showTunes() {
     grid.appendChild(c);
   });
   if (!own) grid.appendChild(grid.firstChild);                 // kvietimas – gale
-  screen.append(top, grid, button('ok-btn mas-ok', '✔', () => { audio.sfx.good(); showHub(); }));
+  screen.append(top, grid, button('ok-btn mas-ok', '✔', () => { audio.sfx.good(); showHub(); }), el('small', 'tune-credit', music.CREDIT));
   audio.say('mus:pick');
-  music.prepareAll(() => my === nav);
 }
 
 // Tėvų užraktas: laikyti 2 s, tada daugybos klausimas
