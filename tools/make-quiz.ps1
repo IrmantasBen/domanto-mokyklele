@@ -160,7 +160,7 @@ foreach ($a in 4..10) { foreach ($b in 1..5) { if ($b -lt $a) { Add-En "sub:${a}
 
 # Nuo 1.17.0 naujos frazės dedamos į atskirą paketą (more.bin), kad nesikeistų 65 MB extra.bin. Naujus failus pridėti ČIA, o ne aukščiau.
 $new = [ordered]@{}
-foreach ($file in @('phrases-jobs.json')) {
+foreach ($file in @('phrases-jobs.json', 'phrases-pets.json', 'phrases-duel2.json')) {
     foreach ($p in (ConvertFrom-Json ([IO.File]::ReadAllText("$PSScriptRoot\$file"))).PSObject.Properties) {
         if ($phr.Contains($p.Name) -or $new.Contains($p.Name)) { throw "${file}: pasikartoja '$($p.Name)'" }
         $new[$p.Name] = $p.Value

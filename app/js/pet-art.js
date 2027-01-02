@@ -116,6 +116,77 @@ export const PETS = {
       muzzle(d, c.b, 0.58, 0.34, 0.5) + eyes(d, { y: 0 }) + cheeks(d, 0.36, 0.78) + nostrils(d, c.d, 0.38, 0.18) + mouth(d, 0.52, 0.2),
     egg: () => [[66, 74, 1], [122, 62, 0.8], [98, 104, 1.1], [146, 112, 0.8], [50, 124, 0.8], [78, 152, 0.9], [126, 152, 1]].map(([x, y, k], i) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -16 L4.700 -5 L16 -5 L7 3 L10 14 L0 7 L-10 14 L-7 3 L-16 -5 L-4.700 -5Z" fill="${['#FF7EB9', '#FFC531', '#6FC8F2'][i % 3]}"/>`).join(''),
   },
+  dramblys: {
+    name: 'Drambliukas', food: 'melon',
+    colors: [{ m: '#A9BDDB', d: '#7B92B8', b: '#E6EEF9', a: '#FF9FC0' }, { m: '#F5B3CB', d: '#D5839F', b: '#FFEAF2', a: '#8FD3FF' }, { m: '#9BDABF', d: '#62AE90', b: '#E9FAF3', a: '#FFC531' }],
+    back: (c, d) => `<path d="M${100 + d.bw * 0.8} ${d.by + d.bh * 0.3} q${26 * d.k} ${2 * d.k} ${28 * d.k} ${26 * d.k}" stroke="${c.d}" stroke-width="${6 * d.k}" fill="none" stroke-linecap="round"/>` + el(100 + d.bw * 0.8 + 28 * d.k, d.by + d.bh * 0.3 + 29 * d.k, 6 * d.k, 8 * d.k, c.d),
+    front: (c, d) => feet(d, c.d, 0.42) + body(c, d) + arms(d, c.d),
+    head: (c, d) => both(s => el(100 + s * d.hr * 1.14, d.hy - d.hr * 0.06, d.hr * 0.64, d.hr * 0.8, c.d) + el(100 + s * d.hr * 1.16, d.hy - d.hr * 0.02, d.hr * 0.44, d.hr * 0.58, c.a, 'opacity=".7"')) + head(c, d, 1.02) + eyes(d, { gap: 0.46, y: -0.14 }) + cheeks(d, 0.24, 0.74) + mouth(d, 0.66, 0.2) +
+      `<path d="M100 ${d.hy + d.hr * 0.16} q${-d.hr * 0.06} ${d.hr * 0.62} ${d.hr * 0.34} ${d.hr * 0.66} q${d.hr * 0.3} 0 ${d.hr * 0.28} ${-d.hr * 0.24}" stroke="${c.d}" stroke-width="${d.hr * 0.42}" fill="none" stroke-linecap="round"/><path d="M100 ${d.hy + d.hr * 0.14} q${-d.hr * 0.06} ${d.hr * 0.62} ${d.hr * 0.34} ${d.hr * 0.66} q${d.hr * 0.3} 0 ${d.hr * 0.28} ${-d.hr * 0.24}" stroke="${c.m}" stroke-width="${d.hr * 0.32}" fill="none" stroke-linecap="round"/>` +
+      [0.36, 0.52].map(y => `<path d="M${100 - d.hr * 0.13} ${d.hy + d.hr * y} h${d.hr * 0.22}" stroke="${c.d}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`).join(''),
+    egg: c => [[66, 76], [124, 66], [98, 110], [54, 132], [146, 118], [104, 158]].map(([x, y]) => el(x, y + 6, 13, 11, c.a, 'opacity=".8"') + [-10, 0, 10].map(q => el(x + q, y - 9 + Math.abs(q) * 0.3, 4.4, 5, c.a, 'opacity=".8"')).join('')).join(''),
+  },
+  lape: {
+    name: 'Lapiukas', food: 'berry',
+    colors: [{ m: '#F58A3C', d: '#C95F1C', b: '#FFF4E6', a: '#5A2E1A' }, { m: '#E9F0FA', d: '#A9B8D2', b: '#FFFFFF', a: '#6B7A94' }, { m: '#B58BEA', d: '#8659C4', b: '#F6EDFF', a: '#4A2F78' }],
+    back: (c, d) => at(100 + d.bw * 0.62, d.by + d.bh * 0.5, d.k * 1.12, `<path d="M-4 12 Q40 30 58 -6 Q68 -38 42 -62 Q44 -32 18 -20 Q-6 -10 -4 12Z" fill="${c.m}"/><path d="M61 -18 Q64 -42 42 -62 Q44 -44 35 -32 Q46 -32 48 -20 Q55 -26 61 -18Z" fill="${c.b}"/>`),
+    front: (c, d) => feet(d, c.a) + body(c, d) + arms(d, c.a),
+    head: (c, d) => both(s => at(100 + s * d.hr * 0.62, d.hy - d.hr * 0.62, d.k * 1.1, `<path d="M-15 14 Q-20 -14 -12 -32 Q8 -18 17 4Z" fill="${c.m}"/><path d="M-10 6 Q-13 -12 -9 -23 Q3 -12 8 2Z" fill="${c.a}"/>`, -s)) + head(c, d, 1.1) + both(s => el(100 + s * d.hr * 0.5, d.hy + d.hr * 0.46, d.hr * 0.56, d.hr * 0.42, c.b)) + el(100, d.hy + d.hr * 0.5, d.hr * 0.4, d.hr * 0.34, c.b) +
+      eyes(d, { y: -0.08 }) + cheeks(d, 0.34, 0.8) + el(100, d.hy + d.hr * 0.26, d.hr * 0.13, d.hr * 0.1, '#2B2B33') + mouth(d, 0.46, 0.2),
+    egg: c => `<path d="M20 130 L44 104 L68 132 L92 102 L116 132 L140 104 L164 132 L184 112 V200 H20Z" fill="${c.m}"/><path d="M46 52 L62 24 L84 46Z M116 46 L138 24 L154 52Z" fill="${c.m}"/>` + [[74, 82], [126, 82]].map(([x, y]) => `<path d="M${x - 9} ${y} q9 9 18 0" stroke="${c.d}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join(''),
+  },
+  zuikis: {
+    name: 'Zuikutis', food: 'carrot',
+    colors: [{ m: '#D9DEE9', d: '#A9B2C6', b: '#FFFFFF', a: '#FFB0C8' }, { m: '#DCAB7C', d: '#B07C4A', b: '#FFF1DE', a: '#FFB3A4' }, { m: '#9CCBF5', d: '#6AA2D8', b: '#EEF8FF', a: '#FFC0D8' }],
+    back: (c, d) => [[0, 0, 12], [9, -6, 9], [8, 7, 9]].map(([x, y, r]) => el(100 + d.bw * 1.02 + x * d.k, d.by + d.bh * 0.5 + y * d.k, r * d.k, r * d.k, c.b, `stroke="${c.d}" stroke-width="1.6"`)).join(''),
+    front: (c, d) => feet(d, c.d, 0.42) + body(c, d) + arms(d, c.d),
+    head: (c, d) => both(s => `<g transform="translate(${100 + s * d.hr * 0.42} ${d.hy - d.hr * 0.78}) rotate(${s * 13}) scale(${d.k})"><ellipse cy="-20" rx="12" ry="29" fill="${c.m}"/><ellipse cy="-18" rx="6.4" ry="21" fill="${c.a}"/></g>`) + head(c, d, 1.06) + muzzle(d, c.b, 0.5, 0.32, 0.44) + eyes(d, { y: -0.08, r: 0.26 }) + cheeks(d, 0.28, 0.76) +
+      `<path d="M${100 - d.hr * 0.1} ${d.hy + d.hr * 0.22} h${d.hr * 0.2} l${-d.hr * 0.1} ${d.hr * 0.12}Z" fill="#E8607F"/>` + mouth(d, 0.44, 0.2) + `<rect x="${100 - d.hr * 0.1}" y="${d.hy + d.hr * 0.52}" width="${d.hr * 0.2}" height="${d.hr * 0.17}" rx="1.6" fill="#fff" stroke="${c.d}" stroke-width="1"/>`,
+    egg: c => [[64, 72, -20], [120, 60, 16], [92, 110, 0], [144, 110, 24], [52, 128, -14], [116, 156, 10], [72, 162, -24]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse cx="-6" cy="-10" rx="4.4" ry="11" fill="${c.a}"/><ellipse cx="6" cy="-10" rx="4.4" ry="11" fill="${c.a}"/><circle cy="4" r="9" fill="${c.a}"/></g>`).join(''),
+  },
+  panda: {
+    name: 'Pandukas', food: 'leaves',
+    colors: [{ m: '#FFFFFF', d: '#343A4C', b: '#F4F7FC', a: '#6CC24A' }, { m: '#E0703A', d: '#7A3018', b: '#FFEAD2', a: '#FFD08A' }, { m: '#FFE6F0', d: '#9A62B5', b: '#FFFFFF', a: '#FF9FD0' }],
+    back: (c, d) => el(100 + d.bw * 0.95, d.by + d.bh * 0.5, 10 * d.k, 10 * d.k, c.d),
+    front: (c, d) => feet(d, c.d, 0.42) + el(100, d.by, d.bw, d.bh, c.m, 'stroke="#D2D9E6" stroke-width="2"') + el(100, d.by + d.bh * 0.14, d.bw * 0.62, d.bh * 0.72, c.b) + `<path d="M${100 - d.bw * 0.96} ${d.by - d.bh * 0.3} Q100 ${d.by - d.bh * 0.02} ${100 + d.bw * 0.96} ${d.by - d.bh * 0.3} Q${100 + d.bw * 0.7} ${d.by - d.bh * 0.95} 100 ${d.by - d.bh} Q${100 - d.bw * 0.7} ${d.by - d.bh * 0.95} ${100 - d.bw * 0.96} ${d.by - d.bh * 0.3}Z" fill="${c.d}"/>` + arms(d, c.d),
+    head: (c, d) => both(s => el(100 + s * d.hr * 0.76, d.hy - d.hr * 0.72, d.hr * 0.36, d.hr * 0.36, c.d)) + el(100, d.hy, d.hr * 1.12, d.hr, c.m, 'stroke="#D2D9E6" stroke-width="2"') + both(s => `<ellipse cx="${100 + s * d.hr * 0.45}" cy="${d.hy + d.hr * 0.02}" rx="${d.hr * 0.31}" ry="${d.hr * 0.4}" fill="${c.d}" transform="rotate(${s * 24} ${100 + s * d.hr * 0.45} ${d.hy})"/>`) + eyes(d, { y: -0.02, r: 0.22 }) + cheeks(d, 0.46, 0.76) + el(100, d.hy + d.hr * 0.3, d.hr * 0.14, d.hr * 0.1, '#2B2B33') + mouth(d, 0.5, 0.2),
+    egg: c => [[62, 70, 18], [124, 62, -14], [94, 108, 6], [148, 112, 30], [50, 126, -26], [80, 158, 14], [126, 154, -10]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -15 Q12 -4 0 15 Q-12 -4 0 -15Z" fill="${c.a}"/><path d="M0 -10 V12" stroke="#fff" stroke-width="1.8" opacity=".7"/></g>`).join(''),
+  },
+  kate: {
+    name: 'Kačiukas', food: 'fish',
+    colors: [{ m: '#F7B267', d: '#D9822B', b: '#FFF3E0', a: '#FF8FA8' }, { m: '#A9B4C8', d: '#76829C', b: '#F3F6FB', a: '#FFB0C8' }, { m: '#4D5269', d: '#33374B', b: '#9199B3', a: '#FFC531' }],
+    back: (c, d) => `<path d="M${100 + d.bw * 0.6} ${d.by + d.bh * 0.6} q${46 * d.k} ${6 * d.k} ${38 * d.k} ${-34 * d.k} q${-4 * d.k} ${-22 * d.k} ${14 * d.k} ${-26 * d.k}" stroke="${c.m}" stroke-width="${13 * d.k}" fill="none" stroke-linecap="round"/><path d="M${100 + d.bw * 0.6 + 40 * d.k} ${d.by + d.bh * 0.6 - 48 * d.k} q${3 * d.k} ${-9 * d.k} ${12 * d.k} ${-12 * d.k}" stroke="${c.d}" stroke-width="${13 * d.k}" fill="none" stroke-linecap="round"/>`,
+    front: (c, d) => feet(d, c.b, 0.34) + body(c, d) + both(s => [0, 0.3].map(y => `<path d="M${100 + s * d.bw * 0.96} ${d.by + d.bh * y} l${-s * d.bw * 0.26} ${3 * d.k}" stroke="${c.d}" stroke-width="${5 * d.k}" stroke-linecap="round"/>`).join('')) + arms(d, c.d),
+    head: (c, d) => both(s => at(100 + s * d.hr * 0.66, d.hy - d.hr * 0.64, d.k * 1.1, `<path d="M-15 14 L-15 -24 L16 2Z" fill="${c.m}" stroke="${c.m}" stroke-width="5" stroke-linejoin="round"/><path d="M-10 5 L-11 -14 L7 1Z" fill="${c.a}"/>`, -s)) + head(c, d, 1.1) + [-0.2, 0, 0.2].map(x => `<path d="M${100 + x * d.hr} ${d.hy - d.hr * 0.9} V${d.hy - d.hr * (x ? 0.66 : 0.56)}" stroke="${c.d}" stroke-width="${5 * d.k}" stroke-linecap="round"/>`).join('') + muzzle(d, c.b, 0.5, 0.3, 0.42) + eyes(d, { y: -0.06, r: 0.27 }) + cheeks(d, 0.3, 0.78) +
+      both(s => [0.34, 0.48].map((y, i) => `<path d="M${100 + s * d.hr * 0.62} ${d.hy + d.hr * y} l${s * d.hr * 0.62} ${(i ? 4 : -3) * d.k}" stroke="${c.d}" stroke-width="1.9" stroke-linecap="round"/>`).join('')) + `<path d="M${100 - d.hr * 0.1} ${d.hy + d.hr * 0.24} h${d.hr * 0.2} l${-d.hr * 0.1} ${d.hr * 0.12}Z" fill="${c.a}"/>` + mouth(d, 0.46, 0.2),
+    egg: c => [[58, 62, 26], [110, 46, -6], [150, 86, -22], [44, 104, 20], [98, 96, 0], [156, 132, -16], [62, 146, 14], [112, 150, -4]].map(([x, y, r]) => `<path transform="rotate(${r} ${x} ${y})" d="M${x - 15} ${y} q15 -9 30 0 q-15 5 -30 0Z" fill="${c.d}"/>`).join(''),
+  },
+  astuonkojis: {
+    name: 'Aštuonkojukas', food: 'pizza',
+    colors: [{ m: '#F27AA8', d: '#CB4D82', b: '#FFE0EC', a: '#FFD54A' }, { m: '#7A8CF0', d: '#4E60CC', b: '#E2E7FF', a: '#8CF0C8' }, { m: '#F59B4B', d: '#D0702A', b: '#FFE9CF', a: '#FF5C7A' }],
+    back: (c, d) => both(s => [0, 1].map(i => `<path d="M${100 + s * d.bw * 0.5} ${d.by} q${s * (30 + i * 16) * d.k} ${(-4 + i * 18) * d.k} ${s * (38 + i * 12) * d.k} ${(-22 + i * 26) * d.k}" stroke="${c.d}" stroke-width="${12 * d.k}" fill="none" stroke-linecap="round"/>`).join('')),
+    front: (c, d) => both(s => [0.22, 0.72].map((x, i) => `<path d="M${100 + s * d.bw * x} ${d.by + d.bh * 0.2} Q${100 + s * d.bw * (x + 0.1)} 184 ${100 + s * (d.bw * (x + 0.2) + (8 + i * 8) * d.k)} ${186 - i * 3}" stroke="${i ? c.m : c.d}" stroke-width="${14 * d.k}" fill="none" stroke-linecap="round"/>` + el(100 + s * d.bw * (x + 0.09), 176 - i * 3, 2.8 * d.k, 2.8 * d.k, c.b)).join('')) + el(100, d.by - d.bh * 0.12, d.bw * 0.96, d.bh * 0.86, c.m) + el(100, d.by + d.bh * 0.02, d.bw * 0.58, d.bh * 0.58, c.b),
+    head: (c, d) => el(100, d.hy - d.hr * 0.06, d.hr * 1.12, d.hr * 1.08, c.m) + [[-0.5, -0.74, 7], [0.1, -0.92, 5.4], [0.6, -0.66, 6.4], [0.86, -0.24, 4.4], [-0.88, -0.28, 4.6]].map(([x, y, r]) => el(100 + d.hr * x, d.hy + d.hr * y, r * d.k, r * 0.84 * d.k, c.a, 'opacity=".9"')).join('') + eyes(d, { gap: 0.44, r: 0.3, y: -0.02 }) + cheeks(d, 0.42, 0.76) + mouth(d, 0.44, 0.28),
+    egg: c => [[60, 66], [116, 54], [150, 92], [90, 96], [48, 116], [126, 132], [80, 146], [112, 172]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 9 : 12}" fill="none" stroke="${i % 2 ? c.a : c.m}" stroke-width="6"/>`).join(''),
+  },
+  ateivis: {
+    name: 'Ateiviukas', food: 'icecream',
+    colors: [{ m: '#8FE36B', d: '#55B03A', b: '#E9FFD8', a: '#B96BE0' }, { m: '#7FE0E8', d: '#3DAFBA', b: '#E4FDFF', a: '#FF8A3D' }, { m: '#C79BFF', d: '#8E5AD6', b: '#F4E8FF', a: '#6BE07A' }],
+    back: () => '',
+    front: (c, d) => feet(d, c.d, 0.36) + el(100, d.by, d.bw * 0.92, d.bh, c.a) + el(100, d.by + d.bh * 0.1, d.bw * 0.56, d.bh * 0.66, '#FFFFFF', 'opacity=".85"') + ['#F2343B', '#FFC531', '#3D8BFF'].map((f, i) => el(100 + (i - 1) * d.bw * 0.26, d.by + d.bh * 0.12, 4.6 * d.k, 4.6 * d.k, f)).join('') + arms(d, c.d),
+    head: (c, d, st, hat) => (hat ? '' : both(s => `<path d="M${100 + s * d.hr * 0.4} ${d.hy - d.hr * 0.8} q${s * 4 * d.k} ${-22 * d.k} ${s * 16 * d.k} ${-28 * d.k}" stroke="${c.d}" stroke-width="${4.6 * d.k}" fill="none" stroke-linecap="round"/>` + el(100 + s * (d.hr * 0.4 + 17 * d.k), d.hy - d.hr * 0.8 - 30 * d.k, 7.6 * d.k, 7.6 * d.k, c.a))) + el(100, d.hy, d.hr * 1.2, d.hr * 0.94, c.m) + el(100, d.hy + d.hr * 0.5, d.hr * 0.66, d.hr * 0.34, c.b, 'opacity=".55"') + eyes(d, { gap: 0.58, r: 0.27, y: 0.04 }) +
+      `<g class="p-eyes">${el(100, d.hy - d.hr * 0.36, d.hr * 0.27, d.hr * 0.3, '#fff')}${el(100, d.hy - d.hr * 0.33, d.hr * 0.17, d.hr * 0.2, '#2B2B33')}${el(100 + d.hr * 0.07, d.hy - d.hr * 0.41, d.hr * 0.06, d.hr * 0.06, '#fff')}</g><g class="p-shut"><path d="M${100 - d.hr * 0.25} ${d.hy - d.hr * 0.33} q${d.hr * 0.25} ${d.hr * 0.22} ${d.hr * 0.5} 0" stroke="#2B2B33" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>` + cheeks(d, 0.4, 0.86) + mouth(d, 0.5, 0.26),
+    egg: c => [[64, 70, 13], [126, 62, 10], [98, 112, 15], [148, 120, 11], [54, 134, 11], [104, 164, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c.a}"/><ellipse cx="${x}" cy="${y}" rx="${r * 1.7}" ry="${r * 0.42}" fill="none" stroke="${c.d}" stroke-width="3.6" transform="rotate(-18 ${x} ${y})"/>`).join(''),
+  },
+  liutas: {
+    name: 'Liūtukas', food: 'pancakes',
+    colors: [{ m: '#FFC34D', d: '#E09A1E', b: '#FFF3D1', a: '#C7662B' }, { m: '#F7ECDA', d: '#CDB592', b: '#FFFFFF', a: '#9C7FD6' }, { m: '#F7A77C', d: '#CF6B3C', b: '#FFE8DA', a: '#3FA9A0' }],
+    back: (c, d) => tail(d, c.d, `<circle r="12" fill="${c.a}"/>`),
+    front: (c, d) => feet(d, c.d, 0.38) + body(c, d) + arms(d, c.d),
+    head: (c, d) => Array.from({ length: 13 }, (_, i) => { const a = i * 2 * Math.PI / 13 - Math.PI / 2; return el(100 + Math.cos(a) * d.hr * 1.04, d.hy + Math.sin(a) * d.hr * 0.94, d.hr * 0.36, d.hr * 0.36, c.a); }).join('') + el(100, d.hy, d.hr * 1.1, d.hr * 1.02, c.a) + both(s => el(100 + s * d.hr * 0.66, d.hy - d.hr * 0.7, d.hr * 0.24, d.hr * 0.24, c.m) + el(100 + s * d.hr * 0.66, d.hy - d.hr * 0.7, d.hr * 0.13, d.hr * 0.13, c.d)) + el(100, d.hy, d.hr * 0.94, d.hr * 0.88, c.m) + muzzle(d, c.b, 0.46, 0.3, 0.42) + eyes(d, { gap: 0.38, r: 0.24, y: -0.1 }) + cheeks(d, 0.26, 0.62) +
+      el(100, d.hy + d.hr * 0.26, d.hr * 0.13, d.hr * 0.1, '#6B3A22') + mouth(d, 0.44, 0.2),
+    egg: c => [[72, 74], [128, 66], [100, 118], [56, 138], [146, 128], [98, 166]].map(([x, y]) => Array.from({ length: 8 }, (_, i) => `<path d="M${x} ${y - 9} l4 -9 l-8 0Z" fill="${c.a}" transform="rotate(${i * 45} ${x} ${y})"/>`).join('') + `<circle cx="${x}" cy="${y}" r="9" fill="${c.m}"/>`).join(''),
+  },
 };
 export const PET_IDS = Object.keys(PETS);
 const dims = (kind, stage) => (PETS[kind].dim || DIM)[stage];
@@ -128,15 +199,32 @@ export const NECK = {
   bowtie: '<path d="M0 6 L-24 -7 Q-29 6 -24 19Z M0 6 L24 -7 Q29 6 24 19Z" fill="#8E44D9"/><circle cy="6" r="6.500" fill="#6A2BB0"/>',
   medal: '<path d="M-26 -8 L0 20 L26 -8" stroke="#2F6BFF" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cy="26" r="13" fill="#FFC531" stroke="#D98F0E" stroke-width="2.500"/><path d="M0 18 l2.600 5.600 6 .6 -4.500 4 1.300 6 -5.400 -3.200 -5.400 3.200 1.300 -6 -4.500 -4 6 -.6z" fill="#fff"/>',
 };
+// Kūno raštai: (x, y) – kur, i – kelintas; juostos ir vaivorykštė piešiamos per visą kūną
+const MARKS = {
+  dots: (x, y, i) => el(x, y, 5.6, 5.6, ['#FF5C8A', '#FFC531', '#3D8BFF', '#22B573'][i % 4]),
+  hearts: (x, y) => `<path transform="translate(${x} ${y})" d="M0 8 Q-12 0 -8 -6 Q-3.500 -10 0 -4 Q3.500 -10 8 -6 Q12 0 0 8Z" fill="#FF3D71" stroke="#fff" stroke-width="1"/>`,
+  stars: (x, y) => `<path transform="translate(${x} ${y})" d="M0 -8 L2.400 -2.600 8 -2.400 3.600 1.200 5.200 7 0 3.600 -5.200 7 -3.600 1.200 -8 -2.400 -2.400 -2.600Z" fill="#FFC531" stroke="#B97A00" stroke-width="1"/>`,
+  flowers: (x, y, i) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-5" rx="3.400" ry="4.400" fill="${['#FF7FB0', '#FFFFFF', '#8FD3FF'][i % 3]}" transform="rotate(${a})"/>`).join('')}<circle r="2.800" fill="#FFC531"/></g>`,
+};
+export const SKINS = ['dots', 'stripes', 'hearts', 'stars', 'flowers', 'rainbow'];
+const BOW = ['#F2343B', '#FF8A3D', '#FFD21F', '#22B573', '#3D8BFF', '#9B6BFF'];
+function skin(id, x0, y0, w, h) {
+  const clip = 'skin' + uid++; let s = '';
+  if (id === 'rainbow') s = BOW.map((f, i) => `<path d="M${x0 - w} ${y0 - h + i * h / 3} Q${x0} ${y0 - h * 1.25 + i * h / 3} ${x0 + w} ${y0 - h + i * h / 3} V${y0 + h} H${x0 - w}Z" fill="${f}"/>`).join('');
+  else if (id === 'stripes') s = [-0.75, -0.35, 0.05, 0.45, 0.85].map((t, i) => `<path d="M${x0 - w} ${y0 + h * t} Q${x0} ${y0 + h * (t + 0.24)} ${x0 + w} ${y0 + h * t}" stroke="${i % 2 ? '#FFFFFF' : '#2B3350'}" stroke-width="${h * 0.16}" fill="none"/>`).join('');
+  else for (let r = 0, i = 0; r < 5; r++) for (let c = 0; c < 5; c++, i++) { const k = w / 40; s += `<g transform="translate(${x0 + (c - 2 + (r % 2 ? 0.5 : 0)) * w * 0.46} ${y0 + (r - 2) * h * 0.42}) scale(${k})">${MARKS[id](0, 0, i + r)}</g>`; }
+  return `<clipPath id="${clip}"><ellipse cx="${x0}" cy="${y0}" rx="${w}" ry="${h}"/></clipPath><g clip-path="url(#${clip})" opacity="${id === 'rainbow' ? 0.82 : 0.95}">${s}</g>`;
+}
+export const skinPic = id => el(50, 50, 40, 42, '#F3E6C8') + skin(id, 50, 50, 40, 42);
 const NECK_AT = { ilgakaklis: 1.5 }, NECK_K = { ilgakaklis: 0.6 };      // ilgakakliui – žemiau galvos ir siauriau
 
-// stage 1–3; wear: { hat, neck }
+// stage 1–3; wear: { hat, neck, skin }
 export function petSVG(kind, color = 0, stage = 1, wear = {}) {
   const K = PETS[kind], c = K.colors[color] || K.colors[0], d = dims(kind, stage), hat = wear.hat && HATS[wear.hat] ? wear.hat : null;
   const neckY = d.hy + d.hr * (NECK_AT[kind] || 0.92), nk = d.bw / (stage === 1 ? 34 : 40) * (NECK_K[kind] || 1);
   const low = kind === 'krokodilas';                            // akys ant kaktos, todėl kepurė aukščiau
   const cap = !hat ? '' : hat === 'glasses' ? at(100, d.hy + d.hr * (low ? -0.48 : 0), d.hr * 0.9 / 30, HATS.glasses) : at(100, d.hy - d.hr * (low ? 0.8 : 0.78), d.hr / 34, HATS[hat]);
-  return `<svg class="pet-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${el(100, 193, d.bw * 1.15, 5, '#000', 'opacity=".13"')}<g class="p-all">${K.back(c, d, stage)}${K.front(c, d, stage)}` +
+  return `<svg class="pet-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${el(100, 193, d.bw * 1.15, 5, '#000', 'opacity=".13"')}<g class="p-all">${K.back(c, d, stage)}${K.front(c, d, stage)}${SKINS.includes(wear.skin) ? skin(wear.skin, 100, d.by, d.bw * 0.97, d.bh * 0.97) : ''}` +
     `${wear.neck && NECK[wear.neck] ? at(100, neckY, nk, NECK[wear.neck]) : ''}<g class="p-head">${K.head(c, d, stage, hat && hat !== 'glasses')}${cap}</g></g></svg>`;
 }
 export const eyesAt = (kind, stage) => dims(kind, stage).hy / 200;      // kur galva – ten skrenda maistas

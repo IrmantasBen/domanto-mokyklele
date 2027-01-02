@@ -329,6 +329,14 @@ export const sfx = {
   boing() { tone(180, 0, 0.32, 'triangle', 0.2, 520); tone(520, 0.12, 0.26, 'sine', 0.12, 240); },
   crack() { [0, 0.09, 0.22].forEach(t => { hiss(t, 0.05, 'highpass', 2600, 0.35); tone(1500, t, 0.04, 'square', 0.05, 700); }); },
   scrub() { hiss(0, 0.12, 'bandpass', 3200, 0.1); },
+  chick() { [0, 0.16, 0.34, 0.46].forEach(t => tone(2100, t, 0.08, 'triangle', 0.14, 3000)); },      // antro lygio išdaigoms
+  frog() { [0, 0.3].forEach(t => { for (let i = 0; i < 5; i++) tone(170 + i * 20, t + i * 0.045, 0.045, 'square', 0.08, 130 + i * 20); }); },
+  kiss() { tone(900, 0, 0.1, 'sine', 0.2, 2200); hiss(0.08, 0.05, 'highpass', 3000, 0.22); },
+  buzz() { [0, 0.28].forEach(t => { tone(215, t, 0.26, 'sawtooth', 0.09, 250); tone(222, t, 0.26, 'sawtooth', 0.07, 240); }); },
+  ring() { for (let i = 0; i < 9; i++) tone(i % 2 ? 1760 : 2093, i * 0.06, 0.055, 'square', 0.05); },
+  burp() { [0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.48].forEach((t, i) => tone(96 + (i % 2) * 22, t, 0.09, 'sawtooth', 0.2, 74)); hiss(0.05, 0.5, 'bandpass', 300, 0.3); },
+  snore() { hiss(0, 0.7, 'bandpass', 240, 0.34); tone(82, 0, 0.7, 'sawtooth', 0.07, 62); hiss(0.95, 0.5, 'highpass', 2600, 0.05); },
+  grow() { tone(110, 0, 0.9, 'triangle', 0.24, 520); tone(220, 0.1, 0.8, 'sine', 0.12, 1040); },
   // vedlių „balsai“ pasirinkimo lange
   giliukas() { [1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.16, 'sine', 0.1)); },
   robotas() { [880, 660, 990, 740].forEach((f, i) => tone(f, i * 0.11, 0.09, 'square', 0.05)); },

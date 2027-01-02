@@ -6,11 +6,12 @@ import { FAMILY, FAMILY_IDS, LETTERS, SIMILAR, WORDS, CATEGORIES, rnd, pick, shu
 import { el, button, tap, wait, animate, burst, confetti, overlay } from './ui.js';
 import { avatar, pic } from './art.js';
 import { ANIMALS } from './games/memory.js';
+import { MORE, MORE_PLAY, TURNS } from './duel-more.js';
 
 const GOAL = 7;
 const GAMES = [
   { id: 'numbers', icon: '🔢', title: 'Skaičiai' }, { id: 'letters', icon: '🔤', title: 'Raidės' }, { id: 'pics', icon: '🖼️', title: 'Paveikslėliai' },
-  { id: 'pairs', icon: '🃏', title: 'Poros' }, { id: 'coop', icon: '🏰', title: 'Kartu' },
+  { id: 'pairs', icon: '🃏', title: 'Poros' }, { id: 'coop', icon: '🏰', title: 'Kartu' }, ...MORE,
 ];
 const nameOf = id => ({ tetis: 'Tėtis', mama: 'Mama', senelis: 'Senelis', mociute: 'Močiutė' }[id] || FAMILY[id].name[0] + FAMILY[id].name.slice(1).toLowerCase());
 
@@ -54,7 +55,7 @@ export function showDuel(app) {
 }
 
 export function startDuel(app, id) {
-  if (!app.enter('duel theme-duel ' + id, 'duel', () => showDuel(app))) return;
+  if (!app.enter('duel theme-duel ' + (TURNS.includes(id) ? 'pairs ' : '') + id, 'duel', () => showDuel(app))) return;
   audio.setCaptionElement(null);
   const { screen } = app, ps = players(), game = { alive: true };
   screen._cleanup = () => { game.alive = false; };
@@ -67,7 +68,8 @@ export function startDuel(app, id) {
   const mid = el('div', 'duel-mid');
   screen.append(button('round home duel-home', '<span>⬅</span>', app.back), sides[0].node, mid, sides[1].node);
   const end = (winner, coop) => finish(app, id, game, sides, winner, coop);
-  if (id === 'pairs') playTurns(game, sides, mid, end);
+  if (MORE_PLAY[id]) MORE_PLAY[id](game, sides, mid, end);
+  else if (id === 'pairs') playTurns(game, sides, mid, end);
   else if (id === 'coop') playTogether(game, sides, mid, end);
   else race(game, sides, mid, id, end);
 }
