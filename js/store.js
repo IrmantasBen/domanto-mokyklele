@@ -50,6 +50,7 @@ const defaults = () => ({
   water: null,      // šiandien išgertos stiklinės { day, cups, grown } (js/habits.js)
   missions: null,   // savaitės misijos (js/missions.js)
   won: [],          // laimėti tėvų prizai { day, text, icon, given }
+  awards: [],       // tėvų skirtos žvaigždutės už darbus { id, d, icon, text, stars, say, job, seen } (js/jobs.js; darbų sąrašas – settings.jobs)
   settings: { limitOn: false, limitN: 30, limitUnit: 'min', relock: 'parent', breakEvery: 0, captions: true, music: true, tune: 'saule' },
   visits: 0,
 });

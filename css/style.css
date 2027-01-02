@@ -1931,3 +1931,18 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
 .pz-grid { grid-template-columns: repeat(auto-fit, minmax(31vmin, 1fr)); } .pz-face { flex: none; } .pz-grid.many .pz-card { --ps: 12.5vmin; gap: .7vmin; padding: 1vmin; } .pz-grid.many .pz-text { font-size: 3.3vmin; }
 @media (orientation: portrait) { .pz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-aspect-ratio: 14/9) and (orientation: landscape) { .lot-name { font-size: 2.3vmin; } .c-crowd { right: 46vmin; } }
+
+/* ---------- 1.17.0: žvaigždutės už darbus ---------- */
+.jobgift .overlay-card { gap: 2.2vmin; padding: 4vmin 6vmin; max-width: 94vw; }
+.btn.job-box { background: radial-gradient(circle, #FFF3C4, #FFD66B); border-radius: 50%; width: 44vmin; height: 44vmin; display: flex; align-items: center; justify-content: center; box-shadow: 0 1.4vmin 0 #E0A12B; animation: pulse 1.3s ease-in-out infinite; } .job-box span { font-size: 27vmin; line-height: 1; animation: cBob .7s ease-in-out infinite alternate; }
+.jobgift .reward-label { font-size: 5.4vmin; text-align: center; }
+.job-sum { font-size: 13vmin; line-height: 1; font-weight: 900; color: #F2A100; animation: popIn .5s both; }
+.job-rows { display: flex; flex-direction: column; gap: 1.4vmin; max-width: 86vw; } .job-rows.many { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vmin 2vmin; }
+.job-row { display: flex; align-items: center; gap: 2vmin; background: #EEF6FF; border-radius: 3vmin; padding: 1.2vmin 2.6vmin; font-size: 4.6vmin; animation: popIn .45s both; } .job-row b { flex: 1; min-width: 0; line-height: 1.12; overflow-wrap: anywhere; } .job-row i { font-style: normal; font-weight: 900; color: #D98F0E; white-space: nowrap; } .job-icon { font-size: 8vmin; line-height: 1; }
+.job-rows.many .job-row { font-size: 3.3vmin; padding: .8vmin 1.6vmin; gap: 1.2vmin; } .job-rows.many .job-icon { font-size: 5.4vmin; }
+.p-jobs { margin: 10px 0 18px; } .p-job { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 8px 0; border-radius: 12px; background: #F4F7FD; } .p-job-icon { font-size: 28px; line-height: 1; flex: none; } .p-job-text { flex: 1 1 160px; min-width: 0; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.p-step { display: flex; align-items: center; gap: 6px; flex: none; } .p-num { width: 62px; font: inherit; font-size: 19px; font-weight: 800; text-align: center; padding: 6px 2px; border-radius: 10px; border: 1px solid #C9D2E3; background: #fff; user-select: text; -webkit-user-select: text; }
+.btn.p-give { flex: none; min-width: 108px; background: #22B573; } .btn.p-give.done, .btn.p-give.done:disabled { background: #FFC531; color: #5A4300 !important; opacity: 1; } .btn.p-edit { flex: none; padding: 6px 10px; }
+.p-own .p-chips { margin: 10px 0; } .p-own .p-err { margin: 0; } .p-joblog { margin-top: 18px; } .p-joblog .p-line { align-items: center; } .p-joblog .p-line > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (orientation: portrait) { .job-rows.many { grid-template-columns: 1fr; } .job-row { font-size: 4.2vmin; } }
+@media (max-width: 640px) { .p-job { flex-wrap: wrap; } .p-job-text { flex-basis: calc(100% - 50px); } .p-job .p-step { margin-right: auto; } }

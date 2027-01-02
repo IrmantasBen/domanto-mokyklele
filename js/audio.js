@@ -45,19 +45,22 @@ export async function initAudio() {
 // Antras balsų paketas (didesnis): netrukdo žaidimui pasileisti
 export function loadExtra() {
   textsReady = (async () => {
-    try { phrases = { ...await fetch('data/phrases-extra.json').then(r => r.json()), ...phrases }; } catch {}
+    await Promise.all(['extra', 'more'].map(async n => { try { phrases = { ...await fetch(`data/phrases-${n}.json`).then(r => r.json()), ...phrases }; } catch {} }));
   })();
+  // extra – iki 1.16.0 sukurtos frazės (65 MB), more – vėlesnės: atskirai, kad atnaujinant nereikėtų iš naujo siųsti didžiojo failo
   extraReady = (async () => {
     await textsReady;
-    try {
-      const [idx, buf] = await Promise.all([
-        fetch('audio/extra.json').then(r => { if (!r.ok) throw 0; return r.json(); }),
-        fetch('audio/extra.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }),
-      ]);
-      const add = {};
-      for (const id in idx) add[id] = [...idx[id], buf];
-      index = { ...add, ...(index || {}) };
-    } catch {}
+    await Promise.all(['extra', 'more'].map(async n => {
+      try {
+        const [idx, buf] = await Promise.all([
+          fetch(`audio/${n}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }),
+          fetch(`audio/${n}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }),
+        ]);
+        const add = {};
+        for (const id in idx) add[id] = [...idx[id], buf];
+        index = { ...add, ...(index || {}) };
+      } catch {}
+    }));
   })();
   return extraReady;
 }

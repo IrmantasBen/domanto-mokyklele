@@ -10,6 +10,7 @@ import { button, recorder, photoButton } from './parent-kit.js';
 import { questionsTab } from './family.js';
 import { missionsTab } from './missions.js';
 import { prizesTab } from './prizes.js';
+import { jobsTab } from './jobs.js';
 import * as praise from './praise.js';
 import * as update from './update.js';
 
@@ -38,7 +39,7 @@ export function openParent({ onClose, onLock, onUnlock, tab }) {
   const body = el('div', 'p-body');
   head.append(el('h2', '', '👨‍👩‍👦‍👦 Tėvų zona'), button('p-close', 'Uždaryti ✕', () => onClose()));
   screen.append(head, tabs, body);
-  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['Ataskaita', reportTab], ['Misijos', missionsTab], ['Prizai', prizesTab], ['Klausimai', questionsTab], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
+  const TABS = [['Laikas', b => timeTab(b, { onLock, onUnlock })], ['⭐ Darbai', jobsTab], ['Ataskaita', reportTab], ['Misijos', missionsTab], ['Prizai', prizesTab], ['Klausimai', questionsTab], ['Nuotraukos', photosTab], ['Pagyrimai', recTab], ['Pažanga', progressTab], ['Nustatymai', settingsTab]];
   const btns = TABS.map(([name, fn], i) => {
     const b = button('p-tab', name, () => { btns.forEach(x => x.classList.remove('on')); b.classList.add('on'); body.innerHTML = ''; fn(body); });
     tabs.appendChild(b);
