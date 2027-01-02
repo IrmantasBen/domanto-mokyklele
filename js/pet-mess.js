@@ -5,6 +5,7 @@
 import * as store from './store.js';
 import { shuffle } from './data.js';
 import { addPics } from './pics.js';
+import { ART2, MESS2 } from './pet-mess2.js';
 
 const DAILY = 3, GAP = 4, LATER = 10, HOURS = 4;               // kiek išdaigų laukia kasdien; po kiek raundų (vėliau – rečiau) arba valandų nutinka kita
 
@@ -42,6 +43,7 @@ const ART = {
   't-needles': `<path d="M14 90 L82 14 M86 90 L18 14" stroke="#B9813F" stroke-width="7" stroke-linecap="round"/><circle cx="84" cy="12" r="8" fill="#F2343B"/><circle cx="16" cy="12" r="8" fill="#F2343B"/><path d="M28 66 Q50 48 72 66 Q74 88 50 90 Q26 88 28 66Z" fill="#8E44D9"/><path d="M32 70 q6 -7 12 0 t12 0 t12 0 M34 80 q6 -7 11 0 t11 0 t10 0" stroke="#D3B0FF" stroke-width="3.500" fill="none"/>`,
   't-rope': `<g fill="none" stroke-linecap="round"><path d="M70 10 Q88 26 66 38" stroke="#B9813F" stroke-width="9"/><ellipse cx="46" cy="56" rx="34" ry="26" stroke="#D9A45E" stroke-width="10"/><ellipse cx="46" cy="60" rx="22" ry="14" stroke="#B9813F" stroke-width="8"/><path d="M76 70 Q92 78 84 94" stroke="#D9A45E" stroke-width="9"/></g>`,
 };
+Object.assign(ART, ART2);
 addPics('mess', ART);
 // Dalys, kurios nėra kvadratinės: [plotis, aukštis, piešinys]
 const BAND = [200, 44, '<path d="M4 10 Q100 34 196 8 L198 32 Q100 58 2 34Z" fill="#fff" stroke="#C9D2E3" stroke-width="2.500"/><path d="M52 19 L51 43 M104 22 L104 46 M154 16 L155 40" stroke="#C9D2E3" stroke-width="3" stroke-dasharray="5 5"/>'];
@@ -54,7 +56,7 @@ const svg = a => (typeof a === 'string' ? [100, 100, a] : a), draw = a => { cons
 // Dalis: [kur ('y' – kiemas, 'm' – augintinis), x, y, plotis, piešinys, pasukimas, kiek kartų atsparesnė]; kieme – % ir cqmin, ant augintinio – jo piešinio taškai (0–200)
 const Y = (id, spots) => () => spots.map(([x, y, w, r]) => ['y', x, y, w, ART[id], r]);
 // d – augintinio matmenys: hy, hr – galva, by, bw, bh – kūnas
-export const MESS = {
+const MESS1 = {
   poop: { title: 'Pakakojo', icon: '💩', price: 3, tool: 'mess:t-pan', sound: 'fart', parts: Y('poop', [[19, 82, 17], [31, 91, 12], [81, 86, 19]]) },
   puddle: { title: 'Balutė', icon: '💦', price: 2, tool: '🧽', sound: 'splash', parts: Y('puddle', [[22, 88, 27], [80, 86, 30], [54, 95, 22]]) },
   fart: { title: 'Vėjelis', icon: '💨', price: 2, tool: 'mess:t-spray', sound: 'fart', cls: 'm-drift', parts: Y('fart', [[17, 40, 25], [31, 70, 21], [72, 64, 24], [85, 78, 20]]) },
@@ -72,7 +74,14 @@ export const MESS = {
   holes: { title: 'Lobio ieškotojas', icon: '⛏️', price: 4, tool: 'mess:t-spade', sound: 'scrub', parts: Y('holes', [[13, 84, 24], [31, 93, 20], [71, 93, 22], [88, 84, 25]]) },
   yarn: { title: 'Močiutės siūlai', icon: '🧶', price: 3, tool: 'mess:t-needles', sound: 'boing', parts: d => [['m', 100, d.hy + d.hr * 0.72, d.hr * 1.1, THREAD, -4], ['m', 100, d.by + d.bh * 0.05, d.bw * 1.2, THREAD, 8], ['m', 100, d.by + d.bh * 0.62, d.bw * 1.1, THREAD, 184], ['y', 82, 86, 20, ART.yarn, 0]] },
 };
+export const MESS = { ...MESS1, ...MESS2 };
 export const MESS_IDS = Object.keys(MESS);
+// Dviejų lygių išdaigos: antrasis atsirakina, kai pamatytos visos pirmojo
+export const MESS_LEVELS = [Object.keys(MESS1), Object.keys(MESS2)];
+const BOOK = { toilet: 'duck', toothpaste: 'paste' };
+export const messPic = id => (ART[BOOK[id] || id] ? 'mess:' + (BOOK[id] || id) : MESS[id].icon);      // paveikslėlis išdaigų knygai
+const unseen = lvl => { const { seen } = store.getState().pranks; return MESS_LEVELS[lvl].filter(id => !seen[id]); };
+export const level2 = () => !unseen(0).length;
 
 // Išdaigos dalys kaip mazgai; me – augintinis, yard – kiemas, d – augintinio matmenys
 export function messNodes(id, d, me, yard) {
@@ -99,7 +108,9 @@ function stateOf(p) {
 function next() {
   const st = store.getState(), k = st.pranks;
   k.bag = (k.bag || []).filter(id => MESS[id]);
-  if (!k.bag.length) { const all = shuffle(MESS_IDS); k.bag = Object.keys(k.seen).length ? all[0] === k.last ? all.reverse() : all : ['poop', ...all.filter(id => id !== 'poop')]; }
+  const fresh = level2() ? unseen(1) : [];
+  if (fresh.length) { if (!k.bag.some(id => MESS2[id])) k.bag = shuffle(fresh); }               // ką tik atrakintas antras lygis: pirma tik naujos
+  else if (!k.bag.length) { const all = shuffle(level2() ? MESS_IDS : MESS_LEVELS[0]); k.bag = Object.keys(k.seen).length ? all[0] === k.last ? all.reverse() : all : ['poop', ...all.filter(id => id !== 'poop')]; }
   return k.last = k.bag.shift();
 }
 // Dabartinė augintinio bėda (arba null); jei laikas – sukuria naują
@@ -119,12 +130,12 @@ export function countRound(p) {
   if (!had) m.r++;
   return !had && !!trouble(p);
 }
-// Sutvarkyta: grąžina tiesą, jei ką tik pamatytos visos išdaigos
+// Sutvarkyta: grąžina 1, jei ką tik pamatytos visos pirmojo lygio išdaigos, 2 – jei visos antrojo, kitaip 0
 export function solved(p) {
-  const m = stateOf(p), seen = store.getState().pranks.seen, id = m.now.id, was = Object.keys(seen).length;
+  const m = stateOf(p), seen = store.getState().pranks.seen, id = m.now.id, was = [unseen(0).length, unseen(1).length];
   Object.assign(m, { n: m.n + 1, r: 0, at: Date.now(), now: null });
   seen[id] = (seen[id] || 0) + 1; store.save();
-  return was < MESS_IDS.length && Object.keys(seen).length === MESS_IDS.length;
+  return was[0] && !unseen(0).length ? 1 : was[1] && !unseen(1).length ? 2 : 0;
 }
 
 export const MESS_PHRASES = MESS_IDS.flatMap(id => ['mess:', 'messt:', 'messf:', 'messd:'].map(x => x + id));

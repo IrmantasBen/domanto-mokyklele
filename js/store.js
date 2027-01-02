@@ -36,6 +36,9 @@ const defaults = () => ({
   song: null,       // vaiko sukurta melodija (js/studio.js)
   pet: null,        // auginamas augintinis (js/pet.js)
   pets: [],         // užaugę augintiniai, gyvenantys sode
+  others: [],       // kiti kartu auginami augintiniai: kol žaidžiama su st.pet, jų laikas sustoja
+  nests: 0,         // kiek nupirkta papildomų lizdų
+  tripSet: 0,       // kelinto kelionių rinkinio vietos jau įdėtos į st.tripBag (js/pet-trips.js)
   pranks: { seen: {}, bag: [] },   // augintinių išdaigos: kiek kartų kuri sutvarkyta ir kokios dar laukia (js/pet-mess.js)
   eggs: null,       // kiaušiniai, iš kurių dabar renkamasi
   cards: {},        // atvirukai iš augintinio kelionių: vieta -> kiek kartų (js/pet-trips.js)

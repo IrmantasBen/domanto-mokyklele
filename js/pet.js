@@ -11,27 +11,33 @@ import { pic } from './art.js';
 import { addPics } from './pics.js';
 import { scene } from './story-art.js';
 import { payStars, dear } from './pay.js';
-import { PETS, PET_IDS, NECK, NEST, petSVG, eggSVG, eyesAt, bodyDims } from './pet-art.js';
-import { MESS, MESS_IDS, MESS_PHRASES, messNodes, trouble, countRound, solved } from './pet-mess.js';
+import { PETS, PET_IDS, NECK, NEST, SKINS, skinPic, petSVG, eggSVG, eyesAt, bodyDims } from './pet-art.js';
+import { MESS, MESS_LEVELS, MESS_PHRASES, messNodes, trouble, countRound, solved, level2, messPic } from './pet-mess.js';
+import { TRICKS, TRICK_PHRASES, PARTY_PRICE, perform, showAll, party } from './pet-tricks.js';
 import { TRIPS, TRIP_IDS, TRIP_PHRASES, TRIP_PRICE, TRIP_ROUNDS, postcard, cards, cardCount, tripRounds, tripBack, startTrip, endTrip } from './pet-trips.js';
 
 const STEPS = [0, 4, 24, 70];                                  // kiek augimo taškų reikia: išsiristi, paaugti, užaugti
 const ROUNDS_A_DAY = 6, MAX = 4;                               // kiek raundų per dieną augina; kiek telpa į vieną poreikį
 const HOURS = { food: 5, clean: 12, joy: 8 };                  // kas kiek valandų poreikis sumažėja per vieną
-const EGG_PRICE = 25;
+const EGG_PRICE = 25, EGGS = 6;                                // EGGS – iš kiek kiaušinių renkamasi
+const NEST_PRICES = [30, 45];                                  // papildomi lizdai: iš viso galima auginti tris augintinius kartu
 export const NAMES = ['Pūkas', 'Žaibas', 'Kibirkštis', 'Taškius', 'Burbulas', 'Gintaras', 'Pipiras', 'Saulytė', 'Snaigė', 'Lašiukas', 'Perlas', 'Bitutė'];
 const STAGE = ['Kiaušinis', 'Mažylis', 'Paauglys', 'Užaugęs'];
 
+addPics('skin', Object.fromEntries(SKINS.map(k => [k, skinPic(k)])));
 addPics('neck', Object.fromEntries(Object.entries(NECK).map(([k, s]) => [k, `<g transform="translate(50 42) scale(1.35)">${s}</g>`])));
 // [id, paveikslėlis, kaina, frazė]
-const FOOD = [['apple', '🍎', 1, 'hm:apple'], ['carrot', '🥕', 1, 'hm:carrot'], ['leaves', 'home:leaves', 1, 'hm:leaves'], ['banana', '🍌', 1, 'w:BANANAS'], ['berry', '🍓', 2, 'w:UOGA'], ['fish', '🐟', 2, 'hm:fish'], ['cheese', '🧀', 2, 'w:SŪRIS'], ['cake', '🎂', 4, 'hm:cake']];
-const TOYS = [['ball', '⚽', 0, 'hm:ball'], ['balloon', '🎈', 4, 'hm:balloon'], ['bear', '🧸', 6, 'hm:bear'], ['drum', '🥁', 8, 'hm:drum'], ['train', '🚂', 10, 'hm:train'], ['guitar', '🎸', 12, 'hm:guitar'], ['rocket', '🚀', 14, 'hm:rocket']];
+const FOOD = [['apple', '🍎', 1, 'hm:apple'], ['carrot', '🥕', 1, 'hm:carrot'], ['leaves', 'home:leaves', 1, 'hm:leaves'], ['banana', '🍌', 1, 'w:BANANAS'], ['berry', '🍓', 2, 'w:UOGA'], ['fish', '🐟', 2, 'hm:fish'], ['cheese', '🧀', 2, 'w:SŪRIS'], ['cake', '🎂', 4, 'hm:cake'],
+  ['honey', '🍯', 2, 'petf:honey'], ['melon', '🍉', 3, 'petf:melon'], ['pancakes', '🥞', 3, 'petf:pancakes'], ['pizza', '🍕', 3, 'petf:pizza'], ['icecream', '🍦', 3, 'petf:icecream']];
+const TOYS = [['ball', '⚽', 0, 'hm:ball'], ['balloon', '🎈', 4, 'hm:balloon'], ['bear', '🧸', 6, 'hm:bear'], ['drum', '🥁', 8, 'hm:drum'], ['train', '🚂', 10, 'hm:train'], ['guitar', '🎸', 12, 'hm:guitar'], ['rocket', '🚀', 14, 'hm:rocket'],
+  ['bubbles', 'mess:foam', 5, 'pett:bubbles'], ['trumpet', '🎺', 9, 'pett:trumpet'], ['skate', '🛹', 13, 'pett:skate'], ['car', '🏎️', 16, 'pett:car']];
 const WEAR = [['scarf', 'neck:scarf', 5, 'petw:scarf'], ['bowtie', 'neck:bowtie', 6, 'petw:bowtie'], ['bell', 'neck:bell', 8, 'petw:bell'], ['medal', 'neck:medal', 15, 'petw:medal'],
-  ['party', 'hat:party', 5, 'hm:party'], ['cap', 'hat:cap', 6, 'hm:cap'], ['glasses', 'hat:glasses', 7, 'hm:glasses'], ['cowboy', 'hat:cowboy', 10, 'hm:cowboy'], ['crown', 'hat:crown', 25, 'hm:crown']];
+  ['party', 'hat:party', 5, 'hm:party'], ['cap', 'hat:cap', 6, 'hm:cap'], ['glasses', 'hat:glasses', 7, 'hm:glasses'], ['cowboy', 'hat:cowboy', 10, 'hm:cowboy'], ['crown', 'hat:crown', 25, 'hm:crown'],
+  ...[['dots', 6], ['stripes', 7], ['hearts', 8], ['stars', 9], ['flowers', 11], ['rainbow', 15]].map(([id, price]) => [id, 'skin:' + id, price, 'petw:' + id])];
 const PLACES = [['yard', 0], ['forest', 8], ['beach', 10], ['mountain', 10], ['waterfall', 12], ['clouds', 14], ['night', 14], ['space', 18]];
 for (const list of [TOYS, WEAR]) for (const x of list) x[2] = dear(x[2]);
 for (const x of PLACES) x[1] = dear(x[1]);
-const CHIRP = { drakonas: 420, feniksas: 980, vezlys: 520, krokodilas: 380, peleda: 620, pingvinas: 760, ilgakaklis: 460, vienaragis: 860 };
+const CHIRP = { drakonas: 420, feniksas: 980, vezlys: 520, krokodilas: 380, peleda: 620, pingvinas: 760, ilgakaklis: 460, vienaragis: 860, dramblys: 300, lape: 900, zuikis: 1040, panda: 480, kate: 940, astuonkojis: 560, ateivis: 1180, liutas: 340 };
 
 // ---------- būsena ----------
 const S = () => store.getState();
@@ -56,7 +62,13 @@ function grow(p) {
 }
 store.onEvent(kind => {
   const p = S().pet;
-  if (kind !== 'round' || !p) return null;
+  if (kind !== 'round') return null;
+  const back = [];                                              // kiti augintiniai neauga, bet jų kelionės tęsiasi
+  for (const o of S().others) if (o.trip) { const was = tripBack(o); o.trip.r++; if (!was && tripBack(o)) back.push({ html: `💌 ${petName(o)} grįžo iš kelionės!`, say: 'pet:note:back' }); }
+  const own = p ? ownNotes(p) : null;
+  return own || back.length ? [...(own || []), ...back] : null;
+});
+function ownNotes(p) {
   if (p.trip) {                                                 // keliauja: raundai artina grįžimą
     const was = tripBack(p); p.trip.r++;
     if (!was && tripBack(p)) return [{ html: `💌 ${petName(p)} grįžo iš kelionės!`, say: 'pet:note:back' }];
@@ -64,7 +76,7 @@ store.onEvent(kind => {
   }
   const d = dayOf(p), prank = countRound(p) ? { html: `${MESS[p.mess.now.id].icon} ${petName(p)} iškrėtė išdaigą! Eik pažiūrėti!`, say: 'pet:note:mess' } : null;
   return [d.rounds >= ROUNDS_A_DAY ? null : (d.rounds++, grow(p)), prank].filter(Boolean);
-});
+}
 // Pasirūpinta: poreikis pasipildo, o pirmą kartą per dieną dar ir paaugama
 function care(p, need, n) {
   level(p, need);
@@ -85,19 +97,56 @@ export function petBadge() {
   return !p ? '' : petReady(p) ? '❗' : m ? MESS[m.id].icon : { food: '🍎', clean: '🧽', joy: '⚽' }[wants(p)] || '';
 }
 
+// ---------- keli lizdai ----------
+// Kol žaidžiama su vienu augintiniu, kitų laikas stovi: jie nealksta, nesipurvina ir nekrečia išdaigų (tik kelionės tęsiasi)
+function park(p) { p.off = Date.now(); return p; }
+function wake(p) {
+  const gone = Math.max(0, Date.now() - (p.off || Date.now()));
+  if (!p.trip) { for (const k in p.needs) p.needs[k].t += gone; if (p.mess) p.mess.at += gone; }        // keliavusio laikrodžius pataiso endTrip
+  delete p.off; return p;
+}
+function swapTo(app, i) {
+  const st = S(), o = st.others[i], was = st.pet; if (!o) return;
+  if (was) st.others[i] = park(was); else st.others.splice(i, 1);
+  st.pet = wake(o); store.save();
+  audio.sfx.flip(); showPet(app, null, true);
+}
+// Lizdų juostelė kiemo kampe: kiti augintiniai ir „dar vienas lizdas“
+function nestBar(app) {
+  const st = S(), box = el('div', 'nest-bar'), n = st.others.length;
+  st.others.forEach((o, i) => {
+    const m = o.trip ? (tripBack(o) ? '💌' : '🧳') : petReady(o) ? '❗' : '', b = button('nest-pet', petFace(o), () => swapTo(app, i));
+    if (m) b.append(el('i', '', m)); b.dataset.i = i; box.appendChild(b);
+  });
+  if (st.pet && n < NEST_PRICES.length) {
+    const price = n < st.nests ? 0 : NEST_PRICES[st.nests];
+    const b = button('nest-add' + (store.purse() < price ? ' far' : ''), `<span>🥚</span><b>${price ? `+ ⭐ ${price}` : '+'}</b>`, () => {
+      const wait = [st.pet, ...st.others].some(x => !x.stage);
+      if (wait) { audio.sfx.bad(); animate(b, 'shake', 500); audio.say('pet:nest:wait'); return; }
+      if (store.purse() < price) { audio.sfx.bad(); animate(b, 'shake', 500); audio.say('pet:nest', 'pet:poor'); return; }
+      const go = () => { st.others.push(park(st.pet)); st.pet = null; store.save(); audio.sfx.tada(); showEggs(app, 'pet:nest:hi'); };
+      audio.sfx.tap();
+      if (!price) { go(); return; }
+      payStars({ node: el('div', 'pic egg-pay', eggSVG('dramblys', 0)), price, say: ['pet:nest'], onPaid() { store.spend(price); st.nests++; go(); } });
+    });
+    box.appendChild(b);
+  }
+  return box;
+}
+
 // ---------- kiaušinio pasirinkimas ----------
 function eggChoice() {
   const st = S();
-  if (!st.eggs) {
-    const have = st.pets.map(p => p.kind + p.color), all = PET_IDS.flatMap(k => [0, 1, 2].map(c => [k, c]));
-    const fresh = shuffle(all.filter(([k, c]) => !have.includes(k + c))), unknown = fresh.filter(([k]) => !st.pets.some(p => p.kind === k));
-    st.eggs = [];
-    for (const e of [...unknown, ...fresh, ...shuffle(all)]) if (st.eggs.length < 3 && !st.eggs.some(x => x[0] === e[0])) st.eggs.push(e);
+  if (!st.eggs || st.eggs.length < EGGS) {
+    const have = [...st.pets, ...st.others].map(p => p.kind + p.color), all = PET_IDS.flatMap(k => [0, 1, 2].map(c => [k, c]));
+    const fresh = shuffle(all.filter(([k, c]) => !have.includes(k + c))), unknown = fresh.filter(([k]) => !have.some(h => h.startsWith(k)));
+    st.eggs ||= [];
+    for (const e of [...unknown, ...fresh, ...shuffle(all)]) if (st.eggs.length < EGGS && !st.eggs.some(x => x[0] === e[0])) st.eggs.push(e);
     store.save();
   }
   return st.eggs;
 }
-function showEggs(app) {
+function showEggs(app, say = 'pet:egg:pick') {
   if (!app.enter('pet-screen eggs', 'pet', app.hub)) return;
   const top = el('div', 'world-top'), row = el('div', 'egg-row');
   top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', '🥚 Pasirink kiaušinį'));
@@ -112,12 +161,18 @@ function showEggs(app) {
     b.dataset.kind = kind; b.style.animationDelay = i * 0.12 + 's';
     row.appendChild(b);
   });
-  app.screen.append(top, row);
-  audio.say('pet:egg:pick');
+  // kiti kiaušiniai: vėl iš visų rūšių, tik ne tie patys
+  const more = button('egg-more', `<span>🔄</span><b>Kiti kiaušiniai</b><small>${PET_IDS.length} rūšių po 3 spalvas</small>`, () => {
+    const was = S().eggs.map(x => x[0]); S().eggs = shuffle(PET_IDS.filter(k => !was.includes(k))).slice(0, EGGS).map(k => [k, rnd(3)]); store.save();
+    audio.sfx.flip(); showEggs(app, null);
+  });
+  app.screen.append(top, row, more);
+  if (S().others.length) app.screen.append(nestBar(app));
+  if (say) audio.say(say);
 }
 
 // ---------- augintinio langas ----------
-export function showPet(app, openTab) {
+export function showPet(app, openTab, hello) {
   const p = S().pet;
   if (!p) { showEggs(app); return; }
   if (!app.enter('pet-screen', 'pet', app.hub)) return;
@@ -136,7 +191,7 @@ export function showPet(app, openTab) {
   function away() {
     const n = tripRounds(p), sign = button('trip-sign', `<span>🧳</span><b>${petName(p)} keliauja</b><span class="trip-dots">${Array.from({ length: TRIP_ROUNDS }, (_, i) => `<i class="${i < n ? 'on' : ''}">🐾</i>`).join('')}</span>`, () => { audio.sfx.tap(); audio.say('pet:away'); });
     title.textContent = petName(p); growth.remove(); needs.remove(); money.innerHTML = `⭐ <b>${store.purse()}</b>`;
-    yard.innerHTML = scene(p.place); yard.append(sign, bubble); audio.setCaptionElement(bubble);
+    yard.innerHTML = scene(p.place); yard.append(sign, bubble, nestBar(app)); audio.setCaptionElement(bubble);
     shop.classList.add('gone'); shop.append(tripCards(), button('egg-go', '<span>🎮</span><b>Žaisk ir jis grįš!</b>', () => { audio.sfx.tap(); app.hub(); }));
     app.later(() => audio.say('pet:away'), 350);
   }
@@ -183,7 +238,7 @@ export function showPet(app, openTab) {
     yard.innerHTML = scene(p.place);
     me.className = 'pet-me s' + p.stage;
     me.innerHTML = p.stage ? petSVG(p.kind, p.color, p.stage, p.wear) : `<div class="nest back">${NEST}</div>${eggSVG(p.kind, p.color, Math.min(3, p.g))}`;
-    yard.append(me, bubble);
+    yard.append(me, bubble, nestBar(app));
     dirt(); showMess();
   }
   // Purvo dėmės ant augintinio: kuo seniau maudytas, tuo jų daugiau
@@ -208,6 +263,7 @@ export function showPet(app, openTab) {
       return;
     }
     if (tab === 'wash' && me.querySelector('.dirt')) return;
+    if (p.tricks?.length && !wants(p) && Math.random() < 0.35) { doTrick(p.tricks[rnd(p.tricks.length)]); return; }      // kartais parodo, ką moka
     chirp(); animate(me, 'pet-hop', 800); app.later(talk, 450);
   });
 
@@ -236,7 +292,7 @@ export function showPet(app, openTab) {
       p.name = pick; store.save(); close(); busy = false;
       audio.sfx.sparkle(); status(); open('food'); animate(me, 'pet-hop', 800); audio.say('petn:' + pick, 'pet:named');
     });
-    const used = S().pets.map(x => x.name);
+    const used = [...S().pets, ...S().others].map(x => x.name);
     sample(NAMES.map((_, i) => i).filter(i => !used.includes(i)).concat(used.length > 8 ? used : []), 6).forEach(i => {
       const b = button('name-card', `<b>${NAMES[i]}</b>`, () => { pick = i; row.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); ok.classList.add('ready'); audio.say('petn:' + i); });
       b.dataset.i = i; row.appendChild(b);
@@ -247,7 +303,8 @@ export function showPet(app, openTab) {
   }
 
   // ---------- skirtukai ----------
-  const TABS = [['food', '🍎'], ['wash', '🛁'], ['toys', '⚽'], ['wear', '🎀'], ['places', '🏞️'], ['pranks', '🙈'], ['trips', '🧳'], ['garden', '🌳']];
+  const TABS = [['food', '🍎'], ['wash', '🛁'], ['toys', '⚽'], ['wear', '🎀'], ['places', '🏞️'], ['pranks', '🙈'], ['tricks', '🎓'], ['trips', '🧳'], ['garden', '🌳']];
+  let book = level2() ? 1 : 0;                                  // kuris išdaigų knygos puslapis atverstas
   const own = (cat, id) => p.own.includes(cat + ':' + id);
   const row = el('div', 'shop-row'), tabs = el('div', 'shop-tabs');
   function open(id) {
@@ -256,7 +313,7 @@ export function showPet(app, openTab) {
     tab = id;
     if (!tabs.isConnected) {
       shop.innerHTML = ''; tabs.innerHTML = '';
-      TABS.forEach(([t, icon]) => { const b = button('shop-tab', icon, () => { audio.sfx.tap(); open(t); if (t === 'wash') audio.say(me.querySelector('.dirt') ? 'pet:wash' : 'pet:isclean'); if (t === 'pranks') audio.say('pet:mess:book'); if (t === 'trips') audio.say('pet:trip:hi'); }); b.dataset.cat = t; tabs.appendChild(b); });
+      TABS.forEach(([t, icon]) => { const b = button('shop-tab', icon, () => { audio.sfx.tap(); open(t); if (t === 'wash') audio.say(me.querySelector('.dirt') ? 'pet:wash' : 'pet:isclean'); if (t === 'pranks') audio.say('pet:mess:book'); if (t === 'trips') audio.say('pet:trip:hi'); if (t === 'tricks') audio.say('pet:tricks:hi'); }); b.dataset.cat = t; tabs.appendChild(b); });
       shop.append(tabs, row);
     }
     tabs.querySelectorAll('.shop-tab').forEach(b => { b.classList.toggle('on', b.dataset.cat === id); b.classList.toggle('ready', b.dataset.cat === 'garden' && p.stage === 3); });
@@ -276,12 +333,23 @@ export function showPet(app, openTab) {
       row.append(go, tripCards());
     }
     if (id === 'pranks') {
-      const { seen } = S().pranks;
-      row.append(el('div', 'prank-count', `<span>🙈</span><b>${Object.keys(seen).length} / ${MESS_IDS.length}</b>`));
-      MESS_IDS.forEach(k => {
-        const c = button('shop-card prank' + (seen[k] ? '' : ' unknown'), seen[k] ? pic('mess:' + k) : pic('❓'), () => { if (seen[k]) { audio.sfx[MESS[k].sound](); app.later(() => audio.say('mess:' + k), 350); } else { audio.sfx.flip(); animate(c, 'shake', 500); audio.say('pet:mess:unknown'); } });
+      const { seen } = S().pranks, lvls = el('div', 'prank-count');
+      MESS_LEVELS.forEach((ids, i) => {
+        const shut = i && !level2(), b = button('prank-lvl' + (book === i ? ' on' : '') + (shut ? ' shut' : ''), `<span>${shut ? '🔒' : ['🙈', '🤪'][i]}</span><b>${ids.filter(k => seen[k]).length} / ${ids.length}</b>`, () => { if (shut) { audio.sfx.bad(); animate(b, 'shake', 500); audio.say('pet:mess:locked'); return; } audio.sfx.flip(); book = i; open('pranks'); });
+        b.dataset.lvl = i + 1; lvls.appendChild(b);
+      });
+      row.append(lvls);
+      MESS_LEVELS[book].forEach(k => {
+        const c = button('shop-card prank' + (seen[k] ? '' : ' unknown'), seen[k] ? pic(messPic(k)) : pic('❓'), () => { if (seen[k]) { audio.sfx[MESS[k].sound](); app.later(() => audio.say('mess:' + k), 350); } else { audio.sfx.flip(); animate(c, 'shake', 500); audio.say('pet:mess:unknown'); } });
         c.dataset.id = k; c.title = seen[k] ? MESS[k].title : ''; row.appendChild(c);
       });
+    }
+    if (id === 'tricks') {
+      const side = el('div', 'trick-side'), known = TRICKS.filter(t => p.tricks?.includes(t[0])).map(t => t[0]);
+      side.append(button('trick-show' + (known.length < 2 ? ' far' : ''), '<span>🎪</span><b>Pasirodymas</b>', () => stageShow(known)),
+        button('trick-party' + (store.purse() < PARTY_PRICE ? ' far' : ''), `<span>🎉</span><b>Vakarėlis</b><small>⭐ ${PARTY_PRICE}</small>`, throwParty));
+      row.append(side);
+      TRICKS.forEach(t => { const has = known.includes(t[0]); card('tricks', t[0], pic(t[1]), t[2], has, false, () => (has ? doTrick(t[0]) : buy([t[0], t[1], t[2], 'trick:' + t[0]], () => { (p.tricks ||= []).push(t[0]); store.save(); open('tricks'); doTrick(t[0], 'pet:tricks:new'); }))); if (has) row.lastChild.querySelector('b').textContent = '▶'; });
     }
     if (id === 'wash') row.append(el('div', 'wash-tip', '<span>🧽</span><b>Trink kempine, kol dėmės dings!</b>'));
   }
@@ -302,6 +370,34 @@ export function showPet(app, openTab) {
     audio.sfx.tap();
     payStars({ node: node || pic(p1), price, say: [say], onPaid: paid });
   }
+
+  // ---------- triukai, pasirodymas, vakarėlis ----------
+  const ctx = { me, yard, alive: () => alive };
+  async function doTrick(id, say) {
+    if (busy) return;
+    if (mess) { audio.sfx.bad(); talk(); return; }                                // pirma sutvarkoma išdaiga
+    busy = true; audio.stop(); if (say) audio.say(say);
+    await perform(ctx, id); if (!alive) return;
+    busy = false; burst(me); cheerUp();
+  }
+  async function stageShow(known) {
+    if (busy) return;
+    if (mess) { audio.sfx.bad(); talk(); return; }
+    if (known.length < 2) { audio.sfx.bad(); audio.say('pet:tricks:few'); return; }
+    busy = true; shop.classList.add('hush');
+    try { await showAll(ctx, known); } finally { busy = false; shop.classList.remove('hush'); yard.querySelector('.stage-light')?.remove(); }
+    if (alive) cheerUp(2);
+  }
+  function throwParty() {
+    if (busy) return;
+    if (mess) { audio.sfx.bad(); talk(); return; }
+    buy(['party', '🎉', PARTY_PRICE, 'pet:party'], async () => {
+      busy = true; shop.classList.add('hush');
+      try { await party(ctx, [...S().others.filter(o => o.stage), ...S().pets.slice(-8)]); } finally { busy = false; shop.classList.remove('hush'); }
+      if (alive) cheerUp(MAX);
+    });
+  }
+  function cheerUp(n = 1) { care(p, 'joy', n); status(); if (petReady(p)) app.later(growUp, 900); }
 
   // ---------- priežiūra ----------
   async function feed([id, picture]) {
@@ -379,7 +475,8 @@ export function showPet(app, openTab) {
     audio.sfx.sparkle(); confetti(50); animate(me, 'pet-jump', 1800);
     await wait(700); if (!alive) return;
     busy = false; burst(me); chirp(); if (all) confetti();
-    after('messd:' + id, all ? 'pet:mess:all' : null);
+    if (all === 1) book = 1;
+    after('messd:' + id, [null, 'pet:mess:lvl2', 'pet:mess:all2'][all]);
   }
 
   yard.addEventListener('pointermove', rub); yard.addEventListener('pointerdown', rub);
@@ -406,7 +503,8 @@ export function showPet(app, openTab) {
     if (busy) return;
     busy = true; audio.stop();
     const t = el('div', 'pet-toy toy-' + id); t.appendChild(pic(picture)); yard.appendChild(t);
-    ({ ball: () => audio.sfx.pop(), balloon: () => audio.sfx.sparkle(), bear: chirp, drum: () => ['kick', 'snare', 'kick', 'kick', 'snare'].forEach((d, i) => setTimeout(() => alive && audio.drum(d), i * 190)), train: () => audio.sfx.masinyte(), guitar: () => [262, 330, 392, 523].forEach((f, i) => setTimeout(() => alive && audio.sfx.note(f, 0.6), i * 130)), rocket: () => audio.sfx.splash() })[id]();
+    ({ ball: () => audio.sfx.pop(), balloon: () => audio.sfx.sparkle(), bear: chirp, drum: () => ['kick', 'snare', 'kick', 'kick', 'snare'].forEach((d, i) => setTimeout(() => alive && audio.drum(d), i * 190)), train: () => audio.sfx.masinyte(), guitar: () => [262, 330, 392, 523].forEach((f, i) => setTimeout(() => alive && audio.sfx.note(f, 0.6), i * 130)), rocket: () => audio.sfx.splash(),
+      bubbles: () => [0, 200, 420, 700, 900].forEach(t => setTimeout(() => alive && audio.sfx.pop(), t)), trumpet: () => [392, 392, 523, 659].forEach((f, i) => setTimeout(() => alive && audio.playNote('robot', f, i === 3 ? 0.6 : 0.2), i * 190)), skate: () => audio.sfx.boing(), car: () => audio.sfx.traktorius() })[id]();
     animate(me, 'pet-jump', 1800);
     await wait(900); if (!alive) return;
     chirp(); await wait(1000); if (!alive) return;
@@ -437,14 +535,14 @@ export function showPet(app, openTab) {
   if (from) { app.later(() => { confetti(60); showCard(from, true, () => { if (alive) { chirp(); app.later(() => (petReady(p) ? growUp() : talk()), 500); } }); }, 400); return; }
   if (p.name == null) { busy = true; app.later(() => { askName(); audio.say('pet:hatched'); }, 400); return; }
   if (petReady(p)) { app.later(growUp, 700); return; }
-  app.later(() => { if (mess) audio.sfx[MESS[mess.id].sound](); else chirp(); app.later(talk, 450); }, 300);
+  app.later(() => { if (mess) audio.sfx[MESS[mess.id].sound](); else chirp(); app.later(() => (hello && !mess && !wants(p) ? audio.say('pet:nest:back') : talk()), 450); }, 300);
 }
 
 // ---------- sodas: užaugę augintiniai ir visa kolekcija ----------
 export function showGarden(app) {
   if (!app.enter('pet-screen garden', 'pet', () => showPet(app))) return;
   const st = S(), p = st.pet, top = el('div', 'world-top'), yard = el('div', 'pet-yard', scene('park')), strip = el('div', 'garden-strip');
-  const kinds = new Set(st.pets.map(x => x.kind + x.color));
+  const kinds = new Set([...st.pets, ...st.others.filter(o => o.stage)].map(x => x.kind + x.color));
   top.append(button('round home', '<span>⬅</span>', app.back), el('h2', 'world-title', '🌳 Augintinių sodas'), el('div', 'pill', `🐾 <b>${kinds.size} / ${PET_IDS.length * 3}</b>`), el('div', 'pill stars', `⭐ <b>${store.purse()}</b>`));
   // keliomis eilėmis: tolimesni mažesni
   const show = st.pets.slice(-12), back = show.length > 5 ? Math.ceil(show.length / 2) : 0;
@@ -488,6 +586,7 @@ export function showGarden(app) {
 
 export const PET_PHRASES = ['pet:egg:pick', 'pet:egg:hi', 'pet:egg:warm', 'pet:egg:ready', 'pet:note:egg', 'pet:note:grow', 'pet:hatched', 'pet:named', 'pet:grow:2', 'pet:grow:3', 'pet:hi:1', 'pet:hi:2', 'pet:hi:3', 'pet:hungry', 'pet:dirty', 'pet:bored',
   'pet:full', 'pet:yum', 'pet:fav', 'pet:clean', 'pet:isclean', 'pet:wash', 'pet:fun', 'pet:pretty', 'pet:place', 'pet:poor', 'pet:adult', 'pet:release', 'pet:newegg', 'pet:notyet', 'pet:garden', 'pet:garden:empty',
-  'pet:note:mess', 'pet:mess:poor', 'pet:mess:book', 'pet:mess:unknown', 'pet:mess:all', 'pet:same:1', 'pet:same:2', ...MESS_PHRASES, ...TRIP_PHRASES,
+  'pet:note:mess', 'pet:mess:poor', 'pet:mess:book', 'pet:mess:unknown', 'pet:mess:lvl2', 'pet:mess:all2', 'pet:mess:locked', 'pet:same:1', 'pet:same:2', ...MESS_PHRASES, ...TRIP_PHRASES, ...TRICK_PHRASES,
+  'pet:nest', 'pet:nest:hi', 'pet:nest:wait', 'pet:nest:back',
   'pet:note:back', 'pet:away', 'pet:back', 'pet:trip:hi', 'pet:trip:pay', 'pet:trip:go', 'pet:trip:mess', 'pet:trip:unknown',
   ...PET_IDS.map(k => 'petk:' + k), ...NAMES.map((_, i) => 'petn:' + i), ...PLACES.map(x => 'petp:' + x[0]), ...[...FOOD, ...TOYS, ...WEAR].map(x => x[3])];

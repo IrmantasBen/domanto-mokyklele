@@ -34,7 +34,7 @@ const askId = i => (i < ASK.length ? 'bk:p' + i : 'bk:pn');
 
 export const titleOf = b => 'Pasaka apie ' + b.who.map(p => accOf(p)[1]).join(', ').replace(/, ([^,]*)$/, ' ir $1');
 const titleVoice = b => ['bk:about', ...b.who.flatMap((p, i) => [i && i === b.who.length - 1 ? 'bk:and' : null, 'bka:' + accOf(p)[0]])];
-const petsOf = () => { const st = store.getState(), all = [...(st.pet?.stage ? [st.pet] : []), ...st.pets.map(p => ({ ...p, stage: 3 }))]; return [...new Set(all.map(p => `pet:${p.kind}:${p.color}:${p.stage}`))].slice(0, 12); };
+const petsOf = () => { const st = store.getState(), all = [...[st.pet, ...(st.others || [])].filter(p => p?.stage), ...st.pets.map(p => ({ ...p, stage: 3 }))]; return [...new Set(all.map(p => `pet:${p.kind}:${p.color}:${p.stage}`))].slice(0, 12); };
 
 // ---------- lapo piešimas ----------
 function figure(p) {
