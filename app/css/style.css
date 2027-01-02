@@ -1306,7 +1306,7 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
 .rhy-drums:has(.rdrum:nth-child(3)) .rdrum { width: 27vmin; height: 27vmin; }
 .rhy.turn .rdrum { box-shadow: 0 0 0 1.2vmin #FFC531, 0 2vmin 0 1.2vmin rgba(0, 0, 0, .16); } .rhy:not(.turn) .rhy-drums { opacity: .85; }
 .band-row { display: grid; grid-template-columns: repeat(6, 14vmin); gap: 2vmin; } .btn.band-card { height: 14vmin; border-radius: 3vmin; background: var(--c); font-size: 8vmin; line-height: 1; padding: 0; box-shadow: 0 1vmin 0 rgba(0, 0, 0, .14); } .band-card.on { box-shadow: 0 0 0 1vmin #22B573; animation: pulse 1.1s ease-in-out infinite; }
-.mas-grid.tunes7 { grid-template-columns: repeat(7, 1fr); gap: 1.6vmin; } .tunes7 .mas-card b { font-size: 3vmin; } .tunes7 .mas-card { padding-left: .6vmin; padding-right: .6vmin; }
+.mas-grid.tunes9 { grid-template-columns: repeat(5, 1fr); gap: 1.6vmin; } .tunes9 .mas-card b { font-size: 3vmin; line-height: 1.1; } .tunes9 .mas-card { padding: .8vmin .6vmin; gap: .6vmin; } .tunes9 .tune-icon { font-size: 11vmin; } .tunes .mas-ok { margin-bottom: .6vmin; } .tune-credit { align-self: center; font-size: 2.1vmin; color: var(--muted); padding-bottom: .8vmin; }
 .own-new { opacity: .85; outline: .6vmin dashed #E07BB0; outline-offset: -1.2vmin; } .own-plus { font-size: 6vmin; line-height: 5vmin; height: 5vmin; font-weight: 900; color: #C2479B; }
 
 /* tyrinėtojas */
@@ -1376,7 +1376,7 @@ body:not(.no-captions) .cap-top .stage { padding-top: 8vmin; }
   .pads { grid-template-columns: repeat(2, auto); } .pad { width: min(45cqw, 23cqh); height: min(45cqw, 23cqh); }
   .rhy { grid-template-columns: auto; grid-template-areas: "dots" "me" "drums"; } .rhy-guide { justify-self: center; }
   .band-row { grid-template-columns: repeat(3, 18vmin); justify-content: center; } .btn.band-card { height: 18vmin; }
-  .mas-grid.tunes7 { grid-template-columns: repeat(3, 1fr); }
+  .mas-grid.tunes9 { grid-template-columns: repeat(3, 1fr); } .tunes9 .tune-icon { font-size: 14vmin; } .tunes9 .mas-card b { font-size: 3.6vmin; }
   .pay-mid { flex-direction: column; } .pay-tray { width: 80vmin; } .tank.wide { width: 86vmin; }
   .trials .trial { flex-direction: column; align-items: center; } .choices.two-panels.trials .choice { max-width: 46vw; }
   .paint-row { gap: 1.4vmin; --ps: 14vmin; } .paint-pair { --ps: 10vmin; }

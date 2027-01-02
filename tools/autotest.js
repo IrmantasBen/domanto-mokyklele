@@ -347,20 +347,23 @@
     const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, M = __dm.music, set = S.getState().settings, saved = [set.tune, set.music];
     __dm.audio.unlockAudio(); set.music = true; M.setEnabled(true);
     ok(__dm.audio.hasVoice('mus:pick'), 'nėra balso mus:pick');
-    for (const t of M.TUNES) {
-      const bars = M.barsOf(t); ok(bars.length === t.chords.split(' ').length && bars.every(b => b.length === 8), t.id + ': taktai');
-      const d = (await M.prepare(t.id)).getChannelData(0); let s = 0, p = 0; for (const x of d) { s += x * x; p = Math.max(p, Math.abs(x)); }
-      const rms = Math.sqrt(s / d.length); ok(rms > .07 && rms < .12 && p < 1.61, `${t.id}: garsumas ${rms} ${p}`);
+    for (const t of M.TUNES) { const bars = M.barsOf(t); ok(bars.length === t.chords.split(' ').length && bars.every(b => b.length === 8), t.id + ': taktai'); }
+    ok(M.TRACKS.length === 8 && M.TRACKS.every(t => M.TUNES.some(x => x.id === t.spare)), 'įrašų sąrašas'); ok(M.TUNES.every(t => { M.setTune(t.id); return M.TRACKS.some(x => x.id === M.tuneId()); }), 'senas pasirinkimas neperkeltas');
+    for (const t of M.TRACKS) {
+      const u = await M.prepare(t.id), d = u.getChannelData(0), e = u.getChannelData(1); let s = 0, p = 0; for (let i = 0; i < d.length; i++) { const x = (d[i] + e[i]) / 2; s += x * x; p = Math.max(p, Math.abs(d[i]), Math.abs(e[i])); }
+      const rms = Math.sqrt(s / d.length) * t.vol; ok(u.duration > 100 && u.duration < 140 && rms > .075 && rms < .12 && p * t.vol < 2, `${t.id}: ${u.duration} s, garsumas ${rms} ${p * t.vol}`); ok(!t.cut || Math.abs(d[d.length - 9]) < .01, t.id + ': pabaiga nutrūksta');
       __dm.hub(); press($('.tune-btn')); await sl(30); press($(`.mas-card[data-id="${t.id}"]`));
       ok(await until(() => M.playing() === t.id, 4000), t.id + ' negroja');
       ok($$('.mas-card.cur').length === 1 && JSON.parse(localStorage.getItem('domanto-mokyklele-v1')).settings.tune === t.id, t.id + ' neįsiminta');
-      M.play(true); ok(await until(() => M.playing() === (t.calm ? 'saule' : t.id), 4000), t.id + ' šokiui');
+      M.play(true); ok(await until(() => M.playing() === (t.calm ? 'carefree' : t.id), 4000), t.id + ' šokiui');
     }
+    const real = window.fetch; M.setTune('glitter'); M.stop(); window.fetch = (u, o) => (/music\//.test(u) ? Promise.reject(new Error('nėra')) : real(u, o)); try { M.setTune('teddy'); M.play(); ok(await until(() => M.playing() === 'teddy', 5000), 'nėra atsarginės melodijos'); ok((await M.prepare('teddy')).numberOfChannels === 1, 'atsarginė ne iš planšetės'); } finally { window.fetch = real; M.stop(); M.setTune('carefree'); await M.prepare(); }
+    __dm.hub(); ok(await until(() => M.playing() === 'carefree', 4000), 'po klaidos negroja'); press($('.tune-btn')); await sl(40); ok(/MacLeod.*CC BY/.test($('.tune-credit').textContent), 'nenurodytas autorius');
     history.back(); ok(await until(() => __dm.route() === 'hub', 3000), '„atgal“ negrąžino į pradžią');
     __dm.open('count'); await sl(60); ok(!M.playing(), 'groja žaidime');
     set.music = false; M.setEnabled(false); __dm.hub(); await sl(60); ok(!M.playing() && $('.tune-btn').offsetWidth === 0, 'išjungta muzika groja arba rodomas mygtukas');
     [set.tune, set.music] = saved; M.setEnabled(set.music); M.setTune(set.tune); S.save(); __dm.hub();
-    return { tunes: M.TUNES.length, bad };
+    return { tunes: M.TRACKS.length, bad };
   };
 
   // Judėjimas: visi pratimai
@@ -419,7 +422,7 @@
 
   // Piešimas: brūkšniai, antspaudas, atšaukimas, išsaugojimas, spalvinimas, galerija ir trynimas
   window.__drawtest = async () => {
-    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, had = new Set(await S.mediaKeys());
+    const bad = [], ok = (c, t) => { if (!c) bad.push(t); }, S = __dm.store, had = new Set(await S.mediaKeys()); await __dm.extra;
     await errorsOf(bad, async () => {
       const menu = i => { world('draw'); press($$('.draw-menu .game-tile')[i]); };
       await S.mediaDel('draft:free'); menu(0); await sl(150);
@@ -672,7 +675,7 @@
     const act = async a => { press($(`.st-btn[data-act="${a}"]`)); await sl(270); };
     const onErr = e => bad.push('JS: ' + (e.message || e.reason?.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
     try {
-      __dm.hub(); press($('.tune-btn')); await sl(40); ok($$('.mas-card').length === M.TUNES.length + 1 && $('.own-new'), 'nėra kvietimo sukurti melodiją'); press($('.own-new')); await sl(40); ok($('.piano-keys'), 'kvietimas neatidarė pianino');
+      __dm.hub(); press($('.tune-btn')); await sl(40); ok($$('.mas-card').length === M.TRACKS.length + 1 && $('.own-new'), 'nėra kvietimo sukurti melodiją'); press($('.own-new')); await sl(40); ok($('.piano-keys'), 'kvietimas neatidarė pianino');
       __dm.own.studio(); await sl(30); press($$('.game-tile')[0]); await sl(40); ok(!M.playing(), 'studijoje groja fonas');
       for (const b of $$('.st-sounds .tool')) { press(b); await key('G4'); } press($$('.st-sounds .tool')[0]);
       await act('keep'); ok(!$('.overlay.band'), 'saugo tuščią'); await act('rec'); await key('C4'); await act('rec'); ok(!$('.st-btn.keep.ready'), 'priėmė per trumpą');
@@ -680,7 +683,7 @@
       await act('play'); await sl(500); ok($('.st-roll').children.length > 0, 'neatkuria'); await act('keep'); const o = $('.overlay.band'); ok(o, 'nėra pritarimo lango'); if (!o) return { bad };
       for (const t of M.TUNES) { press($(`.band-card[data-id="${t.id}"]`, o)); ok(await near(() => M.playing() === M.OWN), 'pritarimas negroja ' + t.id); const d = (await M.prepare(M.OWN)).getChannelData(0); let p = 0, s = 0; for (const x of d) { p = Math.max(p, Math.abs(x)); s += x * x; } const r = Math.sqrt(s / d.length); ok(r > .06 && r < .13 && p < 1.61, `${t.id}: garsumas ${r} ${p}`); }
       press($('.next', o)); ok(st.song?.bars?.length >= 4 && st.settings.tune === M.OWN, 'melodija neišsaugota'); ok(st.song.bars.every(b => b.split(' ').length === 8), 'blogi taktai ' + JSON.stringify(st.song)); await sl(400);
-      __dm.hub(); ok(await near(() => M.playing() === M.OWN), 'sava melodija negroja pradžioje'); press($('.tune-btn')); await sl(30); ok($$('.mas-card').length === M.TUNES.length + 1 && $('.mas-card.cur').dataset.id === M.OWN && !$('.own-new'), 'savos melodijos nėra sąraše');
+      __dm.hub(); ok(await near(() => M.playing() === M.OWN), 'sava melodija negroja pradžioje'); press($('.tune-btn')); await sl(30); ok($$('.mas-card').length === M.TRACKS.length + 1 && $('.mas-card.cur').dataset.id === M.OWN && !$('.own-new'), 'savos melodijos nėra sąraše');
       const s = A.toSong(['C4', 'D4', 'E4', 'F4', 'G4'].map((n, i) => ({ n, t: i * 500, d: 400 }))); ok(s.bpm === 120 && s.bars.length === 4, 'toSong ' + JSON.stringify(s));
       __dm.own.studio(); await sl(30); press($$('.game-tile')[1]); await sl(30); ok($$('.pad').length === 8, 'būgnai'); $$('.pad').forEach(press); for (let i = 0; i < 3; i++) { press($('.st-btn.beat')); await sl(300); } ok($('.st-btn.beat').dataset.beat === '0', 'ritmas neišsijungia');
       ok(T.sameRhythm([[0, 1], [0, 2], [0, 1]], [0, 300, 900]) && !T.sameRhythm([[0, 1], [0, 2], [0, 1]], [0, 600, 900]), 'ritmo vertinimas');

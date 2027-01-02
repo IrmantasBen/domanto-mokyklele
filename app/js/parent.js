@@ -250,6 +250,7 @@ function settingsTab(body) {
     note.textContent = { offline: '⚠️ Nėra interneto ryšio. Prisijunkite ir bandykite dar kartą.', failed: '⚠️ Parsiųsti nepavyko. Patikrinkite internetą ir bandykite dar kartą.' }[s] || `✅ Čia jau naujausia versija (${ver}).`;
     upd.disabled = false;
   });
-  body.append(mus, cap, homes, el('p', 'p-note', voice), upd, note, reset,
+  const credit = el('p', 'p-note small p-credit', `${music.CREDIT} (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0</a>). Kūriniai: ${music.TRACKS.map(t => `„${t.title}“`).join(', ')}. Dauguma įrašų sutrumpinti, suvienodintas garsumas.`);
+  body.append(mus, cap, homes, el('p', 'p-note', voice), upd, note, reset, credit,
     el('p', 'p-note small', `Versija ${ver} · Visi duomenys saugomi tik šioje planšetėje. Žaidimas naujos versijos ieško pats, kaskart jį atvėrus; atnaujinus pažanga lieka.`));
 }

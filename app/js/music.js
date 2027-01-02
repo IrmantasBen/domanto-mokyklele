@@ -1,7 +1,7 @@
-// Fono muzika meniu languose. Vaikas pasirenka vieną iš kelių melodijų (TUNES).
-// Jas sugroja pati planšetė: jokių garso failų ar interneto. Melodijos sukurtos šiam žaidimui, išskyrus dvi
-// senas, kurių autorių teisės seniai pasibaigusios: „Žvaigždutė“ (prancūzų liaudies) ir „Jingle Bells“ (1857 m.).
-// Kiekviena melodija vieną kartą sugeneruojama ir kartojama ratu.
+// Fono muzika meniu languose. Vaikas pasirenka vieną iš įrašytų melodijų (TRACKS, nuo 1.18.0) arba savo sukurtą muzikos studijoje.
+// Įrašai: Kevin MacLeod (incompetech.com), licencija CC BY 4.0 – autorius privalo būti nurodytas (CREDIT, rodomas melodijų lange ir nustatymuose).
+// Failai – app/music (sutrumpinti iki ~2 min.), veikia ir be interneto. Atmintyje laikoma tik grojama melodija (viena užima apie 40 MB).
+// TUNES – planšetės sugrojamos melodijos: jų pritarimas naudojamas vaiko kūriniui, o pačios groja tik tada, jei įrašo įkelti nepavyksta.
 import * as audio from './audio.js';
 
 const SR = 24000, TAIL = 3;                            // TAIL – kiek sekundžių dar aidi paskutinės natos
@@ -77,6 +77,20 @@ export function buildOwn(song) {
   return { id: OWN, name: 'Mano melodija', icon: '🎼', color: '#FFC9E3', bpm: song.bpm, swing: base.swing, calm: base.calm, band: base.band,
     chords: cells.map((b, i) => chordFor(b, i, cells.length)).join(' '), melody: song.bars.join(' | ') };
 }
+export const CREDIT = 'Muzika: Kevin MacLeod (incompetech.com), licencija CC BY 4.0';
+// title – kūrinio pavadinimas, vol – garso daugiklis (kad visi skambėtų vienodai garsiai), cut – pabaiga užtildoma (įrašas sutrumpintas), spare – atsarginė iš TUNES
+export const TRACKS = [
+  { id: 'carefree', name: 'Giedra diena', icon: '☀️', color: '#FFD970', title: 'Carefree', vol: 1.56, cut: true, spare: 'saule' },
+  { id: 'glitter', name: 'Blizgučiai', icon: '✨', color: '#FFC2E2', title: 'Glitter Blast', vol: .75, cut: true, spare: 'kosmosas' },
+  { id: 'monkeys', name: 'Beždžionėlės', icon: '🐒', color: '#F2C79A', title: 'Monkeys Spinning Monkeys', vol: 1.27, cut: false, spare: 'lenktynes' },
+  { id: 'riley', name: 'Linksma iškyla', icon: '🧺', color: '#A9E5A0', title: 'Life of Riley', vol: 1.07, cut: true, spare: 'saule' },
+  { id: 'island', name: 'Salos šventė', icon: '🌴', color: '#9FE3DC', title: 'Island Meet and Greet', vol: .71, cut: true, spare: 'dziungles' },
+  { id: 'teddy', name: 'Meškučių valsas', icon: '🧸', color: '#E9CBA7', title: 'Teddy Bear Waltz', vol: 1.12, cut: true, spare: 'saule' },
+  { id: 'victoria', name: 'Muzikinė dėžutė', icon: '🌙', color: '#A9C6F2', title: 'Melodie Victoria', vol: .62, cut: true, calm: true, spare: 'vakaras' },
+  { id: 'jingle', name: 'Žiemos varpeliai', icon: '⛄', color: '#CFE9F7', title: 'Jingle Bells', vol: 1.54, cut: false, spare: 'ziema' },
+];
+// Iki 1.18.0 pasirinkta melodija keičiama panašios nuotaikos įrašu
+const WAS = { saule: 'carefree', kosmosas: 'glitter', lenktynes: 'monkeys', dziungles: 'island', vakaras: 'victoria', ziema: 'jingle' };
 let own = null;
 export function setOwn(song) {
   own = song ? buildOwn(song) : null;
@@ -85,7 +99,7 @@ export function setOwn(song) {
 }
 export const ownTune = () => own;
 
-const byId = id => (id === OWN && own) || TUNES.find(t => t.id === id) || TUNES[0];
+const byId = id => (id === OWN && own) || TRACKS.find(t => t.id === (WAS[id] || id)) || TRACKS[0];
 
 // ---------- instrumentai ----------
 function studio(ctx, out) {
@@ -224,39 +238,52 @@ async function renderPart(tune, bars, first, E) {
 }
 
 // ---------- grojimas ----------
-let chosen = TUNES[0].id, target = chosen, enabled = true, wanted = false, cur = null, speaking = false;
-const ready = {};
+let chosen = TRACKS[0].id, target = chosen, enabled = true, wanted = false, cur = null, speaking = false;
+const ready = {}, pos = {};                            // pos – kur kuri melodija nutilo: grįžus į meniu grojama toliau, o ne iš pradžių
 
-export function prepare(id = chosen) { ready[id] = ready[id] || render(byId(id)).catch(() => { delete ready[id]; return null; }); return ready[id]; }
-// Pasirinkimo lange: kitos melodijos paruošiamos iš anksto, kad palietus grotų iškart
-export async function prepareAll(alive = () => true) { for (const t of TUNES) if (alive()) await prepare(t.id); }
+const FADE = 3.5;
+async function load(t) {
+  const res = await fetch(`music/${t.id}.mp3`);
+  if (!res.ok) throw new Error('nėra ' + t.id);
+  const buf = await audio.audioCtx().decodeAudioData(await res.arrayBuffer());
+  const n = Math.round(FADE * buf.sampleRate), from = buf.length - n;
+  if (t.cut) for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[from + i] *= ((n - i) / n) ** 1.6; }
+  return buf;
+}
+const spare = t => render(TUNES.find(x => x.id === t.spare));
+export function prepare(id = chosen) {
+  const t = byId(id);
+  for (const k in ready) if (k !== t.id && k !== OWN) delete ready[k];                       // kitos melodijos atmintyje nelaikomos
+  return (ready[t.id] ||= (t.id === OWN ? render(t) : load(t).catch(() => spare(t))).catch(() => { delete ready[t.id]; return null; }));
+}
 
 export const tuneId = () => chosen;
 export function setTune(id) {
-  chosen = byId(id).id;
+  chosen = byId(id).id; delete pos[chosen];                                                   // pasirinkta melodija pradedama nuo pradžių
   if (wanted) play();
 }
 
 // lively – prašoma linksmos (šokiui): vietoj ramios melodijos grojama pirmoji
 export async function play(lively = false) {
   wanted = true;
-  const id = target = lively && byId(chosen).calm ? TUNES[0].id : chosen;
+  const id = target = lively && byId(chosen).calm ? TRACKS[0].id : chosen;
   if (!enabled || cur?.id === id) return;
   fade();
   const buf = await prepare(id);
   if (!buf || !wanted || !enabled || cur || target !== id) return;
   const c = audio.audioCtx(), src = c.createBufferSource(), g = c.createGain();
   src.buffer = buf; src.loop = true;
+  const k = byId(id).vol || 1, from = pos[id] || 0;
   g.gain.setValueAtTime(0.0001, c.currentTime);
-  g.gain.setTargetAtTime(speaking ? DUCK : VOL, c.currentTime, 0.4);
-  src.connect(g); g.connect(c.destination); src.start();
-  cur = { src, g, id };
+  g.gain.setTargetAtTime((speaking ? DUCK : VOL) * k, c.currentTime, 0.4);
+  src.connect(g); g.connect(c.destination); src.start(0, from);
+  cur = { src, g, id, k, t0: c.currentTime - from, len: buf.duration };
 }
 
 function fade() {
   if (!cur) return;
-  const { src, g } = cur, c = audio.audioCtx();
-  cur = null;
+  const { src, g, id, t0, len } = cur, c = audio.audioCtx();
+  cur = null; pos[id] = (c.currentTime - t0) % len;
   g.gain.cancelScheduledValues(c.currentTime);
   g.gain.setTargetAtTime(0.0001, c.currentTime, 0.1);
   src.stop(c.currentTime + 0.6);
@@ -274,5 +301,5 @@ export const playing = () => cur?.id || null;
 // Kai kalba vedlys – muzika pritildoma
 audio.onSpeaking(on => {
   speaking = on;
-  if (cur) { const c = audio.audioCtx(); cur.g.gain.cancelScheduledValues(c.currentTime); cur.g.gain.setTargetAtTime(on ? DUCK : VOL, c.currentTime, on ? 0.08 : 0.35); }
+  if (cur) { const c = audio.audioCtx(); cur.g.gain.cancelScheduledValues(c.currentTime); cur.g.gain.setTargetAtTime((on ? DUCK : VOL) * cur.k, c.currentTime, on ? 0.08 : 0.35); }
 });

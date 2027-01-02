@@ -1,9 +1,10 @@
 // Darbas be interneto: visi failai talpinami planšetėje. Pakeitus žaidimą – padidinti VERSION.
-const VERSION = 'dm-v1.17.0';
+const VERSION = 'dm-v1.18.0';
 // Balsas laikomas atskirose talpyklose ir siunčiamas iš naujo tik pasikeitęs paketas. Žymes (dm-…-xxxxxxxx) pats įrašo tools\deploy.ps1.
 const PACKS = {
   'dm-audio-b6fe0f6c': ['audio/index.json', 'audio/pack.bin', 'audio/extra.json', 'audio/extra.bin'],     // 70 MB
   'dm-more-20c6b6e0': ['audio/more.json', 'audio/more.bin'],                                             // frazės nuo 1.17.0
+  'dm-music-fc7613d6': ['music/carefree.mp3', 'music/glitter.mp3', 'music/monkeys.mp3', 'music/riley.mp3', 'music/island.mp3', 'music/teddy.mp3', 'music/victoria.mp3', 'music/jingle.mp3'],
 };
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'data/phrases.json',
