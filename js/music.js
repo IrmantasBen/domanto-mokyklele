@@ -245,7 +245,7 @@ const FADE = 3.5;
 async function load(t) {
   const res = await fetch(`music/${t.id}.mp3`);
   if (!res.ok) throw new Error('nėra ' + t.id);
-  const buf = await audio.audioCtx().decodeAudioData(await res.arrayBuffer());
+  const buf = await audio.decodeData(await res.arrayBuffer());
   const n = Math.round(FADE * buf.sampleRate), from = buf.length - n;
   if (t.cut) for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[from + i] *= ((n - i) / n) ** 1.6; }
   return buf;
@@ -267,6 +267,7 @@ export function setTune(id) {
 export async function play(lively = false) {
   wanted = true;
   const id = target = lively && byId(chosen).calm ? TRACKS[0].id : chosen;
+  if (cur && cur.src.context !== audio.audioCtx()) cur = null;                                // garso sistema buvo sukurta iš naujo (js/audio.js renew)
   if (!enabled || cur?.id === id) return;
   fade();
   const buf = await prepare(id);
@@ -282,7 +283,7 @@ export async function play(lively = false) {
 
 function fade() {
   if (!cur) return;
-  const { src, g, id, t0, len } = cur, c = audio.audioCtx();
+  const { src, g, id, t0, len } = cur, c = src.context;
   cur = null; pos[id] = (c.currentTime - t0) % len;
   g.gain.cancelScheduledValues(c.currentTime);
   g.gain.setTargetAtTime(0.0001, c.currentTime, 0.1);
@@ -301,5 +302,5 @@ export const playing = () => cur?.id || null;
 // Kai kalba vedlys – muzika pritildoma
 audio.onSpeaking(on => {
   speaking = on;
-  if (cur) { const c = audio.audioCtx(); cur.g.gain.cancelScheduledValues(c.currentTime); cur.g.gain.setTargetAtTime((on ? DUCK : VOL) * cur.k, c.currentTime, on ? 0.08 : 0.35); }
+  if (cur) { const c = cur.src.context; cur.g.gain.cancelScheduledValues(c.currentTime); cur.g.gain.setTargetAtTime((on ? DUCK : VOL) * cur.k, c.currentTime, on ? 0.08 : 0.35); }
 });

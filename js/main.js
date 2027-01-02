@@ -57,7 +57,7 @@ import { showBody, bodySeen, LAYERS } from './body.js';
 import { showEncyc, loadFacts } from './encyc.js';
 import { eggSVG } from './pet-art.js';
 
-export const VERSION = '1.18.0';                               // tokia pati ir sw.js
+export const VERSION = '1.19.0';                               // tokia pati ir sw.js
 
 const GAMES = { ...numbers, ...letters, ...tracing, ...reading, ...shapes, ...memory, ...logic, ...basketGames, ...bubbleGames, ...recall, ...mazeGames, ...quizGames, ...dailyGames, ...robotGames, ...diffGames, ...englishGames, ...carGames, ...parkingGames, ...dotsGames, ...scienceGames, ...natureGames, ...tuneGames, ...healthGames, ...cityGames, ...bodyGames };
 for (const k of Object.keys(GAMES)) if (!GAMES[k] || !GAMES[k].play) delete GAMES[k];
